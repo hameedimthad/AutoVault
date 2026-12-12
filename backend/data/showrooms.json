@@ -1,0 +1,56 @@
+[
+  {
+    "id": "showroom-004",
+    "name": "AutoVault Hyderabad - Jubilee Hills Bespoke Gallery",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "address": "Road No. 36, Jubilee Hills, Hyderabad 500033",
+    "latitude": 17.4319,
+    "longitude": 78.4073,
+    "googleMapsUrl": "https://maps.google.com/?q=17.4319,78.4073",
+    "phone": "+91 40 2355 8000",
+    "manager": "Siddharth Rao",
+    "email": "hyderabad@autovault.in",
+    "workingHours": "10:00 AM - 08:30 PM (Mon - Sun)",
+    "dayWiseHours": {
+      "monday": {
+        "open": "10:00 AM",
+        "close": "08:30 PM",
+        "isOpen": true
+      },
+      "tuesday": {
+        "open": "10:00 AM",
+        "close": "08:30 PM",
+        "isOpen": true
+      },
+      "wednesday": {
+        "open": "10:00 AM",
+        "close": "08:30 PM",
+        "isOpen": true
+      },
+      "thursday": {
+        "open": "10:00 AM",
+        "close": "08:30 PM",
+        "isOpen": true
+      },
+      "friday": {
+        "open": "10:00 AM",
+        "close": "09:00 PM",
+        "isOpen": true
+      },
+      "saturday": {
+        "open": "10:00 AM",
+        "close": "09:00 PM",
+        "isOpen": true
+      },
+      "sunday": {
+        "open": "11:00 AM",
+        "close": "07:30 PM",
+        "isOpen": true
+      }
+    },
+    "holidays": [],
+    "image": "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80",
+    "totalCapacity": 8
+  }
+]

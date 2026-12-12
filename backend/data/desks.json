@@ -1,0 +1,41 @@
+[
+  {
+    "id": "desk-1",
+    "name": "Alexander Drake",
+    "role": "Managing Director & Lead Appraiser",
+    "username": "alexander.drake",
+    "password": "vault@desk1",
+    "enabled": true,
+    "isLoggedIn": true,
+    "status": "Ready",
+    "avatar": "AD",
+    "showroomId": "all",
+    "showroomName": "All Hubs (Floating Concierge)"
+  },
+  {
+    "id": "desk-2",
+    "name": "Aarav Mehra",
+    "role": "Senior VIP Client Partner",
+    "username": "aarav.m",
+    "password": "vault@desk2",
+    "enabled": false,
+    "isLoggedIn": true,
+    "status": "Ready",
+    "avatar": "AM",
+    "showroomId": "all",
+    "showroomName": "All Showroom Hubs (National Floating)"
+  },
+  {
+    "id": "desk-3",
+    "name": "Siddharth Rao",
+    "role": "Showroom Lead Partner",
+    "username": "siddharth.r",
+    "password": "vault@desk3",
+    "enabled": false,
+    "isLoggedIn": true,
+    "status": "Ready",
+    "avatar": "SR",
+    "showroomId": "showroom-004",
+    "showroomName": "Recarz Hyderabad - Jubilee Hills Bespoke Gallery"
+  }
+]

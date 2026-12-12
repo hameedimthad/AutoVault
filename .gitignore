@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# OS & Logs
+.DS_Store
+*.log
+npm-debug.log*
+
+# Environment & Secrets
+.env
+.env.*
+backend/data/notification_gateways.json
+
+# SQLite transient WAL/SHM files
+*.db-wal
+*.db-shm
+
+# Deployment archives & scratch root files
+*.zip
+/chat_messages.json
+/trade_requests.json

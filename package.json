@@ -1,0 +1,25 @@
+{
+  "name": "autovault-monorepo",
+  "version": "1.0.0",
+  "description": "AutoVault: Luxury Used Cars Platform with Customer Mobile App, Admin Studio, Push Alerts & 1-on-1 Video Calling",
+  "main": "backend/server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node backend/server.js",
+    "build": "echo 'Frontend bundles prebuilt'",
+    "build:frontends": "npm --prefix customer-mobile install && npm --prefix customer-mobile run build && npm --prefix admin-panel install && npm --prefix admin-panel run build",
+    "dev:backend": "cd backend && npm start",
+    "dev:admin": "cd admin-panel && npm run dev",
+    "dev:customer": "cd customer-mobile && npm run web"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "socket.io": "^4.8.4",
+    "uuid": "^14.0.3"
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "wash-hyd-1",
+    "name": "Wash Bay 1",
+    "category": "car-wash",
+    "type": "Touchless High-Pressure & Snow Foam",
+    "enabled": true,
+    "status": "Operational",
+    "assignedServiceId": "all",
+    "assignedServiceTitle": "All Car Wash Services",
+    "showroomId": "showroom-004",
+    "showroomName": "AutoVault Hyderabad - Jubilee Hills Bespoke Gallery"
+  },
+  {
+    "id": "wash-hyd-2",
+    "name": "Wash Bay 2",
+    "category": "car-wash",
+    "type": "Underbody Decontamination & Wheel Spa",
+    "enabled": false,
+    "status": "Offline",
+    "assignedServiceId": "all",
+    "assignedServiceTitle": "All Car Wash Services",
+    "showroomId": "showroom-004",
+    "showroomName": "AutoVault Hyderabad - Jubilee Hills Bespoke Gallery"
+  },
+  {
+    "id": "detail-hyd-1",
+    "name": "Detailing Bay 1",
+    "category": "detailing",
+    "type": "Ceramic Pro 9H Multi-Layer Armor",
+    "enabled": true,
+    "status": "Operational",
+    "assignedServiceId": "all",
+    "assignedServiceTitle": "All Detailing Services",
+    "showroomId": "showroom-004",
+    "showroomName": "AutoVault Hyderabad - Jubilee Hills Bespoke Gallery"
+  },
+  {
+    "id": "detail-hyd-2",
+    "name": "Detailing Bay 2",
+    "category": "detailing",
+    "type": "Bespoke PPF Full Body Wrap Station",
+    "enabled": false,
+    "status": "Offline",
+    "assignedServiceId": "all",
+    "assignedServiceTitle": "All Detailing Services",
+    "showroomId": "showroom-004",
+    "showroomName": "AutoVault Hyderabad - Jubilee Hills Bespoke Gallery"
+  }
+]

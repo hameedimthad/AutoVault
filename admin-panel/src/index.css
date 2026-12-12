@@ -1,0 +1,69 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *, *::before, *::after {
+    font-family: 'Quicksand', system-ui, -apple-system, sans-serif !important;
+  }
+
+  html {
+    font-size: 18px;
+  }
+
+  body {
+    font-family: 'Quicksand', system-ui, -apple-system, sans-serif !important;
+    background-color: #F8FAFC;
+    color: #0F172A;
+  }
+  
+  h1, h2, .font-cinzel {
+    font-family: 'Quicksand', sans-serif !important;
+  }
+}
+
+/* Global 2px Font Size Boost for Arbitrary Tailwind Utilities */
+.text-\[7px\] { font-size: 9px !important; }
+.text-\[8px\] { font-size: 10px !important; }
+.text-\[9px\] { font-size: 11px !important; }
+.text-\[10px\] { font-size: 12px !important; }
+.text-\[11px\] { font-size: 13px !important; }
+.text-\[12px\] { font-size: 14px !important; }
+.text-\[13px\] { font-size: 15px !important; }
+.text-\[14px\] { font-size: 16px !important; }
+.text-\[15px\] { font-size: 17px !important; }
+.text-\[16px\] { font-size: 18px !important; }
+.text-\[18px\] { font-size: 20px !important; }
+.text-\[20px\] { font-size: 22px !important; }
+.text-\[22px\] { font-size: 24px !important; }
+.text-\[24px\] { font-size: 26px !important; }
+
+/* Custom scrollbar for crisp light feel */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+.luxury-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+}
+
+.gold-glow {
+  box-shadow: 0 0 25px rgba(180, 130, 32, 0.2);
+}
+
+.gold-border {
+  border-color: rgba(180, 130, 32, 0.35);
+}

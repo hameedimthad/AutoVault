@@ -1,0 +1,39 @@
+{
+  "activeSmsProvider": "fast2sms",
+  "activeWhatsappProvider": "msg91",
+  "enableLiveDispatch": false,
+  "fast2sms": {
+    "apiKey": "",
+    "senderId": "",
+    "route": "dlt",
+    "dltId": "",
+    "templateId": "",
+    "entityId": ""
+  },
+  "msg91": {
+    "authKey": "",
+    "senderId": "",
+    "smsTemplateId": "",
+    "whatsappIntegratedNumber": "",
+    "whatsappTemplateName": "",
+    "whatsappTemplateId": "",
+    "whatsappLanguageCode": "en",
+    "whatsappNamespace": ""
+  },
+  "meta": {
+    "phoneNumberId": "",
+    "accessToken": "",
+    "templateName": "",
+    "languageCode": "en_US"
+  },
+  "gmail": {
+    "enabled": false,
+    "senderEmail": "",
+    "clientId": "",
+    "clientSecret": "",
+    "refreshToken": "",
+    "accessToken": "",
+    "apiKey": "",
+    "defaultSubject": "AutoVault VIP Concierge Confirmation"
+  }
+}

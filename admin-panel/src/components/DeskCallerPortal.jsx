@@ -1,0 +1,437 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Video, 
+  VideoOff, 
+  Mic, 
+  MicOff, 
+  PhoneOff, 
+  ShieldCheck, 
+  Calendar, 
+  Clock, 
+  CarFront, 
+  CheckCircle2, 
+  Headphones, 
+  User, 
+  LogOut, 
+  Sparkles,
+  ArrowLeft,
+  Flame,
+  Phone,
+  Mail,
+  Check,
+  AlertCircle
+} from 'lucide-react';
+import { formatINR, API_BASE_URL } from '../utils/format';
+
+export default function DeskCallerPortal({ 
+  desk, 
+  cars = [], 
+  inquiries = [], 
+  socket, 
+  onLogout, 
+  onSwitchToAdmin 
+}) {
+  const [inCall, setInCall] = useState(false);
+  const [activeAppointment, setActiveAppointment] = useState(null);
+  const [micEnabled, setMicEnabled] = useState(true);
+  const [videoEnabled, setVideoEnabled] = useState(true);
+  const [remoteConnected, setRemoteConnected] = useState(false);
+
+  const localVideoRef = useRef(null);
+  const remoteVideoRef = useRef(null);
+  const localStreamRef = useRef(null);
+  const peerConnectionRef = useRef(null);
+
+  // Filter ONLY appointments assigned to THIS specific desk
+  const myAssignedAppointments = inquiries.filter(i => 
+    i.assignedDeskId === desk.id && 
+    i.type?.toLowerCase().includes('video')
+  );
+
+  const activeCar = cars.find(c => c.id === activeAppointment?.carId) || cars[0] || {};
+  const roomId = activeAppointment ? `call-${activeAppointment.id}` : `call-${desk.id}`;
+
+  const handleStartCall = async (appointment) => {
+    setActiveAppointment(appointment);
+    setInCall(true);
+
+    const callRoomId = `call-${appointment.id}`;
+
+    // 1. Notify Backend & Client that Desk is Live
+    try {
+      await fetch(`${API_BASE_URL}/api/inquiries/${appointment.id}/go-live`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+    } catch (err) {
+      console.warn('Go live trigger warning:', err);
+    }
+
+    if (socket) {
+      socket.emit('admin-go-live', {
+        appointmentId: appointment.id,
+        carId: appointment.carId,
+        carTitle: appointment.carTitle,
+        customerName: appointment.customerName,
+        customerPhone: appointment.customerPhone,
+        roomId: callRoomId,
+        callerDeskId: desk.id,
+        callerName: desk.name
+      });
+    }
+
+    // 2. Initialize WebRTC Video Stream
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: true
+      }).catch(err => {
+        console.warn('Webcam fallback on caller desk:', err);
+        return null;
+      });
+
+      if (stream) {
+        localStreamRef.current = stream;
+        if (localVideoRef.current) {
+          localVideoRef.current.srcObject = stream;
+        }
+      }
+
+      const configuration = {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+      };
+
+      const pc = new RTCPeerConnection(configuration);
+      peerConnectionRef.current = pc;
+
+      if (stream) {
+        stream.getTracks().forEach(track => pc.addTrack(track, stream));
+      }
+
+      pc.ontrack = (event) => {
+        if (remoteVideoRef.current && event.streams[0]) {
+          remoteVideoRef.current.srcObject = event.streams[0];
+          setRemoteConnected(true);
+        }
+      };
+
+      pc.onicecandidate = (event) => {
+        if (event.candidate && socket) {
+          socket.emit('ice-candidate', { roomId: callRoomId, candidate: event.candidate });
+        }
+      };
+
+      if (socket) {
+        socket.emit('join-room', {
+          roomId: callRoomId,
+          role: 'concierge',
+          userName: `${desk.name} (${desk.id.toUpperCase()})`
+        });
+
+        socket.on('offer', async ({ sdp }) => {
+          await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          socket.emit('answer', { roomId: callRoomId, sdp: answer });
+          setRemoteConnected(true);
+        });
+
+        socket.on('answer', async ({ sdp }) => {
+          await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+          setRemoteConnected(true);
+        });
+
+        socket.on('ice-candidate', async ({ candidate }) => {
+          try {
+            await pc.addIceCandidate(new RTCIceCandidate(candidate));
+          } catch (e) {
+            console.error(e);
+          }
+        });
+      }
+    } catch (err) {
+      console.error('Failed to init desk caller WebRTC:', err);
+    }
+  };
+
+  const handleEndCall = () => {
+    if (socket) {
+      socket.emit('end-call', { roomId });
+    }
+    if (localStreamRef.current) {
+      localStreamRef.current.getTracks().forEach(t => t.stop());
+    }
+    if (peerConnectionRef.current) {
+      peerConnectionRef.current.close();
+    }
+    setInCall(false);
+    setRemoteConnected(false);
+    setActiveAppointment(null);
+  };
+
+  const toggleMic = () => {
+    if (localStreamRef.current) {
+      const track = localStreamRef.current.getAudioTracks()[0];
+      if (track) {
+        track.enabled = !track.enabled;
+        setMicEnabled(track.enabled);
+      }
+    }
+  };
+
+  const toggleVideo = () => {
+    if (localStreamRef.current) {
+      const track = localStreamRef.current.getVideoTracks()[0];
+      if (track) {
+        track.enabled = !track.enabled;
+        setVideoEnabled(track.enabled);
+      }
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-900 text-white flex flex-col font-sans">
+      {/* Top Caller Header */}
+      <header className="bg-slate-950/90 backdrop-blur-md border-b border-slate-800 px-6 py-4 sticky top-0 z-30 flex items-center justify-between">
+        <div className="flex items-center space-x-3.5">
+          <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 font-cinzel font-black text-sm">
+            {desk.avatar || desk.id.toUpperCase()}
+          </div>
+          <div>
+            <div className="flex items-center space-x-2">
+              <h1 className="text-base font-extrabold text-white font-cinzel">
+                {desk.name}
+              </h1>
+              <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase tracking-wider">
+                {desk.id.toUpperCase()} CALLER DESK
+              </span>
+            </div>
+            <p className="text-xs text-slate-400 font-medium">
+              {desk.role} • <span className="text-emerald-400 font-bold">● Logged In & Ready</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center space-x-2.5">
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="px-3.5 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/80 text-red-300 text-xs font-bold transition-colors cursor-pointer border border-red-500/30 flex items-center space-x-1.5"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Sign Out</span>
+            </button>
+          )}
+        </div>
+      </header>
+
+      {/* Main Content Area */}
+      <main className="flex-1 max-w-6xl w-full mx-auto p-6 space-y-6">
+        {/* IN-CALL LIVE BROADCAST VIEWPORT (Shown when taking an assigned call) */}
+        {inCall && activeAppointment && (
+          <div className="space-y-4 animate-fadeIn">
+            <div className="flex items-center justify-between bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
+              <div className="flex items-center space-x-2.5">
+                <span className="w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
+                <span className="text-xs font-bold text-amber-300 uppercase tracking-wider">
+                  Live 1-on-1 VIP Session with {activeAppointment.customerName}
+                </span>
+                <span className="text-xs text-slate-400">({activeAppointment.preferredTime})</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleEndCall}
+                className="px-4 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase tracking-wider flex items-center space-x-1.5 shadow-md cursor-pointer"
+              >
+                <PhoneOff className="w-3.5 h-3.5" />
+                <span>End Call</span>
+              </button>
+            </div>
+
+            {/* Video Viewport */}
+            <div className="relative aspect-video rounded-3xl overflow-hidden bg-black border-2 border-slate-800 shadow-2xl flex items-center justify-center">
+              <video
+                ref={remoteVideoRef}
+                autoPlay
+                playsInline
+                className={`w-full h-full object-cover ${remoteConnected ? 'block' : 'hidden'}`}
+              />
+
+              {!remoteConnected && (
+                <div className="text-center p-8 space-y-3">
+                  <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto">
+                    <Video className="w-8 h-8 text-amber-400 animate-pulse" />
+                  </div>
+                  <h3 className="text-base font-bold text-white font-cinzel">
+                    Broadcasting Live on {roomId}
+                  </h3>
+                  <p className="text-xs text-slate-400 max-w-sm">
+                    Client ({activeAppointment.customerName}) has been notified on mobile web app. Video connects automatically.
+                  </p>
+                </div>
+              )}
+
+              {/* Self Preview PIP */}
+              <div className="absolute top-4 right-4 w-44 aspect-video rounded-xl overflow-hidden border-2 border-amber-500/80 bg-slate-900 shadow-2xl">
+                <video
+                  ref={localVideoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute bottom-1 left-2 text-[9px] bg-black/80 text-amber-400 px-1.5 py-0.5 rounded font-bold">
+                  You ({desk.name.split(' ')[0]})
+                </div>
+              </div>
+
+              {/* Status Pill */}
+              <div className="absolute bottom-4 left-4 flex items-center space-x-2 bg-black/80 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/10 text-white text-[11px] font-mono">
+                <span className={`w-2 h-2 rounded-full ${remoteConnected ? 'bg-emerald-400 animate-ping' : 'bg-amber-400'}`}></span>
+                <span>{remoteConnected ? 'HD Video Active' : 'Waiting for Client...'}</span>
+                <span>•</span>
+                <span className="text-amber-400 font-bold">{desk.id.toUpperCase()}</span>
+              </div>
+            </div>
+
+            {/* Media Controls Toolbar */}
+            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-800 border border-slate-700">
+              <div className="flex items-center space-x-2">
+                <CarFront className="w-4 h-4 text-amber-400" />
+                <span className="text-xs font-bold text-white font-cinzel">
+                  {activeCar.year} {activeCar.make} {activeCar.model}
+                </span>
+                <span className="text-xs text-amber-400 font-bold">
+                  {activeCar.price ? formatINR(activeCar.price) : ''}
+                </span>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <button
+                  type="button"
+                  onClick={toggleMic}
+                  className={`p-2.5 rounded-xl border cursor-pointer ${
+                    micEnabled ? 'bg-slate-700 border-slate-600 text-white' : 'bg-red-950 border-red-500 text-red-400'
+                  }`}
+                  title={micEnabled ? 'Mute Mic' : 'Unmute Mic'}
+                >
+                  {micEnabled ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={toggleVideo}
+                  className={`p-2.5 rounded-xl border cursor-pointer ${
+                    videoEnabled ? 'bg-slate-700 border-slate-600 text-white' : 'bg-red-950 border-red-500 text-red-400'
+                  }`}
+                  title={videoEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
+                >
+                  {videoEnabled ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* MY ASSIGNED APPOINTMENTS LIST */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h2 className="text-lg font-bold text-white font-cinzel">
+                My Assigned 1-on-1 Video Walkarounds ({myAssignedAppointments.length})
+              </h2>
+              <p className="text-xs text-slate-400">
+                VIP customer appointments dispatched specifically to {desk.name} ({desk.id.toUpperCase()})
+              </p>
+            </div>
+
+            <div className="px-3 py-1 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold flex items-center space-x-1.5">
+              <Headphones className="w-3.5 h-3.5" />
+              <span>Desk Assigned Channel</span>
+            </div>
+          </div>
+
+          {myAssignedAppointments.length === 0 ? (
+            <div className="text-center py-16 bg-slate-950/60 rounded-3xl border border-dashed border-slate-800 p-8 space-y-3">
+              <CheckCircle2 className="w-12 h-12 text-slate-600 mx-auto" />
+              <div>
+                <h3 className="text-sm font-bold text-slate-300 font-cinzel">
+                  No Appointments Currently Assigned to {desk.id.toUpperCase()}
+                </h3>
+                <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+                  When the central administrator or sales manager assigns a customer's scheduled walkaround to your desk, it will appear here immediately for you to accept and take live.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {myAssignedAppointments.map((app) => {
+                const targetCar = cars.find(c => c.id === app.carId) || {};
+                const isThisLive = inCall && activeAppointment?.id === app.id;
+
+                return (
+                  <div
+                    key={app.id}
+                    className="p-5 rounded-3xl bg-slate-800/80 border border-slate-700 hover:border-amber-500/60 shadow-xl space-y-4 transition-all"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
+                          {app.type || '1-on-1 Video Walkaround'}
+                        </span>
+                        <div className="flex items-center space-x-1 text-xs font-bold text-emerald-400">
+                          <Clock className="w-3.5 h-3.5" />
+                          <span>{app.preferredTime || 'Scheduled Slot'}</span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <h4 className="text-base font-extrabold text-white font-cinzel">
+                          {app.customerName || 'VIP Customer'}
+                        </h4>
+                        <p className="text-xs text-amber-400 font-bold mt-0.5">
+                          {app.carTitle || `${targetCar.year || ''} ${targetCar.make || ''} ${targetCar.model || ''}`}
+                        </p>
+                        <p className="text-[11px] text-slate-400 font-mono mt-0.5">
+                          {app.customerPhone} • {app.customerEmail}
+                        </p>
+                      </div>
+
+                      {app.message && (
+                        <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-700/60 text-xs text-slate-300">
+                          <span className="text-[10px] font-bold uppercase text-slate-500 block mb-0.5">
+                            Customer Focus Areas / Notes:
+                          </span>
+                          "{app.message}"
+                        </div>
+                      )}
+                    </div>
+
+                    {/* TAKE UP CALL BUTTON */}
+                    <button
+                      type="button"
+                      onClick={() => handleStartCall(app)}
+                      className={`w-full py-3 rounded-2xl text-xs font-black uppercase tracking-wider flex items-center justify-center space-x-2 transition-all cursor-pointer shadow-lg ${
+                        isThisLive
+                          ? 'bg-red-600 hover:bg-red-700 text-white animate-pulse'
+                          : 'bg-amber-500 hover:bg-amber-600 text-slate-950 font-black'
+                      }`}
+                    >
+                      <Video className="w-4 h-4" />
+                      <span>{isThisLive ? 'Call in Progress (Live)' : 'Take Up Call as per Scheduled Time'}</span>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}

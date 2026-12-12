@@ -1,0 +1,13 @@
+{
+  "operatingStartTime": "09:00 AM",
+  "operatingEndTime": "08:00 PM",
+  "lunchBreakEnabled": true,
+  "lunchStartTime": "01:00 PM",
+  "lunchEndTime": "02:00 PM",
+  "washSlotDuration": "45 Mins",
+  "detailSlotDuration": "Daily / Multi-Day",
+  "washStartTime": "09:00 AM",
+  "washEndTime": "08:00 PM",
+  "detailStartTime": "09:00 AM",
+  "detailEndTime": "08:00 PM"
+}

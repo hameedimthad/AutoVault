@@ -1,0 +1,465 @@
+[
+  {
+    "id": "car-001",
+    "make": "Porsche",
+    "model": "911 GT3 (992)",
+    "year": 2023,
+    "variant": "Clubsport Touring Package",
+    "price": 24800000,
+    "currency": "INR",
+    "mileage": 4200,
+    "mileageUnit": "km",
+    "location": "AutoVault Mumbai - BKC Flagship Pavilion",
+    "showroomId": "showroom-001",
+    "showroomName": "AutoVault Mumbai - BKC Flagship Pavilion",
+    "status": "Available",
+    "featured": true,
+    "enableVideoCalling": true,
+    "bodyType": "Coupe",
+    "highlightPills": [
+      {
+        "label": "POWER",
+        "value": "502 HP"
+      },
+      {
+        "label": "0-100",
+        "value": "3.2s"
+      },
+      {
+        "label": "SCORE",
+        "value": "99/100"
+      }
+    ],
+    "condition": "Certified Pre-Owned (Mint)",
+    "exteriorColor": "Shark Blue",
+    "interiorColor": "Black Leather & Alcantara with Guards Red Stitching",
+    "vin": "WP0AC2A98NS268421",
+    "previousOwners": 1,
+    "numberOfOwners": "1st Owner (Single Owner)",
+    "manufacturedMonthYear": "March 2023",
+    "registrationState": "Maharashtra (MH-01 Mumbai)",
+    "registrationMonthYear": "May 2023",
+    "transmission": "7-Speed Dual-Clutch PDK",
+    "drivetrain": "Rear-Wheel Drive (RWD)",
+    "fuelType": "Petrol (98+ Octane Speed)",
+    "engine": "4.0L Naturally Aspirated Boxer-6",
+    "horsepower": 502,
+    "torque": "470 Nm @ 6,100 rpm",
+    "acceleration": "3.2s (0-100 km/h)",
+    "topSpeed": "318 km/h",
+    "warranty": "Porsche Factory Warranty through October 2027",
+    "inspectionScore": 99,
+    "inspectionSummary": "Flawless condition, zero track wear, full front PPF wrap installed from day one.",
+    "inspectionDetails": {
+      "engineAndTransmission": "100/100 (OEM diagnostics clean)",
+      "brakesAndSuspension": "98/100 (PCCB carbon ceramic brakes 95% life)",
+      "interiorElectronics": "100/100 (All telemetry & PCM tested)",
+      "bodyAndChassis": "99/100 (Paint depth verified uniform, no repaints)",
+      "tires": "Michelin Pilot Sport Cup 2 (85% tread depth)"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1611821064430-0d40291d0f0b?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "videoUrl": "https://www.w3schools.com/html/mov_bbb.mp4",
+    "exhaustAudioNote": "Naturally aspirated 9,000 RPM flat-six scream with active valve sport exhaust.",
+    "features": [
+      "Porsche Ceramic Composite Brakes (PCCB)",
+      "Front Axle Lift System with Memory",
+      "Full Carbon Fiber Bucket Seats",
+      "Chrono Package with Lap Trigger Prep",
+      "LED Matrix Headlights in Black with PDLS+",
+      "BOSE Surround Sound System",
+      "Full Body XPEL Ultimate Plus Paint Protection Film"
+    ],
+    "createdAt": "2026-11-16T03:57:14.913Z"
+  },
+  {
+    "id": "car-002",
+    "make": "Ferrari",
+    "model": "F8 Tributo",
+    "year": 2022,
+    "variant": "Spider Edition",
+    "price": 36500000,
+    "currency": "INR",
+    "mileage": 6800,
+    "mileageUnit": "km",
+    "location": "AutoVault Delhi NCR - The Aerocity Grand Vault",
+    "showroomId": "showroom-002",
+    "showroomName": "AutoVault Delhi NCR - The Aerocity Grand Vault",
+    "status": "Available",
+    "featured": true,
+    "enableVideoCalling": true,
+    "bodyType": "Convertible",
+    "highlightPills": [
+      {
+        "label": "POWER",
+        "value": "710 HP"
+      },
+      {
+        "label": "0-100",
+        "value": "2.9s"
+      },
+      {
+        "label": "TOP SPEED",
+        "value": "340 km/h"
+      }
+    ],
+    "condition": "Ferrari Power Approved Certified",
+    "exteriorColor": "Rosso Corsa",
+    "interiorColor": "Crema & Nero Dual-Tone Leather with Rosso Cavallino",
+    "vin": "ZFF92LFA8N0259114",
+    "previousOwners": 1,
+    "numberOfOwners": "1st Owner",
+    "manufacturedMonthYear": "January 2022",
+    "registrationState": "Delhi (DL-01 Central)",
+    "registrationMonthYear": "April 2022",
+    "transmission": "7-Speed F1 Dual-Clutch",
+    "drivetrain": "Rear-Wheel Drive (RWD)",
+    "fuelType": "Petrol",
+    "engine": "3.9L Twin-Turbocharged 90° V8",
+    "horsepower": 710,
+    "torque": "770 Nm @ 3,250 rpm",
+    "acceleration": "2.9s (0-100 km/h)",
+    "topSpeed": "340 km/h",
+    "warranty": "Ferrari Genuine 7-Year Maintenance through 2029",
+    "inspectionScore": 98,
+    "inspectionSummary": "Pristine Ferrari official service history with all seasonal checkups done on schedule.",
+    "inspectionDetails": {
+      "engineAndTransmission": "99/100 (Full Ferrari DEIS report available)",
+      "brakesAndSuspension": "98/100 (Carbon ceramic rotors in peak condition)",
+      "interiorElectronics": "98/100 (Touch controls & passenger display verified)",
+      "bodyAndChassis": "97/100 (Minor underbody diffuser scrape repaired with OEM carbon)",
+      "tires": "Pirelli P-Zero Corsa (80% remaining)"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1592198084033-aade902d1aae?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "videoUrl": "https://www.w3schools.com/html/mov_bbb.mp4",
+    "exhaustAudioNote": "Exotic flat-plane crank twin-turbo V8 with frequency-tuned Inconel manifolds.",
+    "features": [
+      "Carbon Fiber Driver Zone + LEDs Steering Wheel",
+      "Passenger Display Screen",
+      "Carbon Fiber Front Air Vents & Side Air Splitter",
+      "Titanium Exhaust Pipes",
+      "Scuderia Ferrari Shields on Fenders",
+      "Front and Rear Parking Sensors with Surround Cameras",
+      "Suspension Lifter"
+    ],
+    "createdAt": "2026-11-16T03:57:14.929Z"
+  },
+  {
+    "id": "car-003",
+    "make": "Mercedes-AMG",
+    "model": "G 63",
+    "year": 2023,
+    "variant": "Magno Hero Edition 4x4²",
+    "price": 21900000,
+    "currency": "INR",
+    "mileage": 11400,
+    "mileageUnit": "km",
+    "location": "AutoVault Bengaluru - UB City Heritage Lounge",
+    "showroomId": "showroom-003",
+    "showroomName": "AutoVault Bengaluru - UB City Heritage Lounge",
+    "status": "Available",
+    "featured": true,
+    "enableVideoCalling": true,
+    "bodyType": "SUV",
+    "highlightPills": [
+      {
+        "label": "TORQUE",
+        "value": "850 Nm"
+      },
+      {
+        "label": "POWER",
+        "value": "577 HP"
+      },
+      {
+        "label": "SCORE",
+        "value": "97/100"
+      }
+    ],
+    "condition": "Mercedes-Benz Star Certified",
+    "exteriorColor": "G Manufaktur Night Black Magno (Matte)",
+    "interiorColor": "Exclusive Bengal Red / Black Nappa Leather",
+    "vin": "W1NYH8GB6PF418290",
+    "previousOwners": 1,
+    "numberOfOwners": "1st Owner",
+    "manufacturedMonthYear": "May 2023",
+    "registrationState": "Karnataka (KA-01 Bangalore)",
+    "registrationMonthYear": "August 2023",
+    "transmission": "AMG SPEEDSHIFT TCT 9G",
+    "drivetrain": "AMG Performance 4MATIC All-Wheel Drive",
+    "fuelType": "Petrol",
+    "engine": "4.0L Handcrafted AMG Bi-Turbo V8",
+    "horsepower": 577,
+    "torque": "850 Nm @ 2,500 rpm",
+    "acceleration": "4.5s (0-100 km/h)",
+    "topSpeed": "240 km/h",
+    "warranty": "Mercedes-Benz Factory Certified until 2027",
+    "inspectionScore": 97,
+    "inspectionSummary": "City-driven luxury cruiser, complete factory matte paint preserved with ceramic coating.",
+    "inspectionDetails": {
+      "engineAndTransmission": "98/100 (Zero oil seepage, perfect boost pressure)",
+      "brakesAndSuspension": "97/100 (AMG Ride Control suspension tested)",
+      "interiorElectronics": "97/100 (Dual 12.3-inch displays & 64-color ambient light flawless)",
+      "bodyAndChassis": "97/100 (All 3 differential locks verified operational)",
+      "tires": "22-inch Forged Cross-Spoke (78% tread)"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1520031441872-265e4ff70366?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1563720223523-491ff04651de?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "videoUrl": "https://www.w3schools.com/html/mov_bbb.mp4",
+    "exhaustAudioNote": "Signature AMG deep side-pipe V8 rumble with active pops on downshifts.",
+    "features": [
+      "AMG Night Package Plus with Black Bullbar",
+      "Burmester High-End 3D Surround Sound System",
+      "Massaging & Ventilated Dynamic Multicontour Seats",
+      "Carbon Fiber Engine Cover & Trim Inlays",
+      "AMG Track Pace Telemetry",
+      "Side-Exit AMG Sport Exhaust in Black Chrome"
+    ],
+    "createdAt": "2026-11-16T03:57:14.929Z"
+  },
+  {
+    "id": "car-004",
+    "make": "Aston Martin",
+    "model": "DB11 V8",
+    "year": 2021,
+    "variant": "Shadow Edition Coupe",
+    "price": 16800000,
+    "currency": "INR",
+    "mileage": 14800,
+    "mileageUnit": "km",
+    "location": "AutoVault Mumbai - BKC Flagship Pavilion",
+    "showroomId": "showroom-001",
+    "showroomName": "AutoVault Mumbai - BKC Flagship Pavilion",
+    "status": "Available",
+    "featured": false,
+    "enableVideoCalling": false,
+    "bodyType": "Coupe",
+    "highlightPills": [
+      {
+        "label": "POWER",
+        "value": "503 HP"
+      },
+      {
+        "label": "V8 SOUND",
+        "value": "Twin-Turbo"
+      },
+      {
+        "label": "LUXURY",
+        "value": "Handcrafted"
+      }
+    ],
+    "condition": "Timeless Aston Martin Certified",
+    "exteriorColor": "Hyper Red Metallic",
+    "interiorColor": "Obsidian Black Brogue Perforated Leather",
+    "vin": "SCFRMBAY7MGL01834",
+    "previousOwners": 2,
+    "numberOfOwners": "2nd Owner",
+    "manufacturedMonthYear": "November 2020",
+    "registrationState": "Maharashtra (MH-02 Mumbai West)",
+    "registrationMonthYear": "February 2021",
+    "transmission": "8-Speed ZF Automatic with Paddle Shift",
+    "drivetrain": "Rear-Wheel Drive (RWD)",
+    "fuelType": "Petrol",
+    "engine": "4.0L Twin-Turbo AMG-Derived V8",
+    "horsepower": 503,
+    "torque": "675 Nm @ 2,000 rpm",
+    "acceleration": "4.0s (0-100 km/h)",
+    "topSpeed": "301 km/h",
+    "warranty": "Aston Martin Extended Warranty available",
+    "inspectionScore": 96,
+    "inspectionSummary": "Grand tourer in museum-grade aesthetic condition with freshly serviced fluids.",
+    "inspectionDetails": {
+      "engineAndTransmission": "97/100 (Smooth shift map, clear diagnostics)",
+      "brakesAndSuspension": "95/100 (Pads replaced 1,000 km ago)",
+      "interiorElectronics": "96/100 (Infotainment & 360 camera calibrated)",
+      "bodyAndChassis": "97/100 (All aluminum clamshell hood alignments flush)",
+      "tires": "Bridgestone Potenza S007 (82% tread)"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "videoUrl": "https://www.w3schools.com/html/mov_bbb.mp4",
+    "exhaustAudioNote": "Bespoke British grand tourer baritone with vocal overrun crackles.",
+    "features": [
+      "Bang & Olufsen BeoSound 1000W Audio",
+      "Celestial Perforation Interior Pattern",
+      "20-inch 10-Spoke Directional Gloss Black Wheels",
+      "Gloss Black Exterior Upper & Lower Body Pack",
+      "Heated & Ventilated Front Seats"
+    ],
+    "createdAt": "2026-11-16T03:57:14.929Z"
+  },
+  {
+    "id": "car-005",
+    "make": "Audi",
+    "model": "RS6 Avant",
+    "year": 2023,
+    "variant": "Performance Carbon Vorsprung",
+    "price": 15400000,
+    "currency": "INR",
+    "mileage": 8200,
+    "mileageUnit": "km",
+    "location": "AutoVault Delhi NCR - The Aerocity Grand Vault",
+    "showroomId": "showroom-002",
+    "showroomName": "AutoVault Delhi NCR - The Aerocity Grand Vault",
+    "status": "Available",
+    "featured": false,
+    "enableVideoCalling": true,
+    "bodyType": "Estate / Avant",
+    "highlightPills": [
+      {
+        "label": "POWER",
+        "value": "591 HP"
+      },
+      {
+        "label": "0-100",
+        "value": "3.6s"
+      },
+      {
+        "label": "QUATTRO",
+        "value": "AWD Sport"
+      }
+    ],
+    "condition": "Audi Approved :plus Certified",
+    "exteriorColor": "Nardo Grey",
+    "interiorColor": "Valcona Leather in Black with Mercato Blue Honeycomb Stitching",
+    "vin": "WAUZZZF27PN038419",
+    "previousOwners": 1,
+    "numberOfOwners": "1st Owner",
+    "manufacturedMonthYear": "April 2023",
+    "registrationState": "Haryana (HR-26 Gurugram)",
+    "registrationMonthYear": "July 2023",
+    "transmission": "8-Speed Tiptronic with Sport Differential",
+    "drivetrain": "quattro Permanent All-Wheel Drive",
+    "fuelType": "Petrol Mild-Hybrid",
+    "engine": "4.0L Bi-Turbo V8 MHEV",
+    "horsepower": 621,
+    "torque": "850 Nm @ 2,300 rpm",
+    "acceleration": "3.4s (0-100 km/h)",
+    "topSpeed": "305 km/h",
+    "warranty": "Full Audi Factory Warranty through 2027",
+    "inspectionScore": 98,
+    "inspectionSummary": "Ultra-fast estate with rare Performance trim and factory RS dynamic pack plus.",
+    "inspectionDetails": {
+      "engineAndTransmission": "99/100 (Dyno tested within 1% of rated output)",
+      "brakesAndSuspension": "98/100 (Dynamic Ride Control dampers tested)",
+      "interiorElectronics": "98/100 (Audi Virtual Cockpit Plus & HUD functional)",
+      "bodyAndChassis": "98/100 (Full ceramic pro coating)",
+      "tires": "Continental SportContact 7 (88% tread)"
+    },
+    "images": [
+      "https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "videoUrl": "https://www.w3schools.com/html/mov_bbb.mp4",
+    "exhaustAudioNote": "Brawny twin-turbo V8 with factory RS Sport exhaust acoustic flaps.",
+    "features": [
+      "RS Dynamic Package Plus with Ceramic Brakes",
+      "HD Matrix LED Headlights with Audi Laser Light",
+      "All-Wheel Steering & Quattro Sport Differential",
+      "Bang & Olufsen Advanced Sound System with 3D Sound",
+      "Panoramic Glass Sunroof",
+      "Carbon Fiber Mirror Caps & Front Spoiler"
+    ],
+    "createdAt": "2026-11-16T03:57:14.929Z"
+  },
+  {
+    "id": "car-mwnpr6wi",
+    "make": "Porsche",
+    "model": "911 GT3 (992)",
+    "year": 2023,
+    "price": 25000000,
+    "currency": "INR",
+    "mileage": "5,500 km",
+    "fuelType": "Petrol",
+    "transmission": "Automatic",
+    "bodyType": "Coupe",
+    "showroomId": null,
+    "showroomName": null,
+    "location": "Mumbai, Maharashtra",
+    "latitude": null,
+    "longitude": null,
+    "locationAddress": "Bandra West, Mumbai",
+    "images": [
+      "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=1200&q=80"
+    ],
+    "status": "Available",
+    "inspectionScore": 99,
+    "badge": "Direct from Verified Owner",
+    "source": "Online Sale",
+    "enableVideoCalling": true,
+    "ownerInfo": {
+      "name": "NAZEER JAHUFER ALI HAMEED IMTHAD",
+      "phone": "9790583438",
+      "email": ""
+    },
+    "notes": "Pristine condition, single owner, full service record.",
+    "createdAt": "2026-11-19T15:37:06.133Z"
+  },
+  {
+    "id": "car-mwnprh5o",
+    "make": "Ferrari",
+    "model": "F8 Tributo",
+    "year": 2022,
+    "price": 45000000,
+    "currency": "INR",
+    "mileage": "3,500 km",
+    "fuelType": "Petrol",
+    "transmission": "Automatic",
+    "bodyType": "Coupe",
+    "showroomId": "showroom-001",
+    "showroomName": "AutoVault Mumbai - BKC Flagship Pavilion",
+    "location": "AutoVault Mumbai - BKC Flagship Pavilion",
+    "latitude": null,
+    "longitude": null,
+    "locationAddress": null,
+    "images": [
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==",
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg=="
+    ],
+    "status": "Available",
+    "inspectionScore": 99,
+    "badge": "Park & Sale Consignment",
+    "source": "Park n Sale",
+    "enableVideoCalling": true,
+    "ownerInfo": {
+      "name": "NAZEER JAHUFER ALI HAMEED IMTHAD",
+      "phone": "9790583438",
+      "email": ""
+    },
+    "notes": "",
+    "createdAt": "2026-11-19T15:37:19.261Z"
+  }
+]

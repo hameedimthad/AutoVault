@@ -1,0 +1,30 @@
+[
+  {
+    "slug": "about-us",
+    "title": "About AutoVault",
+    "subtitle": "India's Foremost Curated Luxury & Exotic Automotive Pavilion",
+    "content": "Founded with a singular vision, AutoVault (Recarz) redefines luxury automobile acquisition, bespoke ownership, and verified consignment across India.\n\n### Curation & 200-Point Inspection Standards\nEvery vehicle featured in our fleet undergoes an uncompromising 200-point physical inspection conducted by certified master technicians. From rare naturally aspirated V10 and V12 supercars to bespoke grand tourers and flagship luxury SUVs, each unit represents verified mechanical excellence.\n\n### Modern Flagship Pavilions\nAutoVault operates three experiential destination hubs:\n- **Mumbai Flagship**: G-Block, Bandra Kurla Complex (BKC), Mumbai\n- **Delhi NCR Pavilion**: Golf Course Road, DLF Phase 5, Gurugram\n- **Bengaluru Gallery**: Lavelle Road, Shanthala Nagar, Bengaluru\n\n### Direct Owner Marketplace\nWe pioneered the Direct Owner Exotic Marketplace, empowering verified collectors to list and trade high-performance vehicles directly with pre-screened VIP buyers with zero middleman commissions.\n\nWhether purchasing a track-focused exotic or consigning a cherished vehicle, our White-Glove VIP Concierge provides unmatched privacy, statutory RTO transfer support, and bank-grade escrow security.",
+    "lastUpdated": "2026-11-20T02:56:43.601Z"
+  },
+  {
+    "slug": "contact-us",
+    "title": "Contact VIP Concierge",
+    "subtitle": "24/7 Dedicated Client Services & Private Showroom Appointments",
+    "content": "### Direct Concierge Desk\nOur Chief Automotive Advisors are available around the clock to coordinate live 1-on-1 video walkarounds, private test drives, and doorstep delivery consultations.\n\n- **VIP Hotline (Voice)**: +91 98201 44820 / +91 97905 83438\n- **WhatsApp Concierge**: +91 88384 95661\n- **Client Email**: concierge@autovaultluxury.com\n- **Press & Corporate Inquiries**: executive@autovault.in\n\n### Flagship Showroom Locations\n- **AutoVault Mumbai**: G-Block, Bandra Kurla Complex (BKC), Mumbai 400051 (Mon–Sun: 10:00 AM – 8:00 PM)\n- **AutoVault Delhi NCR**: DLF Golf Course Road, Sector 42, Gurugram 122002 (Mon–Sun: 10:00 AM – 8:00 PM)\n- **AutoVault Bengaluru**: 24 Lavelle Road, Shanthala Nagar, Bengaluru 560001 (Mon–Sun: 10:00 AM – 7:30 PM)\n\n### Doorstep Valuation & Enclosed Transport\nTo arrange a certified at-home inspection or private enclosed single-car transporter delivery, contact our concierge via the mobile app chat.",
+    "lastUpdated": "2026-11-20T02:57:30.078Z"
+  },
+  {
+    "slug": "terms",
+    "title": "Terms & Conditions",
+    "subtitle": "Platform Usage, Consignment, and Marketplace Agreement",
+    "content": "### 1. Acceptance of Terms\nBy accessing the AutoVault mobile application, online services, or physical showroom hubs, you agree to comply with and be bound by these Terms and Conditions.\n\n### 2. Vehicle Listings & Information Accuracy\n- **Showroom Fleet Consignment**: Vehicles consigned under Park n Sale undergo formal verification and physical custody checks. Mileage, service history, and inspection reports are certified at time of listing.\n- **Direct Owner Online Marketplace**: Direct sellers warrant that all submitted details, odometer readings, and ownership titles are authentic and free from undisclosed encumbrances. AutoVault reserves the right to unpublish or ban listings containing fraudulent or misleading information.\n\n### 3. Online Listing Charges & Promoted Spotlights\nListing fees paid via Razorpay cover digital hosting, multi-angle media presentation, and promotional push broadcast for the specified duration (default 30 days). Promotional free listing tiers are subject to administrative discretion.\n\n### 4. Valuation & Buyout Offers\nDigital valuations generated through the platform or concierge advisors are preliminary estimates. Final binding buyout or exchange offers require in-person inspection and documentation verification.\n\n### 5. Escrow & Title Transfers\nAll vehicle transactions closed through AutoVault White-Glove services utilize secure banking channels with legal indemnity contracts. Buyers and sellers agree to execute RTO Form 29 & Form 30 for statutory registration transfers.",
+    "lastUpdated": "2026-11-20T02:57:47.079Z"
+  },
+  {
+    "slug": "privacy",
+    "title": "Privacy Policy",
+    "subtitle": "Your Data Protection, GPS Permissions & Confidentiality Commitments",
+    "content": "### 1. Our Commitment to VIP Privacy\nAutoVault recognizes that acquiring and selling luxury and high-performance exotics requires stringent confidentiality. We never sell, rent, or trade your personal information to third-party telemarketers.\n\n### 2. Information We Collect\n- **Contact Credentials**: Name, mobile number, and email address used for secure OTP verification via SMS/WhatsApp.\n- **Vehicle Identification Data**: Registration state, city, and vehicle specs provided during sell or exchange submissions.\n- **GPS & Location Data**: When you opt to use the '📍 Capture Live Location (GPS)' feature during online car listing, approximate coordinates are captured solely to display regional proximity to prospective buyers (e.g., 'Mumbai, Maharashtra').\n- **Inspection Media**: High-resolution photos and walkaround videos uploaded to our secure AWS S3 / Cloudflare CDN infrastructure.\n\n### 3. Payment Processing Security\nOnline listing fees are processed via Razorpay. AutoVault does not store your credit card numbers, CVVs, or net banking passwords. All payment transactions utilize 256-Bit SSL encryption adhering to PCI-DSS Level 1 compliance.\n\n### 4. Data Retention & Deletion Rights\nYou retain the right at any time to request complete erasure of your profile, saved vehicles, and trade requests by contacting privacy@autovaultluxury.com.",
+    "lastUpdated": "2026-11-20T02:57:49.317Z"
+  }
+]
