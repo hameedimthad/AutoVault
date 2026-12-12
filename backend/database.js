@@ -1,4 +1,3 @@
-const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
 
@@ -7,273 +6,388 @@ if (!fs.existsSync(dataDir)) {
   fs.mkdirSync(dataDir, { recursive: true });
 }
 
-const dbPath = path.join(dataDir, 'autovault.db');
-const db = new Database(dbPath);
-
-// Enable WAL mode for high performance concurrent reads and writes
-db.pragma('journal_mode = WAL');
-
-// 1. Create Tables
-db.exec(`
-  CREATE TABLE IF NOT EXISTS cars (
-    id TEXT PRIMARY KEY,
-    data TEXT NOT NULL,
-    updatedAt TEXT NOT NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS showrooms (
-    id TEXT PRIMARY KEY,
-    data TEXT NOT NULL,
-    updatedAt TEXT NOT NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS services (
-    id TEXT PRIMARY KEY,
-    data TEXT NOT NULL,
-    updatedAt TEXT NOT NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS inquiries (
-    id TEXT PRIMARY KEY,
-    data TEXT NOT NULL,
-    createdAt TEXT NOT NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS service_bookings (
-    id TEXT PRIMARY KEY,
-    data TEXT NOT NULL,
-    createdAt TEXT NOT NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS trade_requests (
-    id TEXT PRIMARY KEY,
-    data TEXT NOT NULL,
-    createdAt TEXT NOT NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS chat_messages (
-    id TEXT PRIMARY KEY,
-    data TEXT NOT NULL,
-    createdAt TEXT NOT NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS customers (
-    id TEXT PRIMARY KEY,
-    data TEXT NOT NULL,
-    updatedAt TEXT NOT NULL
-  );
-
-  CREATE TABLE IF NOT EXISTS system_settings (
-    key TEXT PRIMARY KEY,
-    value TEXT NOT NULL,
-    updatedAt TEXT NOT NULL
-  );
-`);
-
-// Prepared Statements for high performance
-const statements = {
-  // Cars
-  getAllCars: db.prepare('SELECT data FROM cars ORDER BY rowid ASC'),
-  getCarById: db.prepare('SELECT data FROM cars WHERE id = ?'),
-  upsertCar: db.prepare(`
-    INSERT INTO cars (id, data, updatedAt)
-    VALUES (?, ?, ?)
-    ON CONFLICT(id) DO UPDATE SET data = excluded.data, updatedAt = excluded.updatedAt
-  `),
-  deleteCar: db.prepare('DELETE FROM cars WHERE id = ?'),
-
-  // Showrooms
-  getAllShowrooms: db.prepare('SELECT data FROM showrooms ORDER BY rowid ASC'),
-  upsertShowroom: db.prepare(`
-    INSERT INTO showrooms (id, data, updatedAt)
-    VALUES (?, ?, ?)
-    ON CONFLICT(id) DO UPDATE SET data = excluded.data, updatedAt = excluded.updatedAt
-  `),
-
-  // Services
-  getAllServices: db.prepare('SELECT data FROM services ORDER BY rowid ASC'),
-  upsertService: db.prepare(`
-    INSERT INTO services (id, data, updatedAt)
-    VALUES (?, ?, ?)
-    ON CONFLICT(id) DO UPDATE SET data = excluded.data, updatedAt = excluded.updatedAt
-  `),
-
-  // Inquiries
-  getAllInquiries: db.prepare('SELECT data FROM inquiries ORDER BY rowid DESC'),
-  upsertInquiry: db.prepare(`
-    INSERT INTO inquiries (id, data, createdAt)
-    VALUES (?, ?, ?)
-    ON CONFLICT(id) DO UPDATE SET data = excluded.data
-  `),
-  deleteInquiry: db.prepare('DELETE FROM inquiries WHERE id = ?'),
-
-  // Service Bookings
-  getAllServiceBookings: db.prepare('SELECT data FROM service_bookings ORDER BY rowid DESC'),
-  upsertServiceBooking: db.prepare(`
-    INSERT INTO service_bookings (id, data, createdAt)
-    VALUES (?, ?, ?)
-    ON CONFLICT(id) DO UPDATE SET data = excluded.data
-  `),
-  deleteServiceBooking: db.prepare('DELETE FROM service_bookings WHERE id = ?'),
-
-  // Trade Requests
-  getAllTradeRequests: db.prepare('SELECT data FROM trade_requests ORDER BY rowid DESC'),
-  upsertTradeRequest: db.prepare(`
-    INSERT INTO trade_requests (id, data, createdAt)
-    VALUES (?, ?, ?)
-    ON CONFLICT(id) DO UPDATE SET data = excluded.data
-  `),
-  deleteTradeRequest: db.prepare('DELETE FROM trade_requests WHERE id = ?'),
-  clearTradeRequests: db.prepare('DELETE FROM trade_requests'),
-
-  // Chat Messages
-  getAllChatMessages: db.prepare('SELECT data FROM chat_messages ORDER BY rowid ASC'),
-  upsertChatMessage: db.prepare(`
-    INSERT INTO chat_messages (id, data, createdAt)
-    VALUES (?, ?, ?)
-    ON CONFLICT(id) DO UPDATE SET data = excluded.data
-  `),
-  clearChatMessages: db.prepare('DELETE FROM chat_messages'),
-
-  // Customers
-  getAllCustomers: db.prepare('SELECT data FROM customers ORDER BY rowid DESC'),
-  getCustomerById: db.prepare('SELECT data FROM customers WHERE id = ?'),
-  upsertCustomer: db.prepare(`
-    INSERT INTO customers (id, data, updatedAt)
-    VALUES (?, ?, ?)
-    ON CONFLICT(id) DO UPDATE SET data = excluded.data, updatedAt = excluded.updatedAt
-  `),
-  deleteCustomer: db.prepare('DELETE FROM customers WHERE id = ?'),
-
-  // Settings
-  getSetting: db.prepare('SELECT value FROM system_settings WHERE key = ?'),
-  setSetting: db.prepare(`
-    INSERT INTO system_settings (key, value, updatedAt)
-    VALUES (?, ?, ?)
-    ON CONFLICT(key) DO UPDATE SET value = excluded.value, updatedAt = excluded.updatedAt
-  `)
-};
-
-module.exports = {
-  db,
-
-  // Cars
-  getCars: () => statements.getAllCars.all().map(r => JSON.parse(r.data)),
-  saveCar: (car) => {
-    statements.upsertCar.run(car.id, JSON.stringify(car), new Date().toISOString());
-  },
-  deleteCar: (id) => {
-    statements.deleteCar.run(id);
-  },
-  saveAllCars: (carsList) => {
-    const insertMany = db.transaction((items) => {
-      for (const car of items) {
-        statements.upsertCar.run(car.id, JSON.stringify(car), new Date().toISOString());
-      }
-    });
-    insertMany(carsList);
-  },
-
-  // Showrooms
-  getShowrooms: () => statements.getAllShowrooms.all().map(r => JSON.parse(r.data)),
-  saveShowroom: (s) => {
-    statements.upsertShowroom.run(s.id, JSON.stringify(s), new Date().toISOString());
-  },
-  saveAllShowrooms: (showroomsList) => {
-    const insertMany = db.transaction((items) => {
-      for (const s of items) {
-        statements.upsertShowroom.run(s.id, JSON.stringify(s), new Date().toISOString());
-      }
-    });
-    insertMany(showroomsList);
-  },
-
-  // Services
-  getServices: () => statements.getAllServices.all().map(r => JSON.parse(r.data)),
-  saveService: (s) => {
-    statements.upsertService.run(s.id, JSON.stringify(s), new Date().toISOString());
-  },
-  saveAllServices: (servicesList) => {
-    const insertMany = db.transaction((items) => {
-      for (const s of items) {
-        statements.upsertService.run(s.id, JSON.stringify(s), new Date().toISOString());
-      }
-    });
-    insertMany(servicesList);
-  },
-
-  // Inquiries
-  getInquiries: () => statements.getAllInquiries.all().map(r => JSON.parse(r.data)),
-  saveInquiry: (inq) => {
-    statements.upsertInquiry.run(inq.id, JSON.stringify(inq), inq.createdAt || new Date().toISOString());
-  },
-  deleteInquiry: (id) => {
-    statements.deleteInquiry.run(id);
-  },
-
-  // Service Bookings
-  getServiceBookings: () => statements.getAllServiceBookings.all().map(r => JSON.parse(r.data)),
-  saveServiceBooking: (b) => {
-    statements.upsertServiceBooking.run(b.id, JSON.stringify(b), b.createdAt || new Date().toISOString());
-  },
-  deleteServiceBooking: (id) => {
-    statements.deleteServiceBooking.run(id);
-  },
-
-  // Trade Requests
-  getTradeRequests: () => statements.getAllTradeRequests.all().map(r => JSON.parse(r.data)),
-  saveTradeRequest: (t) => {
-    statements.upsertTradeRequest.run(t.id, JSON.stringify(t), t.createdAt || new Date().toISOString());
-  },
-  deleteTradeRequest: (id) => {
-    statements.deleteTradeRequest.run(id);
-  },
-  saveAllTradeRequests: (list) => {
-    statements.clearTradeRequests.run();
-    for (const t of list) statements.upsertTradeRequest.run(t.id, JSON.stringify(t), t.createdAt || new Date().toISOString());
-  },
-
-  // Chat Messages
-  getChatMessages: () => statements.getAllChatMessages.all().map(r => JSON.parse(r.data)),
-  saveChatMessage: (m) => {
-    statements.upsertChatMessage.run(m.id, JSON.stringify(m), m.createdAt || new Date().toISOString());
-  },
-  clearChatMessages: () => {
-    statements.clearChatMessages.run();
-  },
-
-  // Customers
-  getCustomers: () => statements.getAllCustomers.all().map(r => JSON.parse(r.data)),
-  getCustomer: (id) => {
-    const row = statements.getCustomerById.get(id);
-    return row ? JSON.parse(row.data) : null;
-  },
-  saveCustomer: (c) => {
-    statements.upsertCustomer.run(c.id, JSON.stringify(c), new Date().toISOString());
-  },
-  deleteCustomer: (id) => {
-    statements.deleteCustomer.run(id);
-  },
-  saveAllCustomers: (list) => {
-    const insertMany = db.transaction((items) => {
-      for (const c of items) {
-        statements.upsertCustomer.run(c.id, JSON.stringify(c), new Date().toISOString());
-      }
-    });
-    insertMany(list);
-  },
-
-  // Settings
-  getSetting: (key, defaultValue = null) => {
-    const row = statements.getSetting.get(key);
-    if (!row) return defaultValue;
-    try {
-      return JSON.parse(row.value);
-    } catch {
-      return defaultValue;
-    }
-  },
-  setSetting: (key, value) => {
-    statements.setSetting.run(key, JSON.stringify(value), new Date().toISOString());
+let BetterSqlite3 = null;
+if (process.env.USE_JSON_DB !== 'true') {
+  try {
+    BetterSqlite3 = require('better-sqlite3');
+  } catch {
+    BetterSqlite3 = null;
   }
-};
+}
+
+if (BetterSqlite3) {
+  const dbPath = path.join(dataDir, 'autovault.db');
+  const db = new BetterSqlite3(dbPath);
+
+  // Enable WAL mode for high performance concurrent reads and writes
+  db.pragma('journal_mode = WAL');
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS cars (
+      id TEXT PRIMARY KEY,
+      data TEXT NOT NULL,
+      updatedAt TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS showrooms (
+      id TEXT PRIMARY KEY,
+      data TEXT NOT NULL,
+      updatedAt TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS services (
+      id TEXT PRIMARY KEY,
+      data TEXT NOT NULL,
+      updatedAt TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS inquiries (
+      id TEXT PRIMARY KEY,
+      data TEXT NOT NULL,
+      createdAt TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS service_bookings (
+      id TEXT PRIMARY KEY,
+      data TEXT NOT NULL,
+      createdAt TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS trade_requests (
+      id TEXT PRIMARY KEY,
+      data TEXT NOT NULL,
+      createdAt TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS chat_messages (
+      id TEXT PRIMARY KEY,
+      data TEXT NOT NULL,
+      createdAt TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS customers (
+      id TEXT PRIMARY KEY,
+      data TEXT NOT NULL,
+      updatedAt TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS system_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updatedAt TEXT NOT NULL
+    );
+  `);
+
+  const statements = {
+    getAllCars: db.prepare('SELECT data FROM cars ORDER BY rowid ASC'),
+    getCarById: db.prepare('SELECT data FROM cars WHERE id = ?'),
+    upsertCar: db.prepare(`
+      INSERT INTO cars (id, data, updatedAt)
+      VALUES (?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET data = excluded.data, updatedAt = excluded.updatedAt
+    `),
+    deleteCar: db.prepare('DELETE FROM cars WHERE id = ?'),
+
+    getAllShowrooms: db.prepare('SELECT data FROM showrooms ORDER BY rowid ASC'),
+    upsertShowroom: db.prepare(`
+      INSERT INTO showrooms (id, data, updatedAt)
+      VALUES (?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET data = excluded.data, updatedAt = excluded.updatedAt
+    `),
+
+    getAllServices: db.prepare('SELECT data FROM services ORDER BY rowid ASC'),
+    upsertService: db.prepare(`
+      INSERT INTO services (id, data, updatedAt)
+      VALUES (?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET data = excluded.data, updatedAt = excluded.updatedAt
+    `),
+
+    getAllInquiries: db.prepare('SELECT data FROM inquiries ORDER BY rowid DESC'),
+    upsertInquiry: db.prepare(`
+      INSERT INTO inquiries (id, data, createdAt)
+      VALUES (?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET data = excluded.data
+    `),
+    deleteInquiry: db.prepare('DELETE FROM inquiries WHERE id = ?'),
+
+    getAllServiceBookings: db.prepare('SELECT data FROM service_bookings ORDER BY rowid DESC'),
+    upsertServiceBooking: db.prepare(`
+      INSERT INTO service_bookings (id, data, createdAt)
+      VALUES (?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET data = excluded.data
+    `),
+    deleteServiceBooking: db.prepare('DELETE FROM service_bookings WHERE id = ?'),
+
+    getAllTradeRequests: db.prepare('SELECT data FROM trade_requests ORDER BY rowid DESC'),
+    upsertTradeRequest: db.prepare(`
+      INSERT INTO trade_requests (id, data, createdAt)
+      VALUES (?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET data = excluded.data
+    `),
+    deleteTradeRequest: db.prepare('DELETE FROM trade_requests WHERE id = ?'),
+    clearTradeRequests: db.prepare('DELETE FROM trade_requests'),
+
+    getAllChatMessages: db.prepare('SELECT data FROM chat_messages ORDER BY rowid ASC'),
+    upsertChatMessage: db.prepare(`
+      INSERT INTO chat_messages (id, data, createdAt)
+      VALUES (?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET data = excluded.data
+    `),
+    clearChatMessages: db.prepare('DELETE FROM chat_messages'),
+
+    getAllCustomers: db.prepare('SELECT data FROM customers ORDER BY rowid DESC'),
+    getCustomerById: db.prepare('SELECT data FROM customers WHERE id = ?'),
+    upsertCustomer: db.prepare(`
+      INSERT INTO customers (id, data, updatedAt)
+      VALUES (?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET data = excluded.data, updatedAt = excluded.updatedAt
+    `),
+    deleteCustomer: db.prepare('DELETE FROM customers WHERE id = ?'),
+
+    getSetting: db.prepare('SELECT value FROM system_settings WHERE key = ?'),
+    setSetting: db.prepare(`
+      INSERT INTO system_settings (key, value, updatedAt)
+      VALUES (?, ?, ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updatedAt = excluded.updatedAt
+    `)
+  };
+
+  module.exports = {
+    db,
+
+    getCars: () => statements.getAllCars.all().map(r => JSON.parse(r.data)),
+    saveCar: (car) => {
+      statements.upsertCar.run(car.id, JSON.stringify(car), new Date().toISOString());
+    },
+    deleteCar: (id) => {
+      statements.deleteCar.run(id);
+    },
+    saveAllCars: (carsList) => {
+      const insertMany = db.transaction((items) => {
+        for (const car of items) {
+          statements.upsertCar.run(car.id, JSON.stringify(car), new Date().toISOString());
+        }
+      });
+      insertMany(carsList);
+    },
+
+    getShowrooms: () => statements.getAllShowrooms.all().map(r => JSON.parse(r.data)),
+    saveShowroom: (s) => {
+      statements.upsertShowroom.run(s.id, JSON.stringify(s), new Date().toISOString());
+    },
+    saveAllShowrooms: (showroomsList) => {
+      const insertMany = db.transaction((items) => {
+        for (const s of items) {
+          statements.upsertShowroom.run(s.id, JSON.stringify(s), new Date().toISOString());
+        }
+      });
+      insertMany(showroomsList);
+    },
+
+    getServices: () => statements.getAllServices.all().map(r => JSON.parse(r.data)),
+    saveService: (s) => {
+      statements.upsertService.run(s.id, JSON.stringify(s), new Date().toISOString());
+    },
+    saveAllServices: (servicesList) => {
+      const insertMany = db.transaction((items) => {
+        for (const s of items) {
+          statements.upsertService.run(s.id, JSON.stringify(s), new Date().toISOString());
+        }
+      });
+      insertMany(servicesList);
+    },
+
+    getInquiries: () => statements.getAllInquiries.all().map(r => JSON.parse(r.data)),
+    saveInquiry: (inq) => {
+      statements.upsertInquiry.run(inq.id, JSON.stringify(inq), inq.createdAt || new Date().toISOString());
+    },
+    deleteInquiry: (id) => {
+      statements.deleteInquiry.run(id);
+    },
+
+    getServiceBookings: () => statements.getAllServiceBookings.all().map(r => JSON.parse(r.data)),
+    saveServiceBooking: (b) => {
+      statements.upsertServiceBooking.run(b.id, JSON.stringify(b), b.createdAt || new Date().toISOString());
+    },
+    deleteServiceBooking: (id) => {
+      statements.deleteServiceBooking.run(id);
+    },
+
+    getTradeRequests: () => statements.getAllTradeRequests.all().map(r => JSON.parse(r.data)),
+    saveTradeRequest: (t) => {
+      statements.upsertTradeRequest.run(t.id, JSON.stringify(t), t.createdAt || new Date().toISOString());
+    },
+    deleteTradeRequest: (id) => {
+      statements.deleteTradeRequest.run(id);
+    },
+    saveAllTradeRequests: (list) => {
+      statements.clearTradeRequests.run();
+      for (const t of list) statements.upsertTradeRequest.run(t.id, JSON.stringify(t), t.createdAt || new Date().toISOString());
+    },
+
+    getChatMessages: () => statements.getAllChatMessages.all().map(r => JSON.parse(r.data)),
+    saveChatMessage: (m) => {
+      statements.upsertChatMessage.run(m.id, JSON.stringify(m), m.createdAt || new Date().toISOString());
+    },
+    clearChatMessages: () => {
+      statements.clearChatMessages.run();
+    },
+
+    getCustomers: () => statements.getAllCustomers.all().map(r => JSON.parse(r.data)),
+    getCustomer: (id) => {
+      const row = statements.getCustomerById.get(id);
+      return row ? JSON.parse(row.data) : null;
+    },
+    saveCustomer: (c) => {
+      statements.upsertCustomer.run(c.id, JSON.stringify(c), new Date().toISOString());
+    },
+    deleteCustomer: (id) => {
+      statements.deleteCustomer.run(id);
+    },
+    saveAllCustomers: (list) => {
+      const insertMany = db.transaction((items) => {
+        for (const c of items) {
+          statements.upsertCustomer.run(c.id, JSON.stringify(c), new Date().toISOString());
+        }
+      });
+      insertMany(list);
+    },
+
+    getSetting: (key, defaultValue = null) => {
+      const row = statements.getSetting.get(key);
+      if (!row) return defaultValue;
+      try {
+        return JSON.parse(row.value);
+      } catch {
+        return defaultValue;
+      }
+    },
+    setSetting: (key, value) => {
+      statements.setSetting.run(key, JSON.stringify(value), new Date().toISOString());
+    }
+  };
+} else {
+  // Pure-JavaScript JSON Store Fallback (for cPanel / environments without native C++ build tools)
+  const storePath = path.join(dataDir, 'db_store.json');
+  const defaultStore = {
+    cars: [],
+    showrooms: [],
+    services: [],
+    inquiries: [],
+    service_bookings: [],
+    trade_requests: [],
+    chat_messages: [],
+    customers: [],
+    system_settings: {}
+  };
+
+  let store = { ...defaultStore };
+  try {
+    if (fs.existsSync(storePath)) {
+      const parsed = JSON.parse(fs.readFileSync(storePath, 'utf8'));
+      store = { ...defaultStore, ...parsed };
+    }
+  } catch (err) {
+    console.warn('[DB Store] Failed to read db_store.json, initializing fresh store:', err.message);
+  }
+
+  const clone = (val) => JSON.parse(JSON.stringify(val));
+  const persistStore = () => {
+    try {
+      const tmpPath = `${storePath}.tmp`;
+      fs.writeFileSync(tmpPath, JSON.stringify(store, null, 2));
+      fs.renameSync(tmpPath, storePath);
+    } catch (err) {
+      console.error('[DB Store] Failed to persist db_store.json:', err.message);
+    }
+  };
+
+  const upsertItem = (collectionName, item, prependOnInsert = false) => {
+    const arr = store[collectionName];
+    const idx = arr.findIndex(x => x.id === item.id);
+    const copy = clone(item);
+    if (idx !== -1) {
+      arr[idx] = copy;
+    } else if (prependOnInsert) {
+      arr.unshift(copy);
+    } else {
+      arr.push(copy);
+    }
+    persistStore();
+  };
+
+  const deleteItem = (collectionName, id) => {
+    store[collectionName] = store[collectionName].filter(x => x.id !== id);
+    persistStore();
+  };
+
+  console.log('[DB] Running in pure-JS JSON Store mode (backend/data/db_store.json)');
+
+  module.exports = {
+    db: null,
+
+    getCars: () => clone(store.cars),
+    saveCar: (car) => upsertItem('cars', car, false),
+    deleteCar: (id) => deleteItem('cars', id),
+    saveAllCars: (carsList) => {
+      for (const car of carsList) upsertItem('cars', car, false);
+    },
+
+    getShowrooms: () => clone(store.showrooms),
+    saveShowroom: (s) => upsertItem('showrooms', s, false),
+    saveAllShowrooms: (showroomsList) => {
+      for (const s of showroomsList) upsertItem('showrooms', s, false);
+    },
+
+    getServices: () => clone(store.services),
+    saveService: (s) => upsertItem('services', s, false),
+    saveAllServices: (servicesList) => {
+      for (const s of servicesList) upsertItem('services', s, false);
+    },
+
+    getInquiries: () => clone(store.inquiries),
+    saveInquiry: (inq) => upsertItem('inquiries', inq, true),
+    deleteInquiry: (id) => deleteItem('inquiries', id),
+
+    getServiceBookings: () => clone(store.service_bookings),
+    saveServiceBooking: (b) => upsertItem('service_bookings', b, true),
+    deleteServiceBooking: (id) => deleteItem('service_bookings', id),
+
+    getTradeRequests: () => clone(store.trade_requests),
+    saveTradeRequest: (t) => upsertItem('trade_requests', t, true),
+    deleteTradeRequest: (id) => deleteItem('trade_requests', id),
+    saveAllTradeRequests: (list) => {
+      store.trade_requests = clone(list);
+      persistStore();
+    },
+
+    getChatMessages: () => clone(store.chat_messages),
+    saveChatMessage: (m) => upsertItem('chat_messages', m, false),
+    clearChatMessages: () => {
+      store.chat_messages = [];
+      persistStore();
+    },
+
+    getCustomers: () => clone(store.customers),
+    getCustomer: (id) => {
+      const found = store.customers.find(c => c.id === id);
+      return found ? clone(found) : null;
+    },
+    saveCustomer: (c) => upsertItem('customers', c, true),
+    deleteCustomer: (id) => deleteItem('customers', id),
+    saveAllCustomers: (list) => {
+      for (const c of list) upsertItem('customers', c, true);
+    },
+
+    getSetting: (key, defaultValue = null) => {
+      if (Object.prototype.hasOwnProperty.call(store.system_settings, key)) {
+        return clone(store.system_settings[key]);
+      }
+      return defaultValue;
+    },
+    setSetting: (key, value) => {
+      store.system_settings[key] = clone(value);
+      persistStore();
+    }
+  };
+}

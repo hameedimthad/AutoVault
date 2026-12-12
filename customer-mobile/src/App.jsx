@@ -113,7 +113,7 @@ export default function App() {
   // Connect to backend and listen for push notifications, WebRTC & branding events
   useEffect(() => {
     const newSocket = io(getSocketUrl(), {
-      transports: ['websocket', 'polling']
+      transports: ['polling', 'websocket']
     });
     setSocket(newSocket);
 

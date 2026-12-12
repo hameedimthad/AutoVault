@@ -74,7 +74,7 @@ export default function App() {
   // Initialize Socket.io and fetch initial state
   useEffect(() => {
     const newSocket = io(getSocketUrl(), {
-      transports: ['websocket', 'polling']
+      transports: ['polling', 'websocket']
     });
     setSocket(newSocket);
 

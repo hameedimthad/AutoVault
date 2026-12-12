@@ -1,6 +1,35 @@
 const express = require('express');
 const http = require('http');
+const https = require('https');
 const { Server } = require('socket.io');
+
+// Fallback fetch polyfill for older Node.js (<18) environments (e.g. shared cPanel)
+if (typeof globalThis.fetch === 'undefined') {
+  globalThis.fetch = (url, options = {}) => new Promise((resolve, reject) => {
+    const parsedUrl = new URL(url);
+    const mod = parsedUrl.protocol === 'https:' ? https : http;
+    const req = mod.request(parsedUrl, {
+      method: options.method || 'GET',
+      headers: options.headers || {}
+    }, (res) => {
+      const chunks = [];
+      res.on('data', c => chunks.push(c));
+      res.on('end', () => {
+        const textBody = Buffer.concat(chunks).toString('utf8');
+        resolve({
+          ok: res.statusCode >= 200 && res.statusCode < 300,
+          status: res.statusCode,
+          headers: res.headers,
+          text: async () => textBody,
+          json: async () => JSON.parse(textBody)
+        });
+      });
+    });
+    req.on('error', reject);
+    if (options.body) req.write(options.body);
+    req.end();
+  });
+}
 const cors = require('cors');
 const { v4: uuidv4 } = require('uuid');
 const fs = require('fs');
@@ -4230,7 +4259,7 @@ if (fs.existsSync(customerDistDir)) {
 }
 
 const PORT = process.env.PORT || 5001;
-server.listen(PORT, '0.0.0.0', () => {
+server.listen(PORT, () => {
   console.log(`====================================================`);
   console.log(`  🚗 AutoVault Premium Backend & Signaling Running   `);
   console.log(`  Port: http://localhost:${PORT}                      `);
