@@ -2,7 +2,6 @@ import React from 'react';
 import { Search, Video, Car, Image as ImageIcon, LogOut, Menu } from 'lucide-react';
 
 export default function Header({ 
-  activeIncomingCall, 
   onOpenCallDesk, 
   notificationCount, 
   onOpenUploadModal,
@@ -35,19 +34,6 @@ export default function Header({
       </div>
 
       <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
-        {/* Incoming Live Video Alert Banner if active */}
-        {activeIncomingCall && (
-          <button
-            onClick={onOpenCallDesk}
-            className="flex items-center space-x-1.5 sm:space-x-2 bg-red-50 border border-red-200 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl text-red-600 animate-pulse hover:bg-red-100 transition-colors shadow-sm cursor-pointer"
-          >
-            <Video className="w-4 h-4 text-red-600 shrink-0" />
-            <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider hidden sm:inline">
-              Incoming Call: {activeIncomingCall.userName || 'VIP Client'}
-            </span>
-          </button>
-        )}
-
         {/* Brand & Dropdown Attributes Master */}
         <button
           onClick={onOpenBrandSettings}

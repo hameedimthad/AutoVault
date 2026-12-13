@@ -61,10 +61,7 @@ export default function VideoConsultationRoom({
   cars = [], 
   inquiries = [], 
   showrooms = [],
-  onInquiryUpdated,
-  onGoLiveAppointment, 
-  activeIncomingCall, 
-  onCloseCall 
+  onInquiryUpdated
 }) {
   const [localInquiries, setLocalInquiries] = useState(inquiries);
 
@@ -101,12 +98,6 @@ export default function VideoConsultationRoom({
     ];
   });
   const [activeDesk, setActiveDesk] = useState('desk-1');
-  const [inCall, setInCall] = useState(false);
-  const [roomId, setRoomId] = useState(activeIncomingCall ? activeIncomingCall.roomId : 'call-car-001');
-  const [selectedCarId, setSelectedCarId] = useState(activeIncomingCall ? activeIncomingCall.carId : 'car-001');
-  const [micEnabled, setMicEnabled] = useState(true);
-  const [videoEnabled, setVideoEnabled] = useState(true);
-  const [remoteConnected, setRemoteConnected] = useState(false);
 
   // Desk Management Modals
   const [isAddDeskModalOpen, setIsAddDeskModalOpen] = useState(false);
@@ -154,11 +145,6 @@ export default function VideoConsultationRoom({
       setSelectedShowroomFilter('all');
     }
   }, [showrooms, selectedShowroomFilter]);
-
-  const localVideoRef = useRef(null);
-  const remoteVideoRef = useRef(null);
-  const localStreamRef = useRef(null);
-  const peerConnectionRef = useRef(null);
 
 // 1-on-1 VIP Video Tour Slot Configuration State
   const [isSlotModalOpen, setIsSlotModalOpen] = useState(false);
@@ -441,7 +427,6 @@ export default function VideoConsultationRoom({
   };
 
   const currentDesk = desks.find(d => d.id === activeDesk) || desks[0];
-  const activeCar = cars.find(c => c.id === selectedCarId) || cars[0] || {};
 
   const [queueFilter, setQueueFilter] = useState('ready'); // 'ready', 'completed', 'did-not-happen', 'all'
 
@@ -491,132 +476,6 @@ export default function VideoConsultationRoom({
     if (queueFilter === 'did-not-happen') return app.status === 'Did Not Happen';
     return true;
   });
-
-  useEffect(() => {
-    if (activeIncomingCall) {
-      setRoomId(activeIncomingCall.roomId || `call-${activeIncomingCall.carId}`);
-      if (activeIncomingCall.carId) {
-        setSelectedCarId(activeIncomingCall.carId);
-      }
-      if (!inCall) {
-        startConsultation();
-      }
-    }
-  }, [activeIncomingCall]);
-
-  const startConsultation = async () => {
-    setInCall(true);
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: true
-      }).catch(err => {
-        console.warn('Webcam hardware fallback on studio:', err);
-        return null;
-      });
-
-      if (stream) {
-        localStreamRef.current = stream;
-        if (localVideoRef.current) {
-          localVideoRef.current.srcObject = stream;
-        }
-      }
-
-      const configuration = {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' }
-        ]
-      };
-
-      const pc = new RTCPeerConnection(configuration);
-      peerConnectionRef.current = pc;
-
-      if (stream) {
-        stream.getTracks().forEach(track => pc.addTrack(track, stream));
-      }
-
-      pc.ontrack = (event) => {
-        if (remoteVideoRef.current && event.streams[0]) {
-          remoteVideoRef.current.srcObject = event.streams[0];
-          setRemoteConnected(true);
-        }
-      };
-
-      pc.onicecandidate = (event) => {
-        if (event.candidate && socket) {
-          socket.emit('ice-candidate', { roomId, candidate: event.candidate });
-        }
-      };
-
-      if (socket) {
-        socket.emit('join-room', {
-          roomId,
-          role: 'concierge',
-          userName: `${currentDesk.name} (${currentDesk.role})`
-        });
-
-        socket.on('offer', async ({ sdp }) => {
-          await pc.setRemoteDescription(new RTCSessionDescription(sdp));
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-          socket.emit('answer', { roomId, sdp: answer });
-          setRemoteConnected(true);
-        });
-
-        socket.on('answer', async ({ sdp }) => {
-          await pc.setRemoteDescription(new RTCSessionDescription(sdp));
-          setRemoteConnected(true);
-        });
-
-        socket.on('ice-candidate', async ({ candidate }) => {
-          try {
-            await pc.addIceCandidate(new RTCIceCandidate(candidate));
-          } catch (e) {
-            console.error('Error adding ice candidate:', e);
-          }
-        });
-      }
-    } catch (err) {
-      console.error('Failed to start studio WebRTC session:', err);
-    }
-  };
-
-  const endCall = () => {
-    if (socket) {
-      socket.emit('end-call', { roomId });
-    }
-    if (localStreamRef.current) {
-      localStreamRef.current.getTracks().forEach(track => track.stop());
-    }
-    if (peerConnectionRef.current) {
-      peerConnectionRef.current.close();
-    }
-    setInCall(false);
-    setRemoteConnected(false);
-    if (onCloseCall) onCloseCall();
-  };
-
-  const toggleMic = () => {
-    if (localStreamRef.current) {
-      const audioTrack = localStreamRef.current.getAudioTracks()[0];
-      if (audioTrack) {
-        audioTrack.enabled = !audioTrack.enabled;
-        setMicEnabled(audioTrack.enabled);
-      }
-    }
-  };
-
-  const toggleVideo = () => {
-    if (localStreamRef.current) {
-      const videoTrack = localStreamRef.current.getVideoTracks()[0];
-      if (videoTrack) {
-        videoTrack.enabled = !videoTrack.enabled;
-        setVideoEnabled(videoTrack.enabled);
-      }
-    }
-  };
 
   // Toggle desk enable/disable
   const handleToggleDeskEnabled = async (deskId, currentEnabled, e) => {
@@ -858,7 +717,7 @@ export default function VideoConsultationRoom({
             </span>
           </div>
           <p className="text-xs text-slate-500 font-medium">
-            Conduct private live video walkthroughs with VIP buyers worldwide • HD Audio & Video (No Chat Clutter)
+            Manage concierge desks, daily video slots, and assign 1-on-1 calls • Video & Audio Calls Run Only in Desk Portal
           </p>
         </div>
 
@@ -955,7 +814,7 @@ export default function VideoConsultationRoom({
               <div
                 key={desk.id}
                 onClick={() => {
-                  if (isEnabled && !inCall) setActiveDesk(desk.id);
+                  if (isEnabled) setActiveDesk(desk.id);
                 }}
                 className={`p-3 rounded-2xl border transition-all cursor-pointer relative flex flex-col justify-between ${
                   !isEnabled

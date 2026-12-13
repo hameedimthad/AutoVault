@@ -97,7 +97,7 @@ export default function DashboardOverview({
               className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 px-5 py-2.5 rounded-xl text-xs font-bold tracking-wider transition-all flex items-center space-x-2 shadow-xs cursor-pointer"
             >
               <Video className="w-4 h-4 text-amber-600" />
-              <span>Launch Live Video Studio</span>
+              <span>Manage Video Desks</span>
             </button>
           </div>
         </div>

@@ -33,6 +33,7 @@ export default function DeskCallerPortal({
 }) {
   const [inCall, setInCall] = useState(false);
   const [activeAppointment, setActiveAppointment] = useState(null);
+  const [incomingLiveCall, setIncomingLiveCall] = useState(null);
   const [micEnabled, setMicEnabled] = useState(true);
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [remoteConnected, setRemoteConnected] = useState(false);
@@ -41,6 +42,26 @@ export default function DeskCallerPortal({
   const remoteVideoRef = useRef(null);
   const localStreamRef = useRef(null);
   const peerConnectionRef = useRef(null);
+  const callListenersRef = useRef(null);
+
+  // Listen for direct live incoming calls strictly inside Desk Portal (never in Admin Portal)
+  useEffect(() => {
+    if (!socket) return;
+    const onIncomingCall = (callData) => {
+      if (callData && (!callData.assignedDeskId || callData.assignedDeskId === desk.id)) {
+        setIncomingLiveCall(callData);
+      }
+    };
+    const onRemoteEnded = () => {
+      setIncomingLiveCall(null);
+    };
+    socket.on('incoming-call-alert', onIncomingCall);
+    socket.on('call-ended', onRemoteEnded);
+    return () => {
+      socket.off('incoming-call-alert', onIncomingCall);
+      socket.off('call-ended', onRemoteEnded);
+    };
+  }, [socket, desk.id]);
 
   // Filter ONLY appointments assigned to THIS specific desk
   const myAssignedAppointments = inquiries.filter(i => 
@@ -49,22 +70,51 @@ export default function DeskCallerPortal({
   );
 
   const activeCar = cars.find(c => c.id === activeAppointment?.carId) || cars[0] || {};
-  const roomId = activeAppointment ? `call-${activeAppointment.id}` : `call-${desk.id}`;
+  const roomId = activeAppointment?.roomId || (activeAppointment ? `call-${activeAppointment.id}` : `call-${desk.id}`);
+
+  const cleanupMediaAndListeners = () => {
+    if (socket && callListenersRef.current) {
+      const { onOffer, onAnswer, onIceCandidate, onCallEnded } = callListenersRef.current;
+      socket.off('offer', onOffer);
+      socket.off('answer', onAnswer);
+      socket.off('ice-candidate', onIceCandidate);
+      socket.off('call-ended', onCallEnded);
+      callListenersRef.current = null;
+    }
+    if (localStreamRef.current) {
+      localStreamRef.current.getTracks().forEach(t => t.stop());
+      localStreamRef.current = null;
+    }
+    if (peerConnectionRef.current) {
+      peerConnectionRef.current.close();
+      peerConnectionRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      cleanupMediaAndListeners();
+    };
+  }, []);
 
   const handleStartCall = async (appointment) => {
+    cleanupMediaAndListeners();
+    setIncomingLiveCall(null);
     setActiveAppointment(appointment);
     setInCall(true);
 
-    const callRoomId = `call-${appointment.id}`;
+    const callRoomId = appointment.roomId || `call-${appointment.id}`;
 
-    // 1. Notify Backend & Client that Desk is Live
-    try {
-      await fetch(`${API_BASE_URL}/api/inquiries/${appointment.id}/go-live`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
-      });
-    } catch (err) {
-      console.warn('Go live trigger warning:', err);
+    // 1. Notify Backend & Client that Desk is Live (only when tied to a scheduled appointment)
+    if (appointment.id && !String(appointment.id).startsWith('direct-')) {
+      try {
+        await fetch(`${API_BASE_URL}/api/inquiries/${appointment.id}/go-live`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+      } catch (err) {
+        console.warn('Go live trigger warning:', err);
+      }
     }
 
     if (socket) {
@@ -125,31 +175,49 @@ export default function DeskCallerPortal({
       };
 
       if (socket) {
+        const onOffer = async ({ sdp }) => {
+          try {
+            await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            socket.emit('answer', { roomId: callRoomId, sdp: answer });
+            setRemoteConnected(true);
+          } catch (e) {
+            console.error(e);
+          }
+        };
+
+        const onAnswer = async ({ sdp }) => {
+          try {
+            await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+            setRemoteConnected(true);
+          } catch (e) {
+            console.error(e);
+          }
+        };
+
+        const onIceCandidate = async ({ candidate }) => {
+          try {
+            if (candidate) await pc.addIceCandidate(new RTCIceCandidate(candidate));
+          } catch (e) {
+            console.error(e);
+          }
+        };
+
+        const onCallEnded = () => {
+          handleEndCall(true);
+        };
+
+        callListenersRef.current = { onOffer, onAnswer, onIceCandidate, onCallEnded };
+        socket.on('offer', onOffer);
+        socket.on('answer', onAnswer);
+        socket.on('ice-candidate', onIceCandidate);
+        socket.on('call-ended', onCallEnded);
+
         socket.emit('join-room', {
           roomId: callRoomId,
           role: 'concierge',
           userName: `${desk.name} (${desk.id.toUpperCase()})`
-        });
-
-        socket.on('offer', async ({ sdp }) => {
-          await pc.setRemoteDescription(new RTCSessionDescription(sdp));
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-          socket.emit('answer', { roomId: callRoomId, sdp: answer });
-          setRemoteConnected(true);
-        });
-
-        socket.on('answer', async ({ sdp }) => {
-          await pc.setRemoteDescription(new RTCSessionDescription(sdp));
-          setRemoteConnected(true);
-        });
-
-        socket.on('ice-candidate', async ({ candidate }) => {
-          try {
-            await pc.addIceCandidate(new RTCIceCandidate(candidate));
-          } catch (e) {
-            console.error(e);
-          }
         });
       }
     } catch (err) {
@@ -157,16 +225,12 @@ export default function DeskCallerPortal({
     }
   };
 
-  const handleEndCall = () => {
-    if (socket) {
+  const handleEndCall = (isRemote = false) => {
+    const isRemoteEnd = isRemote === true;
+    if (socket && !isRemoteEnd) {
       socket.emit('end-call', { roomId });
     }
-    if (localStreamRef.current) {
-      localStreamRef.current.getTracks().forEach(t => t.stop());
-    }
-    if (peerConnectionRef.current) {
-      peerConnectionRef.current.close();
-    }
+    cleanupMediaAndListeners();
     setInCall(false);
     setRemoteConnected(false);
     setActiveAppointment(null);
@@ -231,6 +295,48 @@ export default function DeskCallerPortal({
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-6xl w-full mx-auto p-6 space-y-6">
+        {/* INCOMING LIVE CALL ALERT INSIDE DESK PORTAL */}
+        {incomingLiveCall && !inCall && (
+          <div className="bg-red-950/80 border border-red-500/60 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xl animate-pulse">
+            <div className="flex items-center space-x-3">
+              <Video className="w-5 h-5 text-red-400 shrink-0" />
+              <div>
+                <p className="text-xs font-black uppercase tracking-wider text-red-300">
+                  Incoming Live Call: {incomingLiveCall.userName || 'VIP Client'}
+                </p>
+                <p className="text-[11px] text-slate-300">
+                  Room: {incomingLiveCall.roomId}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-2">
+              <button
+                type="button"
+                onClick={() =>
+                  handleStartCall({
+                    id: `direct-${Date.now()}`,
+                    roomId: incomingLiveCall.roomId,
+                    carId: incomingLiveCall.carId,
+                    carTitle: incomingLiveCall.carTitle || 'Live Vehicle Walkthrough',
+                    customerName: incomingLiveCall.userName || 'VIP Client',
+                    preferredTime: 'Live Now'
+                  })
+                }
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider cursor-pointer"
+              >
+                Answer in Desk Portal
+              </button>
+              <button
+                type="button"
+                onClick={() => setIncomingLiveCall(null)}
+                className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* IN-CALL LIVE BROADCAST VIEWPORT (Shown when taking an assigned call) */}
         {inCall && activeAppointment && (
           <div className="space-y-4 animate-fadeIn">
@@ -245,7 +351,7 @@ export default function DeskCallerPortal({
 
               <button
                 type="button"
-                onClick={handleEndCall}
+                onClick={() => handleEndCall(false)}
                 className="px-4 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase tracking-wider flex items-center space-x-1.5 shadow-md cursor-pointer"
               >
                 <PhoneOff className="w-3.5 h-3.5" />

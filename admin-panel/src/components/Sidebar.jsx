@@ -21,7 +21,6 @@ import BrandLogo from './BrandLogo';
 export default function Sidebar({ 
   currentTab, 
   setCurrentTab, 
-  activeIncomingCall, 
   openVideoCount = 0,
   openTestDrivesCount = 0,
   openServiceBookingsCount = 0,
@@ -58,8 +57,8 @@ export default function Sidebar({
       id: 'video-desk', 
       label: '1-on-1 Video Studio', 
       icon: Video, 
-      badge: activeIncomingCall ? 'LIVE' : (openVideoCount > 0 ? `${openVideoCount}` : null),
-      badgeColor: activeIncomingCall ? 'bg-red-500 animate-pulse text-white whitespace-nowrap' : 'bg-amber-600 text-white'
+      badge: openVideoCount > 0 ? `${openVideoCount}` : null,
+      badgeColor: 'bg-amber-600 text-white'
     },
     { 
       id: 'test-drives', 
@@ -162,8 +161,8 @@ export default function Sidebar({
           <div className="flex items-center space-x-3">
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></div>
             <div>
-              <p className="text-xs font-bold text-slate-800">Live WebRTC Desk</p>
-              <p className="text-[11px] text-slate-500">Signaling Active</p>
+              <p className="text-xs font-bold text-slate-800">Desk Routing Hub</p>
+              <p className="text-[11px] text-slate-500">Calls Handled in Desk Portal</p>
             </div>
           </div>
           <Sparkles className="w-4 h-4 text-amber-600" />

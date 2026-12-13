@@ -47,7 +47,6 @@ export default function App() {
   const [chatClientPhone, setChatClientPhone] = useState(null);
   const [carToEdit, setCarToEdit] = useState(null);
   const [socket, setSocket] = useState(null);
-  const [activeIncomingCall, setActiveIncomingCall] = useState(null);
   const [deskCallerId, setDeskCallerId] = useState(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -87,12 +86,6 @@ export default function App() {
       transports: ['polling', 'websocket']
     });
     setSocket(newSocket);
-
-    // Listen for incoming call notifications from mobile app
-    newSocket.on('incoming-call-alert', (callData) => {
-      console.log('[Admin] Incoming live call:', callData);
-      setActiveIncomingCall(callData);
-    });
 
     // Listen for real-time inquiries
     newSocket.on('new-inquiry', (inq) => {
@@ -300,41 +293,6 @@ export default function App() {
     }
   };
 
-  const handleLaunchCallForInquiry = async (inquiry) => {
-    const roomId = `call-${inquiry.id || inquiry.carId}`;
-    try {
-      await fetch(`${API_BASE_URL}/api/inquiries/${inquiry.id}/go-live`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
-      });
-    } catch (e) {
-      console.warn('Backend go-live trigger:', e);
-    }
-
-    if (socket) {
-      socket.emit('admin-go-live', {
-        appointmentId: inquiry.id,
-        carId: inquiry.carId,
-        carTitle: inquiry.carTitle,
-        customerName: inquiry.customerName,
-        customerPhone: inquiry.customerPhone,
-        roomId: roomId
-      });
-    }
-
-    setActiveIncomingCall({
-      appointmentId: inquiry.id,
-      roomId: roomId,
-      carId: inquiry.carId,
-      carTitle: inquiry.carTitle,
-      userName: inquiry.customerName,
-      customerPhone: inquiry.customerPhone,
-      appointmentTime: inquiry.preferredTime,
-      message: inquiry.message
-    });
-    setCurrentTab('video-desk');
-  };
-
   // Showroom callbacks
   const handleShowroomCreated = (newSh) => {
     setShowrooms(prev => [...prev, newSh]);
@@ -453,7 +411,6 @@ export default function App() {
           setCurrentTab(tab);
           setIsMobileMenuOpen(false);
         }}
-        activeIncomingCall={activeIncomingCall}
         openVideoCount={openVideoCount}
         openTestDrivesCount={openTestDrivesCount}
         openServiceBookingsCount={openServiceBookingsCount}
@@ -470,7 +427,6 @@ export default function App() {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         <Header
-          activeIncomingCall={activeIncomingCall}
           onOpenCallDesk={() => setCurrentTab('video-desk')}
           notificationCount={notifications.length}
           onOpenUploadModal={() => {
@@ -563,9 +519,6 @@ export default function App() {
               onInquiryUpdated={(updatedInq) => {
                 setInquiries(prev => prev.map(i => i.id === updatedInq.id ? updatedInq : i));
               }}
-              onGoLiveAppointment={handleLaunchCallForInquiry}
-              activeIncomingCall={activeIncomingCall}
-              onCloseCall={() => setActiveIncomingCall(null)}
             />
           )}
 
