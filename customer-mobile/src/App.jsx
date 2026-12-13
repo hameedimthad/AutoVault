@@ -146,8 +146,12 @@ export default function App() {
       setLiveAppointment(livePayload);
     });
 
-    newSocket.on('appointment-ended', () => {
+    newSocket.on('appointment-ended', (payload) => {
       setLiveAppointment(null);
+      if (payload?.roomId) {
+        setActiveVideoCallCar(prev => (prev && prev.roomId === payload.roomId ? null : prev));
+      }
+      setActiveTab(prev => (prev === 'call' ? 'discover' : prev));
     });
 
     // Real-time branding / logo settings update from Admin Panel
@@ -601,7 +605,6 @@ export default function App() {
             onNavigate={handleNavigate}
             onStartLiveTour={(car) => {
               setActiveVideoCallCar(car || cars[0]);
-              setActiveTab('call');
             }}
             onOpenTestDriveModal={(car) => {
               if (!currentUser || !currentUser.emailVerified) {
@@ -620,7 +623,18 @@ export default function App() {
           />
         );
       default:
-        return null;
+        return (
+          <HomeScreen
+            cars={visibleCars}
+            onSelectCar={(car) => setSelectedCar(car)}
+            onStartLiveTour={handleStartLiveTour}
+            savedCarIds={savedCarIds}
+            onToggleSave={toggleSaveCar}
+            activeShowroom={activeShowroom}
+            onExploreFleet={() => setActiveTab('fleet')}
+            onOpenLocator={() => setIsLocatorOpen(true)}
+          />
+        );
     }
   };
 
@@ -778,6 +792,7 @@ export default function App() {
             onEndCall={() => {
               setActiveVideoCallCar(null);
               setLiveAppointment(null);
+              setActiveTab(prev => (prev === 'call' ? 'discover' : prev));
             }}
           />
         )}

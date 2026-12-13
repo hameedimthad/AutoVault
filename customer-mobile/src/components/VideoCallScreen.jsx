@@ -41,6 +41,31 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
   useEffect(() => {
     let active = true;
 
+    const onAnswer = async ({ sdp }) => {
+      try {
+        if (peerConnectionRef.current) {
+          await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(sdp));
+          setRemoteConnected(true);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    };
+
+    const onIceCandidate = async ({ candidate }) => {
+      try {
+        if (peerConnectionRef.current && candidate) {
+          await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(candidate));
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    };
+
+    const onCallEnded = () => {
+      handleHangup(true);
+    };
+
     async function initWebRTC() {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -86,6 +111,10 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
         };
 
         if (socket) {
+          socket.on('answer', onAnswer);
+          socket.on('ice-candidate', onIceCandidate);
+          socket.on('call-ended', onCallEnded);
+
           socket.emit('join-room', {
             roomId,
             role: 'customer',
@@ -95,23 +124,6 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
           const offer = await pc.createOffer();
           await pc.setLocalDescription(offer);
           socket.emit('offer', { roomId, sdp: offer });
-
-          socket.on('answer', async ({ sdp }) => {
-            await pc.setRemoteDescription(new RTCSessionDescription(sdp));
-            setRemoteConnected(true);
-          });
-
-          socket.on('ice-candidate', async ({ candidate }) => {
-            try {
-              await pc.addIceCandidate(new RTCIceCandidate(candidate));
-            } catch (e) {
-              console.error(e);
-            }
-          });
-
-          socket.on('call-ended', () => {
-            handleHangup();
-          });
         }
       } catch (err) {
         console.error('Failed to initialize client WebRTC:', err);
@@ -122,6 +134,11 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
 
     return () => {
       active = false;
+      if (socket) {
+        socket.off('answer', onAnswer);
+        socket.off('ice-candidate', onIceCandidate);
+        socket.off('call-ended', onCallEnded);
+      }
       if (localStreamRef.current) {
         localStreamRef.current.getTracks().forEach(t => t.stop());
       }
@@ -131,8 +148,9 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
     };
   }, [roomId]);
 
-  const handleHangup = () => {
-    if (socket) {
+  const handleHangup = (isRemote = false) => {
+    const isRemoteEnd = isRemote === true;
+    if (socket && !isRemoteEnd) {
       socket.emit('end-call', { roomId });
     }
     if (localStreamRef.current) {
@@ -265,7 +283,7 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
         </button>
 
         <button
-          onClick={handleHangup}
+          onClick={() => handleHangup(false)}
           className="p-3.5 rounded-full bg-red-600 hover:bg-red-700 text-white shadow-xl shadow-red-600/30 transition-all cursor-pointer active:scale-95"
           title="End Video Consultation"
         >
