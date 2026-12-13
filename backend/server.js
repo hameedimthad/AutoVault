@@ -1358,8 +1358,18 @@ function formatINR(val) {
 }
 
 // REST APIs
+const SERVER_STARTED_AT = new Date().toISOString();
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', service: 'AutoVault Core API & Signaling Server', version: '2.0.0', currency: 'INR', time: new Date() });
+  res.json({
+    status: 'ok',
+    service: 'AutoVault Core API & Signaling Server',
+    version: '2.0.0',
+    buildTag: '2026-12-14-v4',
+    startedAt: SERVER_STARTED_AT,
+    uptimeSeconds: Math.round(process.uptime()),
+    currency: 'INR',
+    time: new Date()
+  });
 });
 
 app.get('/api/cars', (req, res) => {
