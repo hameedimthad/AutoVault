@@ -105,9 +105,15 @@ export default function App() {
       setInquiries(prev => prev.filter(i => i.id !== id));
     });
 
-    // Listen for push notifications emitted
+    // Listen for push notifications emitted & deletions/clears
     newSocket.on('push-notification', (notif) => {
-      setNotifications(prev => [notif, ...prev]);
+      setNotifications(prev => (prev.some(n => n.id === notif.id) ? prev : [notif, ...prev]));
+    });
+    newSocket.on('notification-deleted', ({ id }) => {
+      setNotifications(prev => prev.filter(n => String(n.id) !== String(id)));
+    });
+    newSocket.on('notifications-cleared', () => {
+      setNotifications([]);
     });
 
     // Listen for showroom updates
@@ -322,7 +328,35 @@ export default function App() {
       });
       const data = await res.json();
       if (data.success) {
-        setNotifications(prev => [data.data, ...prev]);
+        setNotifications(prev => (prev.some(n => n.id === data.data.id) ? prev : [data.data, ...prev]));
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleDeleteNotification = async (id) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/notifications/${encodeURIComponent(id)}`, {
+        method: 'DELETE'
+      });
+      const data = await res.json();
+      if (data.success) {
+        setNotifications(prev => prev.filter(n => String(n.id) !== String(id)));
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleClearAllNotifications = async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/notifications`, {
+        method: 'DELETE'
+      });
+      const data = await res.json();
+      if (data.success) {
+        setNotifications([]);
       }
     } catch (err) {
       console.error(err);
@@ -564,6 +598,8 @@ export default function App() {
               notifications={notifications}
               cars={cars}
               onSendNotification={handleSendNotification}
+              onDeleteNotification={handleDeleteNotification}
+              onClearAllNotifications={handleClearAllNotifications}
               onOpenGateways={() => setCurrentTab('gateways')}
               socket={socket}
             />

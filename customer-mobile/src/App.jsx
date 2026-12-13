@@ -154,7 +154,7 @@ export default function App() {
     newSocket.on('push-notification', (notif) => {
       console.log('[Customer App] Received Push Notification:', notif);
       setLatestPush(notif);
-      setNotifications(prev => [notif, ...prev]);
+      setNotifications(prev => (prev.some(n => n.id === notif.id) ? prev : [notif, ...prev]));
     });
 
     // Appointment-based Live Consultation notification from Admin
@@ -218,6 +218,11 @@ export default function App() {
       if (updated && (updated.status === 'Completed' || updated.status === 'Did Not Happen')) {
         setLiveAppointment(prev => (prev?.appointmentId === updated.id ? null : prev));
       }
+    });
+
+    newSocket.on('notification-deleted', ({ id }) => {
+      setNotifications(prev => prev.filter(n => String(n.id) !== String(id)));
+      setLatestPush(prev => (prev && String(prev.id) === String(id) ? null : prev));
     });
 
     newSocket.on('notifications-cleared', () => {

@@ -613,8 +613,8 @@ const saveJsonSafe = (fileNameOrPath, data) => {
 // Inquiries / Bookings / Video Requests (Loaded from SQLite database)
 let inquiries = db.getInquiries();
 
-// Push Notifications (Cars & Services only)
-let notifications = [
+// Push Notifications (Persisted to SQLite across restarts)
+const DEFAULT_NOTIFICATIONS = [
   {
     id: "notif-1",
     title: "⚡ Exclusive New Arrival: 2023 Porsche 911 GT3 (992)",
@@ -636,6 +636,31 @@ let notifications = [
     read: true
   }
 ];
+
+const notificationsSeeded = db.getSetting('notificationsSeeded', false);
+let storedNotifications = db.getSetting('notificationsHistory', null);
+let notifications = Array.isArray(storedNotifications)
+  ? storedNotifications
+  : (!notificationsSeeded ? [...DEFAULT_NOTIFICATIONS] : []);
+if (!notificationsSeeded && !Array.isArray(storedNotifications)) {
+  db.setSetting('notificationsHistory', notifications);
+  db.setSetting('notificationsSeeded', true);
+}
+
+function saveNotificationsHistory() {
+  try {
+    db.setSetting('notificationsHistory', notifications.slice(0, 300));
+    db.setSetting('notificationsSeeded', true);
+  } catch (err) {
+    console.error('[DB] Failed to persist notifications:', err);
+  }
+}
+
+function recordAndEmitNotification(notif) {
+  notifications.unshift(notif);
+  saveNotificationsHistory();
+  io.emit('push-notification', notif);
+}
 
 let activeCalls = {};
 
@@ -1538,8 +1563,7 @@ app.post('/api/cars', (req, res) => {
     sentAt: new Date().toISOString(),
     read: false
   };
-  notifications.unshift(autoNotif);
-  io.emit('push-notification', autoNotif);
+  recordAndEmitNotification(autoNotif);
 
   res.status(201).json({ success: true, message: 'Car listing created successfully', data: newCar });
 });
@@ -1571,8 +1595,7 @@ app.put('/api/cars/:id', (req, res) => {
       sentAt: new Date().toISOString(),
       read: false
     };
-    notifications.unshift(priceDropNotif);
-    io.emit('push-notification', priceDropNotif);
+    recordAndEmitNotification(priceDropNotif);
   }
 
   res.json({ success: true, message: 'Car listing updated', data: cars[index] });
@@ -2276,8 +2299,7 @@ app.post('/api/inquiries/:id/go-live', (req, res) => {
     sentAt: new Date().toISOString(),
     read: false
   };
-  notifications.unshift(liveNotification);
-  io.emit('push-notification', liveNotification);
+  recordAndEmitNotification(liveNotification);
 
   res.json({
     success: true,
@@ -2319,14 +2341,26 @@ app.post('/api/notifications', (req, res) => {
     read: false
   };
 
-  notifications.unshift(notif);
-  io.emit('push-notification', notif);
+  recordAndEmitNotification(notif);
 
   res.status(201).json({ success: true, message: 'Push notification sent to all devices', data: notif });
 });
 
+app.delete('/api/notifications/:id', (req, res) => {
+  const { id } = req.params;
+  const idx = notifications.findIndex(n => String(n.id) === String(id));
+  if (idx === -1) {
+    return res.status(404).json({ success: false, message: 'Notification not found' });
+  }
+  notifications.splice(idx, 1);
+  saveNotificationsHistory();
+  io.emit('notification-deleted', { id });
+  res.json({ success: true, message: 'Notification deleted successfully' });
+});
+
 app.delete('/api/notifications', (req, res) => {
   notifications = [];
+  saveNotificationsHistory();
   io.emit('notifications-cleared');
   res.json({ success: true, message: 'All notifications cleared successfully' });
 });
@@ -2404,8 +2438,7 @@ app.post('/api/notifications/batches', (req, res) => {
       stepIndex: 1
     };
 
-    notifications.unshift(immediateNotif);
-    io.emit('push-notification', immediateNotif);
+    recordAndEmitNotification(immediateNotif);
   }
 
   const pendingSteps = processedMessages.filter(m => m.status === 'pending');
@@ -2476,8 +2509,7 @@ app.post('/api/notifications/batches/:id/dispatch-next', (req, res) => {
     stepIndex: nextStep.step
   };
 
-  notifications.unshift(notif);
-  io.emit('push-notification', notif);
+  recordAndEmitNotification(notif);
 
   const pending = batch.messages.filter(m => m.status === 'pending');
   batch.completedCount = batch.messages.filter(m => m.status === 'sent').length;
@@ -2560,8 +2592,7 @@ setInterval(() => {
             stepIndex: msg.step
           };
 
-          notifications.unshift(notif);
-          io.emit('push-notification', notif);
+          recordAndEmitNotification(notif);
           console.log(`[Batch Scheduler] Dispatched Drop #${msg.step} for batch "${batch.campaignName}"`);
         }
       }
@@ -2914,8 +2945,7 @@ app.post('/api/service-bookings', (req, res) => {
     sentAt: new Date().toISOString(),
     read: false
   };
-  notifications.unshift(notif);
-  io.emit('push-notification', notif);
+  recordAndEmitNotification(notif);
 
   res.status(201).json({ success: true, message: 'Service appointment confirmed', data: booking });
 });
@@ -3536,8 +3566,7 @@ app.post('/api/trade-requests/:id/approve-and-publish', (req, res) => {
     sentAt: new Date().toISOString(),
     read: false
   };
-  notifications.unshift(autoNotif);
-  io.emit('push-notification', autoNotif);
+  recordAndEmitNotification(autoNotif);
   io.emit('car-created', newCar);
   io.emit('cars-updated', cars);
 

@@ -23,13 +23,25 @@ import {
   Filter,
   Check,
   SlidersHorizontal,
-  ChevronRight
+  ChevronRight,
+  Search,
+  X
 } from 'lucide-react';
 import { formatINR, API_BASE_URL } from '../utils/format';
 
-export default function NotificationCenter({ notifications = [], cars = [], onSendNotification, onOpenGateways, socket }) {
-  // Navigation: 'instant' vs 'batches'
-  const [activeTab, setActiveTab] = useState('batches'); // Default to the requested Batch Campaigns view!
+export default function NotificationCenter({
+  notifications = [],
+  cars = [],
+  onSendNotification,
+  onDeleteNotification,
+  onClearAllNotifications,
+  onOpenGateways,
+  socket
+}) {
+  // Navigation: 'batches' | 'instant' | 'history'
+  const [activeTab, setActiveTab] = useState('batches');
+  const [historySearch, setHistorySearch] = useState('');
+  const [clearingHistory, setClearingHistory] = useState(false);
 
   // =========================================================================
   // 1. INSTANT BROADCAST STATE
@@ -365,55 +377,89 @@ export default function NotificationCenter({ notifications = [], cars = [], onSe
     setExpandedBatchIds(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const handleClearHistory = async () => {
+    if (notifications.length === 0) return;
+    if (!window.confirm(`Clear all ${notifications.length} sent push notification records?`)) return;
+    setClearingHistory(true);
+    try {
+      if (onClearAllNotifications) {
+        await onClearAllNotifications();
+      } else {
+        await fetch(`${API_BASE_URL}/api/notifications`, { method: 'DELETE' });
+      }
+    } finally {
+      setClearingHistory(false);
+    }
+  };
+
+  const handleDeleteSingleNotification = async (id) => {
+    if (onDeleteNotification) {
+      await onDeleteNotification(id);
+    } else {
+      await fetch(`${API_BASE_URL}/api/notifications/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    }
+  };
+
+  const filteredHistory = notifications.filter((n) => {
+    if (!historySearch.trim()) return true;
+    const q = historySearch.toLowerCase();
+    return (
+      n.title?.toLowerCase().includes(q) ||
+      n.body?.toLowerCase().includes(q) ||
+      n.category?.toLowerCase().includes(q) ||
+      n.type?.toLowerCase().includes(q)
+    );
+  });
+
   return (
     <div className="p-2 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-5 sm:space-y-6 animate-fadeIn w-full">
       {/* Executive Header Bar */}
-      <div className="pb-4 border-b border-slate-200/90 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center space-x-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white shadow-md shadow-amber-600/20 border border-amber-400/30">
+      <div className="pb-4 border-b border-slate-200/90 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="flex items-center space-x-3.5 min-w-0">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white shadow-md shadow-amber-600/20 border border-amber-400/30 shrink-0">
             <BellRing className="w-5 h-5" />
           </div>
-          <div>
-            <div className="flex items-center space-x-2.5">
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 font-cinzel tracking-tight">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg sm:text-2xl font-black text-slate-900 font-cinzel tracking-tight">
                 Push Broadcast & Multi-Day Drip Center
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-300">
+              <span className="px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-900 border border-emerald-300 whitespace-nowrap shrink-0">
                 ● LIVE SOCKET & PUSH ENGINE
               </span>
             </div>
             <p className="text-xs text-slate-500 font-medium mt-0.5">
-              Target all inventory, especially direct online customer cars, with automated multi-day drip campaigns and instant broadcasts.
+              Target all inventory, manage automated multi-day drip campaigns, send instant blasts, and inspect full sent push history.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2.5 self-end sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto shrink-0">
           {onOpenGateways && (
             <button
               type="button"
               onClick={onOpenGateways}
-              className="flex items-center space-x-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 hover:text-slate-900 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer shrink-0"
+              className="flex items-center space-x-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 hover:text-slate-900 px-3 py-2 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer shrink-0 whitespace-nowrap"
               title="Configure MSG91 WhatsApp and Fast2SMS credentials"
             >
-              <Smartphone className="w-3.5 h-3.5 text-amber-600" />
+              <Smartphone className="w-3.5 h-3.5 text-amber-600 shrink-0" />
               <span>Gateways & SMS</span>
             </button>
           )}
 
           {/* Tab Switcher Pills */}
-          <div className="flex items-center p-1 bg-slate-100 rounded-xl border border-slate-200">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200">
             <button
               type="button"
               onClick={() => setActiveTab('batches')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'batches'
                   ? 'bg-amber-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Flame className="w-3.5 h-3.5" />
-              <span>Multi-Day Drip Batches</span>
+              <Flame className="w-3.5 h-3.5 shrink-0" />
+              <span>Drip Batches</span>
               {batches.length > 0 && (
                 <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${
                   activeTab === 'batches' ? 'bg-amber-800 text-amber-100' : 'bg-slate-200 text-slate-700'
@@ -426,14 +472,32 @@ export default function NotificationCenter({ notifications = [], cars = [], onSe
             <button
               type="button"
               onClick={() => setActiveTab('instant')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'instant'
                   ? 'bg-amber-600 text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Send className="w-3.5 h-3.5" />
+              <Send className="w-3.5 h-3.5 shrink-0" />
               <span>Instant Blast</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('history')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center space-x-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'history'
+                  ? 'bg-amber-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Clock className="w-3.5 h-3.5 shrink-0" />
+              <span>Sent History</span>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-black ${
+                activeTab === 'history' ? 'bg-amber-800 text-amber-100' : 'bg-slate-200 text-slate-700'
+              }`}>
+                {notifications.length}
+              </span>
             </button>
           </div>
         </div>
@@ -1265,24 +1329,63 @@ export default function NotificationCenter({ notifications = [], cars = [], onSe
 
             {/* Broadcast History Table */}
             <div className="pt-6 border-t border-slate-100 space-y-3">
-              <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                Recent Broadcast Log ({notifications.length})
-              </h4>
-              <div className="divide-y divide-slate-100 max-h-48 overflow-y-auto">
-                {notifications.map((n) => (
-                  <div key={n.id} className="py-2.5 flex items-center justify-between text-xs">
-                    <div className="space-y-0.5 pr-2">
-                      <p className="font-bold text-slate-900">{n.title}</p>
-                      <p className="text-[11px] text-slate-500 line-clamp-1">{n.body}</p>
-                    </div>
-                    <div className="text-right text-[10px] text-slate-400 flex-shrink-0">
-                      <span className="text-emerald-700 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                        Delivered
-                      </span>
-                    </div>
-                  </div>
-                ))}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                  Recent Broadcast Log ({notifications.length})
+                </h4>
+                <div className="flex items-center space-x-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('history')}
+                    className="text-[11px] font-bold text-amber-700 hover:text-amber-900 cursor-pointer"
+                  >
+                    Full History →
+                  </button>
+                  {notifications.length > 0 && (
+                    <button
+                      type="button"
+                      disabled={clearingHistory}
+                      onClick={handleClearHistory}
+                      className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold flex items-center space-x-1 cursor-pointer disabled:opacity-50"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Clear All</span>
+                    </button>
+                  )}
+                </div>
               </div>
+              {notifications.length === 0 ? (
+                <p className="text-xs text-slate-400 italic py-4 text-center">No push notifications in history.</p>
+              ) : (
+                <div className="divide-y divide-slate-100 max-h-56 overflow-y-auto">
+                  {notifications.map((n) => (
+                    <div key={n.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
+                      <div className="space-y-0.5 min-w-0 flex-1">
+                        <p className="font-bold text-slate-900 truncate">{n.title}</p>
+                        <p className="text-[11px] text-slate-500 line-clamp-1">{n.body}</p>
+                        {n.sentAt && (
+                          <p className="text-[10px] text-slate-400 font-mono">
+                            {new Date(n.sentAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center space-x-2 flex-shrink-0">
+                        <span className="text-emerald-700 text-[10px] font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                          Sent
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSingleNotification(n.id)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                          title="Delete from history"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -1335,6 +1438,137 @@ export default function NotificationCenter({ notifications = [], cars = [], onSe
               </span>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* SECTION 3: SENT PUSH NOTIFICATION HISTORY (VIEW & CLEAR)                  */}
+      {/* ========================================================================= */}
+      {activeTab === 'history' && (
+        <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-7 shadow-xs space-y-5 animate-fadeIn">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <h2 className="text-base sm:text-lg font-extrabold text-slate-900 font-cinzel flex items-center space-x-2">
+                <Clock className="w-5 h-5 text-amber-600 shrink-0" />
+                <span>Sent Push Notification History ({notifications.length})</span>
+              </h2>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">
+                Audit every push notification dispatched to customer apps (Instant Blasts, Drip Campaigns, New Arrivals & Live Call Alerts).
+              </p>
+            </div>
+
+            {notifications.length > 0 && (
+              <button
+                type="button"
+                disabled={clearingHistory}
+                onClick={handleClearHistory}
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center space-x-2 shadow-sm transition-all cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap"
+              >
+                <Trash2 className="w-4 h-4 shrink-0" />
+                <span>{clearingHistory ? 'Clearing...' : 'Clear All Notifications'}</span>
+              </button>
+            )}
+          </div>
+
+          {/* Search bar */}
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={historySearch}
+              onChange={(e) => setHistorySearch(e.target.value)}
+              placeholder="Search sent notifications by title, message, or category..."
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-9 py-2.5 text-xs font-medium text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500"
+            />
+            {historySearch && (
+              <button
+                type="button"
+                onClick={() => setHistorySearch('')}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {/* Sent Notifications List */}
+          {filteredHistory.length === 0 ? (
+            <div className="py-14 text-center space-y-2 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
+              <BellRing className="w-9 h-9 text-slate-300 mx-auto" />
+              <h4 className="text-sm font-bold text-slate-800">
+                {notifications.length === 0 ? 'Push Notification History Cleared' : 'No Matching Notifications'}
+              </h4>
+              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                {notifications.length === 0
+                  ? 'All sent push notification logs have been cleared. New alerts dispatched from Instant Blast, Drip Batches, or New Arrivals will appear here.'
+                  : 'Try clearing the search query to see all sent push alerts.'}
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">
+              {filteredHistory.map((n) => {
+                const linkedCar = n.targetCarId ? cars.find(c => c.id === n.targetCarId) : null;
+                return (
+                  <div
+                    key={n.id}
+                    className="p-3.5 sm:p-4 bg-white hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="space-y-1.5 min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-bold uppercase tracking-wider">
+                          {n.category || n.type || 'Push Alert'}
+                        </span>
+                        {n.batchId && (
+                          <span className="px-2 py-0.5 rounded-md bg-purple-50 border border-purple-200 text-purple-800 text-[10px] font-bold">
+                            Drip Step #{n.stepIndex || 1}
+                          </span>
+                        )}
+                        {linkedCar && (
+                          <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 text-[10px] font-semibold flex items-center space-x-1">
+                            <Car className="w-3 h-3 text-amber-600 shrink-0" />
+                            <span>{linkedCar.year} {linkedCar.make} {linkedCar.model}</span>
+                          </span>
+                        )}
+                        {n.sentAt && (
+                          <span className="text-[11px] text-slate-400 font-mono">
+                            {new Date(n.sentAt).toLocaleString('en-IN', {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                          </span>
+                        )}
+                      </div>
+
+                      <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">
+                        {n.title}
+                      </h4>
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        {n.body}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-end space-x-2 shrink-0">
+                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center space-x-1">
+                        <CheckCircle className="w-3 h-3" />
+                        <span>Sent</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSingleNotification(n.id)}
+                        className="p-2 rounded-xl bg-white hover:bg-red-50 text-slate-400 hover:text-red-600 border border-slate-200 hover:border-red-200 transition-colors cursor-pointer"
+                        title="Delete Notification"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>
