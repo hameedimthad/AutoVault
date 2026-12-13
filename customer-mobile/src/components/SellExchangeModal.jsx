@@ -363,7 +363,7 @@ export default function SellExchangeModal({
 
   // Park n Sale fields
   const [selectedHubId, setSelectedHubId] = useState(
-    (initialShowrooms && initialShowrooms[0]?.id) || DEFAULT_SHOWROOM_HUBS[0].id
+    (initialShowrooms && initialShowrooms[0]?.id) || ''
   );
   const getTomorrowDate = () => {
     const d = new Date();
@@ -460,24 +460,25 @@ export default function SellExchangeModal({
   useEffect(() => {
     if (initialShowrooms && initialShowrooms.length > 0) {
       setShowrooms(initialShowrooms);
-      if (!selectedHubId) setSelectedHubId(initialShowrooms[0].id);
+      if (!selectedHubId || !initialShowrooms.some(s => s.id === selectedHubId)) {
+        setSelectedHubId(initialShowrooms[0].id);
+      }
     }
 
     const loadShowrooms = async () => {
       try {
         const res = await fetch(`${API_BASE_URL}/api/showrooms`);
         const data = await res.json();
-        if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+        if (data.success && Array.isArray(data.data)) {
           setShowrooms(data.data);
-          if (!selectedHubId || !data.data.some(s => s.id === selectedHubId)) {
+          if (data.data.length > 0 && (!selectedHubId || !data.data.some(s => s.id === selectedHubId))) {
             setSelectedHubId(data.data[0].id);
+          } else if (data.data.length === 0) {
+            setSelectedHubId('');
           }
-        } else {
-          setShowrooms(prev => prev.length > 0 ? prev : DEFAULT_SHOWROOM_HUBS);
         }
       } catch (err) {
-        console.warn('Using default showroom hubs:', err);
-        setShowrooms(prev => prev.length > 0 ? prev : DEFAULT_SHOWROOM_HUBS);
+        console.warn('Could not load showroom hubs:', err);
       }
     };
 

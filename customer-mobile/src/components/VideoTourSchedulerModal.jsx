@@ -50,8 +50,8 @@ export default function VideoTourSchedulerModal({
   const showroomObj = (showrooms && showrooms.length > 0 
     ? (showrooms.find(s => s.id === targetShowroomId) || showrooms.find(s => s.name === car?.location) || showrooms[0])
     : null) || {
-    name: car?.location || car?.showroomName || 'Recarz Hyderabad - Jubilee Hills Bespoke Gallery (HQ)',
-    city: 'Hyderabad'
+    name: car?.location || car?.showroomName || 'AutoVault Showroom Hub',
+    city: ''
   };
 
   // Dynamic Slot Schedule from Admin
@@ -291,9 +291,9 @@ const fetchVideoSlots = async () => {
       preferredTime: `${selectedDate} at ${selectedTime}`,
       message: `Requested video walkaround. Focus areas: ${focusAreas.join(', ')}`,
       focusAreas: focusAreas,
-      location: car.location || 'AutoVault Mumbai - BKC Flagship Pavilion',
-      showroomId: car.showroomId || 'showroom-001',
-      showroomName: car.showroomName || car.location || 'AutoVault Flagship Pavilion'
+      location: car.location || showroomObj?.name || 'AutoVault Showroom Hub',
+      showroomId: car.showroomId || showroomObj?.id || null,
+      showroomName: car.showroomName || showroomObj?.name || car.location || 'AutoVault Showroom Hub'
     };
 
     try {

@@ -1172,12 +1172,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                         </option>
                       ))
                     ) : (
-                      <>
-                        <option value="showroom-001">Mumbai: AutoVault Mumbai - BKC Flagship Pavilion</option>
-                        <option value="showroom-002">New Delhi: AutoVault Delhi NCR - The Aerocity Grand Vault</option>
-                        <option value="showroom-003">Bengaluru: AutoVault Bengaluru - UB City Heritage Lounge</option>
-                        <option value="showroom-004">Hyderabad: AutoVault Hyderabad - Jubilee Hills Bespoke Gallery</option>
-                      </>
+                      <option value="">No Showroom Hubs Available</option>
                     )}
                   </select>
                 </div>

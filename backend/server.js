@@ -1165,6 +1165,58 @@ if (dbServices && dbServices.length > 0) {
   services = [];
 }
 
+// Reconcile any orphaned or renamed showroom references on startup so deleted hubs never linger
+(() => {
+  const showroomById = new Map(showrooms.map(s => [s.id, s]));
+
+  let cleanedCars = false;
+  cars.forEach(c => {
+    const isOnline = c.listingType === 'online' || c.source === 'Online Sale';
+    if (isOnline || !c.showroomId) return;
+    const matched = showroomById.get(c.showroomId);
+    if (!matched) {
+      c.showroomId = null;
+      c.showroomName = 'Unassigned Showroom';
+      try { db.saveCar(c); cleanedCars = true; } catch {}
+    } else if (c.showroomName !== matched.name) {
+      c.showroomName = matched.name;
+      c.location = `${matched.name}, ${matched.city}`;
+      try { db.saveCar(c); cleanedCars = true; } catch {}
+    }
+  });
+  if (cleanedCars) saveJsonSafe('cars.json', cars);
+
+  let cleanedBays = false;
+  serviceBays.forEach(b => {
+    if (!b.showroomId || b.showroomId === 'all') return;
+    const matched = showroomById.get(b.showroomId);
+    if (!matched) {
+      b.showroomId = 'all';
+      b.showroomName = 'All AutoVault Hubs';
+      cleanedBays = true;
+    } else if (b.showroomName !== matched.name) {
+      b.showroomName = matched.name;
+      cleanedBays = true;
+    }
+  });
+  if (cleanedBays) saveBaysToDisk(serviceBays);
+
+  let cleanedDesks = false;
+  conciergeDesks.forEach(d => {
+    if (!d.showroomId || d.showroomId === 'all') return;
+    const matched = showroomById.get(d.showroomId);
+    if (!matched) {
+      d.showroomId = 'all';
+      d.showroomName = 'All Hubs (Floating Concierge)';
+      cleanedDesks = true;
+    } else if (d.showroomName !== matched.name) {
+      d.showroomName = matched.name;
+      cleanedDesks = true;
+    }
+  });
+  if (cleanedDesks) saveDesksToDisk(conciergeDesks);
+})();
+
 let serviceBookings = db.getServiceBookings();
 let tradeRequests = db.getTradeRequests();
 let chatMessages = db.getChatMessages();
@@ -1808,8 +1860,9 @@ app.post('/api/inquiries', (req, res) => {
     return '';
   };
 
-  const targetLocation = location || car?.location || 'AutoVault Mumbai - BKC Flagship Pavilion';
-  const targetShowroomId = showroomId || car?.showroomId || 'showroom-001';
+  const defaultShowroom = showrooms[0];
+  const targetLocation = location || car?.location || defaultShowroom?.name || 'Showroom Hub';
+  const targetShowroomId = showroomId || car?.showroomId || defaultShowroom?.id || null;
   const targetCity = extractCity(targetLocation);
 
   const availableDesks = conciergeDesks.filter(d => {
@@ -2143,8 +2196,8 @@ app.post('/api/desks', (req, res) => {
     isLoggedIn: true,
     status: 'Ready',
     avatar: name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase(),
-    showroomId: showroomId || 'showroom-001',
-    showroomName: showroomName || 'AutoVault Mumbai - BKC Flagship Pavilion'
+    showroomId: showroomId || 'all',
+    showroomName: showroomName || 'All Hubs (Floating Concierge)'
   };
 
   conciergeDesks.push(newDesk);
@@ -2850,7 +2903,8 @@ app.post('/api/service-bookings', (req, res) => {
   const reqDate = date || 'Today, Nov 16';
   const reqTime = time || '11:00 AM';
   const cat = serviceCategory || 'car-wash';
-  const reqLocation = location || 'AutoVault Mumbai - BKC Flagship Pavilion';
+  const defaultShowroom = showrooms[0];
+  const reqLocation = location || defaultShowroom?.name || 'Showroom Hub';
 
   const extractCity = (str) => {
     if (!str) return '';
@@ -2938,7 +2992,7 @@ app.post('/api/service-bookings', (req, res) => {
     date: reqDate,
     time: reqTime,
     location: reqLocation,
-    showroomId: showroomId || 'showroom-001',
+    showroomId: showroomId || defaultShowroom?.id || null,
     notes: notes || '',
     status: req.body.status || 'Confirmed',
     createdAt: new Date().toISOString()
@@ -3060,8 +3114,8 @@ app.post('/api/services/bays', (req, res) => {
     status: 'Operational',
     assignedServiceId: assignedServiceId || 'all',
     assignedServiceTitle: assignedServiceTitle || (category === 'car-wash' ? 'All Car Wash Services' : 'All Detailing Services'),
-    showroomId: showroomId || 'showroom-001',
-    showroomName: showroomName || 'AutoVault Mumbai - BKC Flagship Pavilion'
+    showroomId: showroomId || 'all',
+    showroomName: showroomName || 'All Hubs (Floating Concierge)'
   };
 
   serviceBays.push(newBay);
@@ -3566,8 +3620,8 @@ app.post('/api/trade-requests/:id/approve-and-publish', (req, res) => {
     fuelType: req.body.fuelType || "Petrol",
     transmission: req.body.transmission || "Automatic",
     bodyType: req.body.bodyType || "Coupe",
-    showroomId: isParkNSale ? (tr.hubId || 'showroom-001') : null,
-    showroomName: isParkNSale ? (tr.hubName || 'AutoVault Showroom Hub') : null,
+    showroomId: isParkNSale ? (tr.hubId || showrooms[0]?.id || null) : null,
+    showroomName: isParkNSale ? (tr.hubName || showrooms[0]?.name || 'AutoVault Showroom Hub') : null,
     location: isParkNSale ? (tr.hubName || 'AutoVault Showroom Hub') : `${tr.city || 'Mumbai'}, ${tr.state || 'India'}`,
     latitude: tr.latitude || null,
     longitude: tr.longitude || null,

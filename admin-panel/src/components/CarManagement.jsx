@@ -35,10 +35,27 @@ export default function CarManagement({
   const [filterStatus, setFilterStatus] = useState('All');
   const [selectedCarDetail, setSelectedCarDetail] = useState(null);
 
+  const resolveCarShowroomLabel = (car) => {
+    const activeShowroom = showrooms.find(s => s.id === car.showroomId);
+    if (activeShowroom) return activeShowroom.name;
+    if (car.listingType === 'online' || car.source === 'Online Sale') {
+      return car.location || 'Direct Online Market';
+    }
+    if (showrooms.length > 0) return 'Unassigned Showroom';
+    return car.showroomName || car.location || 'Unassigned Showroom';
+  };
+
   const makes = ['All', ...new Set(cars.map(c => c.make))];
-  const showroomOptions = ['All', ...new Set(cars.map(c => c.showroomName || c.location).filter(Boolean))];
+  const showroomOptions = [
+    'All',
+    ...Array.from(new Set([
+      ...showrooms.map(s => s.name),
+      ...cars.map(c => resolveCarShowroomLabel(c))
+    ].filter(Boolean)))
+  ];
 
   const filteredCars = cars.filter(c => {
+    const resolvedShowroom = resolveCarShowroomLabel(c);
     const matchesSearch = 
       c.make.toLowerCase().includes(search.toLowerCase()) ||
       c.model.toLowerCase().includes(search.toLowerCase()) ||
@@ -46,10 +63,10 @@ export default function CarManagement({
       c.vin?.toLowerCase().includes(search.toLowerCase()) ||
       c.registrationState?.toLowerCase().includes(search.toLowerCase()) ||
       c.numberOfOwners?.toLowerCase().includes(search.toLowerCase()) ||
-      (c.showroomName && c.showroomName.toLowerCase().includes(search.toLowerCase()));
+      resolvedShowroom.toLowerCase().includes(search.toLowerCase());
     
     const matchesMake = filterMake === 'All' || c.make === filterMake;
-    const matchesShowroom = filterShowroom === 'All' || (c.showroomName || c.location) === filterShowroom;
+    const matchesShowroom = filterShowroom === 'All' || resolvedShowroom === filterShowroom;
     const matchesStatus = filterStatus === 'All' || c.status === filterStatus;
 
     return matchesSearch && matchesMake && matchesShowroom && matchesStatus;
@@ -162,7 +179,7 @@ export default function CarManagement({
             <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
               <span className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-amber-50 text-amber-900 font-bold border border-amber-200 max-w-full">
                 <Building2 className="w-3 h-3 text-amber-600 shrink-0" />
-                <span className="truncate">{car.showroomName || car.location || 'AutoVault Mumbai'}</span>
+                <span className="truncate">{resolveCarShowroomLabel(car)}</span>
               </span>
               <span className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
                 <UserCheck className="w-3 h-3 text-amber-600 shrink-0" />
@@ -278,7 +295,7 @@ export default function CarManagement({
                     <span className="inline-flex items-start space-x-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-900 text-[11px] font-bold border border-amber-200 leading-snug whitespace-normal break-words">
                       <Building2 className="w-3.5 h-3.5 text-amber-600 flex-shrink-0 mt-0.5" />
                       <span className="whitespace-normal leading-snug break-words">
-                        {car.showroomName || car.location || 'AutoVault Mumbai - BKC Flagship Pavilion'}
+                        {resolveCarShowroomLabel(car)}
                       </span>
                     </span>
                   </td>
@@ -413,7 +430,7 @@ export default function CarManagement({
               <div className="flex items-center space-x-2">
                 <Building2 className="w-4 h-4 text-amber-600" />
                 <span className="text-xs font-bold text-slate-800">
-                  {selectedCarDetail.showroomName || selectedCarDetail.location || 'Mumbai Flagship'}
+                  {resolveCarShowroomLabel(selectedCarDetail)}
                 </span>
               </div>
               <span className="text-base font-black text-amber-600">

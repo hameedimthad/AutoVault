@@ -25,10 +25,10 @@ export default function DashboardOverview({
   const availableCars = cars.filter(c => c.status === 'Available').length;
   const videoInquiries = inquiries.filter(i => i.type?.toLowerCase().includes('video'));
   const testDriveInquiries = inquiries.filter(i => !i.type?.toLowerCase().includes('video'));
-  const activeHubsCount = showrooms.length > 0 ? showrooms.length : 4;
+  const activeHubsCount = showrooms.length;
   const hubCities = showrooms.length > 0 
     ? showrooms.map(s => s.city).filter(Boolean).join(' • ') 
-    : 'Mumbai • Delhi NCR • Bengaluru • Hyderabad';
+    : 'No Active Showroom Hubs';
 
   const statCards = [
     {

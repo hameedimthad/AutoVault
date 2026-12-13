@@ -120,13 +120,13 @@ export default function VideoConsultationRoom({
   const [editDeskRole, setEditDeskRole] = useState('');
   const [editDeskUsername, setEditDeskUsername] = useState('');
   const [editDeskPassword, setEditDeskPassword] = useState('');
-  const [editDeskShowroomId, setEditDeskShowroomId] = useState('showroom-001');
-  const [editDeskShowroomName, setEditDeskShowroomName] = useState('AutoVault Mumbai - BKC Flagship Pavilion');
+  const [editDeskShowroomId, setEditDeskShowroomId] = useState('all');
+  const [editDeskShowroomName, setEditDeskShowroomName] = useState('All Hubs (Floating Concierge)');
 
   // Location filter state (Dynamically synced with Showrooms)
   const [selectedShowroomFilter, setSelectedShowroomFilter] = useState('all');
-  const [newDeskShowroomId, setNewDeskShowroomId] = useState('showroom-001');
-  const [newDeskShowroomName, setNewDeskShowroomName] = useState('AutoVault Mumbai - BKC Flagship Pavilion');
+  const [newDeskShowroomId, setNewDeskShowroomId] = useState('all');
+  const [newDeskShowroomName, setNewDeskShowroomName] = useState('All Hubs (Floating Concierge)');
 
   const dynamicHubs = useMemo(() => {
     const list = [{ id: 'all', label: 'All Hubs', name: 'All Hubs (Floating Concierge)' }];
@@ -534,8 +534,9 @@ export default function VideoConsultationRoom({
     setEditDeskRole(desk.role || '');
     setEditDeskUsername(desk.username || '');
     setEditDeskPassword(desk.password || '');
-    setEditDeskShowroomId(desk.showroomId || 'showroom-001');
-    setEditDeskShowroomName(desk.showroomName || 'AutoVault Mumbai - BKC Flagship Pavilion');
+    const matchedEditHub = SHOWROOM_OPTIONS.find(s => s.id === desk.showroomId);
+    setEditDeskShowroomId(matchedEditHub ? matchedEditHub.id : 'all');
+    setEditDeskShowroomName(matchedEditHub ? matchedEditHub.name : 'All Hubs (Floating Concierge)');
     setIsEditDeskModalOpen(true);
   };
 

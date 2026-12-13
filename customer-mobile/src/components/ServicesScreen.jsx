@@ -86,7 +86,7 @@ export default function ServicesScreen({ currentUser, showrooms = [], selectedSh
   const [bookingService, setBookingService] = useState(null);
   const [selectedDate, setSelectedDate] = useState(istUpcomingDates[1]?.value || 'Tomorrow, Nov 17');
   const [selectedTime, setSelectedTime] = useState('11:00 AM');
-  const [selectedLocation, setSelectedLocation] = useState(activeShowroom?.name || 'Recarz Mumbai - BKC Flagship Pavilion');
+  const [selectedLocation, setSelectedLocation] = useState(activeShowroom?.name || showrooms[0]?.name || '');
   const [vehicleName, setVehicleName] = useState('');
   const [clientName, setClientName] = useState(currentUser?.name || '');
   const [clientPhone, setClientPhone] = useState(currentUser?.phone || '');
@@ -103,8 +103,10 @@ export default function ServicesScreen({ currentUser, showrooms = [], selectedSh
   useEffect(() => {
     if (activeShowroom?.name) {
       setSelectedLocation(activeShowroom.name);
+    } else if (showrooms && showrooms.length > 0 && !showrooms.some(s => s.name === selectedLocation) && !selectedLocation.includes('Doorstep')) {
+      setSelectedLocation(showrooms[0].name);
     }
-  }, [activeShowroom]);
+  }, [activeShowroom, showrooms]);
 
 const fetchSlotAvailability = async () => {
     try {
@@ -850,9 +852,9 @@ const fetchSlotAvailability = async () => {
                           {s.name}
                         </option>
                       ))
-                    ) : (
-                      <option value="AutoVault Mumbai - BKC Flagship Pavilion">AutoVault Mumbai - BKC Flagship Pavilion</option>
-                    )}
+                    ) : !isDoorstepEnabled ? (
+                      <option value="">No Showroom Hubs Available</option>
+                    ) : null}
                     {isDoorstepEnabled && (
                       <option value="VIP Doorstep Concierge Van (At Residence / Office)">VIP Doorstep Concierge Van (At Residence / Office)</option>
                     )}

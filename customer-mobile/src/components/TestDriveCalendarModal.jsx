@@ -137,8 +137,8 @@ export default function TestDriveCalendarModal({
   };
 
   const selectedShowroomObj = (showrooms && showrooms.length > 0 ? showrooms.find(s => s.id === selectedShowroomId) || showrooms[0] : null) || {
-    name: 'AutoVault Mumbai - BKC Flagship Pavilion',
-    city: 'Mumbai'
+    name: car?.showroomName || car?.location || 'AutoVault Showroom Hub',
+    city: ''
   };
 
   const availableDates = istUpcomingDates;
@@ -316,7 +316,7 @@ export default function TestDriveCalendarModal({
                 <div className="flex items-center space-x-2 text-xs font-bold text-slate-900 bg-white px-3 py-2 rounded-xl border border-slate-200">
                   <MapPin className="w-4 h-4 text-red-600 flex-shrink-0" />
                   <span className="truncate">
-                    {selectedShowroomObj?.name || 'AutoVault Mumbai - BKC Flagship Pavilion'}
+                    {selectedShowroomObj?.name || 'AutoVault Showroom Hub'}
                   </span>
                 </div>
               </div>

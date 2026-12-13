@@ -146,7 +146,7 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
   const [newBayCategory, setNewBayCategory] = useState('car-wash');
   const [newBayType, setNewBayType] = useState('');
   const [newBayAssignedServiceId, setNewBayAssignedServiceId] = useState('all');
-  const [newBayShowroomId, setNewBayShowroomId] = useState('showroom-001');
+  const [newBayShowroomId, setNewBayShowroomId] = useState(showrooms?.[0]?.id || 'all');
   const [selectedBayHubFilter, setSelectedBayHubFilter] = useState('all');
 
   const dynamicHubs = useMemo(() => {
@@ -168,7 +168,10 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
     if (selectedBayHubFilter !== 'all' && !showrooms.some(s => s.id === selectedBayHubFilter)) {
       setSelectedBayHubFilter('all');
     }
-  }, [showrooms, selectedBayHubFilter]);
+    if (newBayShowroomId !== 'all' && !showrooms.some(s => s.id === newBayShowroomId)) {
+      setNewBayShowroomId(showrooms[0]?.id || 'all');
+    }
+  }, [showrooms, selectedBayHubFilter, newBayShowroomId]);
 
   // Capture Customer Service State (Provision to capture customer name, phone, service opted, service completed)
   const istUpcomingDates = getISTUpcomingDates(6);
@@ -177,7 +180,7 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
   const [captureClientPhone, setCaptureClientPhone] = useState('');
   const [captureServiceId, setCaptureServiceId] = useState('');
   const [captureVehicle, setCaptureVehicle] = useState('Porsche 911 GT3 (Shark Blue)');
-  const [captureLocation, setCaptureLocation] = useState('AutoVault Mumbai - BKC Flagship Pavilion');
+  const [captureLocation, setCaptureLocation] = useState(showrooms?.[0]?.name || '');
   const [captureDate, setCaptureDate] = useState(istUpcomingDates[1]?.value || 'Tomorrow, Nov 17');
   const [captureTime, setCaptureTime] = useState('11:00 AM');
   const [captureIsCompleted, setCaptureIsCompleted] = useState(false);
@@ -194,14 +197,13 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
   const phoneDropdownRef = useRef(null);
   const nameDropdownRef = useRef(null);
 
-  // Fallback default showrooms if none passed
-  const DEFAULT_SHOWROOMS = [
-    { id: 'showroom-001', name: 'AutoVault Mumbai - BKC Flagship Pavilion', city: 'Mumbai' },
-    { id: 'showroom-002', name: 'AutoVault Delhi NCR - The Aerocity Grand Vault', city: 'Delhi NCR' },
-    { id: 'showroom-003', name: 'AutoVault Bengaluru - UB City Heritage Lounge', city: 'Bengaluru' },
-    { id: 'showroom-004', name: 'AutoVault Hyderabad - Jubilee Hills Bespoke Gallery', city: 'Hyderabad' }
-  ];
-  const allShowrooms = (showrooms && showrooms.length > 0) ? showrooms : DEFAULT_SHOWROOMS;
+  const allShowrooms = showrooms || [];
+
+  useEffect(() => {
+    if (allShowrooms.length > 0 && (!captureLocation || !allShowrooms.some(s => s.name === captureLocation))) {
+      setCaptureLocation(allShowrooms[0].name);
+    }
+  }, [allShowrooms, captureLocation]);
 
   const getShowroomLabel = (sId) => {
     if (!sId || sId === 'all') return 'All AutoVault Hubs & Concierge';
@@ -526,7 +528,7 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
       ? (newBayCategory === 'car-wash' ? 'All Car Wash Services' : 'All Detailing Services')
       : (srv?.title || 'Assigned Service');
     const matchedHub = SHOWROOM_OPTIONS.find(s => s.id === newBayShowroomId);
-    const showroomName = matchedHub?.name || 'AutoVault Mumbai - BKC Flagship Pavilion';
+    const showroomName = matchedHub?.name || showrooms?.[0]?.name || 'All AutoVault Hubs';
 
     try {
       const res = await fetch(`${API_BASE_URL}/api/services/bays`, {
@@ -1084,7 +1086,7 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
                           Showroom Hub:
                         </label>
                         <select
-                          value={bay.showroomId || 'showroom-001'}
+                          value={SHOWROOM_OPTIONS.some(opt => opt.id === bay.showroomId) ? bay.showroomId : 'all'}
                           onChange={(e) => handleUpdateBayShowroom(bay.id, e.target.value)}
                           className="w-full bg-white border border-slate-300 hover:border-amber-400 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-amber-400 cursor-pointer"
                         >
@@ -1208,7 +1210,7 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
                           Showroom Hub:
                         </label>
                         <select
-                          value={bay.showroomId || 'showroom-001'}
+                          value={SHOWROOM_OPTIONS.some(opt => opt.id === bay.showroomId) ? bay.showroomId : 'all'}
                           onChange={(e) => handleUpdateBayShowroom(bay.id, e.target.value)}
                           className="w-full bg-white border border-slate-300 hover:border-amber-400 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-amber-400 cursor-pointer"
                         >
