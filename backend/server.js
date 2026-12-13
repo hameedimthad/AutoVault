@@ -1150,6 +1150,8 @@ let platformSettings = db.getSetting('platformSettings', {
   conciergePhone: "+91 98201 44820",
   conciergeWhatsApp: "+91 98201 44820",
   enableDoorstepService: true, // VIP Doorstep Concierge Van Service toggle
+  enableInspectionReport: true, // 150-Point Inspection Report tab visibility
+  enableEmiCalculator: true, // EMI Calculator tab visibility
   updatedAt: new Date().toISOString()
 });
 // Default to AutoVault or configured brand
@@ -1158,6 +1160,12 @@ if (!platformSettings.brandName) {
 }
 if (platformSettings.enableDoorstepService === undefined) {
   platformSettings.enableDoorstepService = true;
+}
+if (platformSettings.enableInspectionReport === undefined) {
+  platformSettings.enableInspectionReport = true;
+}
+if (platformSettings.enableEmiCalculator === undefined) {
+  platformSettings.enableEmiCalculator = true;
 }
 if (platformSettings.demoAuthMode === undefined) {
   platformSettings.demoAuthMode = false;
@@ -3151,6 +3159,8 @@ app.put('/api/settings', (req, res) => {
   if (req.body.razorpayCurrency !== undefined) platformSettings.razorpayCurrency = req.body.razorpayCurrency;
   if (req.body.onlineListingAutoPublish !== undefined) platformSettings.onlineListingAutoPublish = Boolean(req.body.onlineListingAutoPublish);
   if (req.body.enableOnlineSales !== undefined) platformSettings.enableOnlineSales = Boolean(req.body.enableOnlineSales);
+  if (req.body.enableInspectionReport !== undefined) platformSettings.enableInspectionReport = Boolean(req.body.enableInspectionReport);
+  if (req.body.enableEmiCalculator !== undefined) platformSettings.enableEmiCalculator = Boolean(req.body.enableEmiCalculator);
   if (req.body.onlineListingFeeEnabled !== undefined) platformSettings.onlineListingFeeEnabled = Boolean(req.body.onlineListingFeeEnabled);
   if (req.body.onlineListingPerks !== undefined && Array.isArray(req.body.onlineListingPerks)) platformSettings.onlineListingPerks = req.body.onlineListingPerks;
   platformSettings.updatedAt = new Date().toISOString();

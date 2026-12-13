@@ -179,6 +179,8 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
   const [conciergeWhatsApp, setConciergeWhatsApp] = useState(currentSettings?.conciergeWhatsApp || '+91 98201 44820');
   const [enableDoorstepService, setEnableDoorstepService] = useState(currentSettings?.enableDoorstepService !== false);
   const [enableOnlineSales, setEnableOnlineSales] = useState(currentSettings?.enableOnlineSales !== false);
+  const [enableInspectionReport, setEnableInspectionReport] = useState(currentSettings?.enableInspectionReport !== false);
+  const [enableEmiCalculator, setEnableEmiCalculator] = useState(currentSettings?.enableEmiCalculator !== false);
   const [demoAuthMode, setDemoAuthMode] = useState(Boolean(currentSettings?.demoAuthMode));
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -246,6 +248,8 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
       if (currentSettings.conciergeWhatsApp) setConciergeWhatsApp(currentSettings.conciergeWhatsApp);
       if (currentSettings.enableDoorstepService !== undefined) setEnableDoorstepService(currentSettings.enableDoorstepService !== false);
       if (currentSettings.enableOnlineSales !== undefined) setEnableOnlineSales(currentSettings.enableOnlineSales !== false);
+      if (currentSettings.enableInspectionReport !== undefined) setEnableInspectionReport(currentSettings.enableInspectionReport !== false);
+      if (currentSettings.enableEmiCalculator !== undefined) setEnableEmiCalculator(currentSettings.enableEmiCalculator !== false);
       if (currentSettings.demoAuthMode !== undefined) setDemoAuthMode(Boolean(currentSettings.demoAuthMode));
       if (currentSettings.splashBadge !== undefined) setSplashBadge(currentSettings.splashBadge || '');
       if (currentSettings.splashTitle !== undefined) setSplashTitle(currentSettings.splashTitle || currentSettings.brandName || 'AutoVault');
@@ -519,6 +523,8 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
           conciergeWhatsApp: conciergeWhatsApp.trim(),
           enableDoorstepService: Boolean(enableDoorstepService),
           enableOnlineSales: Boolean(enableOnlineSales),
+          enableInspectionReport: Boolean(enableInspectionReport),
+          enableEmiCalculator: Boolean(enableEmiCalculator),
           demoAuthMode: Boolean(demoAuthMode),
           splashBadge: splashBadge.trim(),
           splashTitle: splashTitle.trim() || brandName,
@@ -2271,6 +2277,54 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                         className="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-900 text-amber-400 hover:bg-slate-800 transition-all cursor-pointer shrink-0 border border-amber-400/30"
                       >
                         <span>Configure</span>
+                      </button>
+                    </div>
+
+                    {/* 150-Point Inspection Report Provision */}
+                    <div className="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200 flex items-center justify-between hover:border-emerald-300 transition-colors">
+                      <div className="space-y-0.5 pr-2">
+                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5">
+                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <span>150-Point Inspection Report Tab</span>
+                        </span>
+                        <p className="text-[10px] text-slate-500 font-medium">
+                          Show or hide the 150-Pt Report tab on vehicle detail screens.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setEnableInspectionReport(!enableInspectionReport)}
+                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
+                          enableInspectionReport
+                            ? 'bg-emerald-600 text-white shadow-xs'
+                            : 'bg-slate-200 text-slate-600'
+                        }`}
+                      >
+                        <span>{enableInspectionReport ? 'Enabled' : 'Disabled'}</span>
+                      </button>
+                    </div>
+
+                    {/* EMI Calculator Provision */}
+                    <div className="p-3 rounded-xl bg-amber-50/50 border border-amber-200 flex items-center justify-between hover:border-amber-300 transition-colors">
+                      <div className="space-y-0.5 pr-2">
+                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5">
+                          <CreditCard className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <span>EMI Finance Calculator Tab</span>
+                        </span>
+                        <p className="text-[10px] text-slate-500 font-medium">
+                          Show or hide the EMI Calculator tab (if both tabs are hidden, specs display directly).
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setEnableEmiCalculator(!enableEmiCalculator)}
+                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
+                          enableEmiCalculator
+                            ? 'bg-amber-600 text-white shadow-xs'
+                            : 'bg-slate-200 text-slate-600'
+                        }`}
+                      >
+                        <span>{enableEmiCalculator ? 'Enabled' : 'Disabled'}</span>
                       </button>
                     </div>
 

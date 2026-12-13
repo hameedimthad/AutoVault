@@ -49,6 +49,18 @@ export default function CarDetailScreen({
   const [isVideoSchedulerOpen, setIsVideoSchedulerOpen] = useState(false);
   const [isFullScreenMedia, setIsFullScreenMedia] = useState(false);
 
+  const showInspectionReport = settings?.enableInspectionReport !== false;
+  const showEmiCalculator = settings?.enableEmiCalculator !== false;
+  const showTabBar = showInspectionReport || showEmiCalculator;
+
+  useEffect(() => {
+    if (activeTab === 'inspection' && !showInspectionReport) {
+      setActiveTab('specs');
+    } else if (activeTab === 'finance' && !showEmiCalculator) {
+      setActiveTab('specs');
+    }
+  }, [activeTab, showInspectionReport, showEmiCalculator]);
+
   const handleOpenVideoScheduler = () => {
     if (!currentUser || !currentUser.emailVerified) {
       if (onOpenAuth) onOpenAuth();
@@ -418,38 +430,44 @@ export default function CarDetailScreen({
         </div>
       )}
 
-      {/* Navigation Tabs (Specs, 150-Point Inspection, Finance) */}
-      <div className="px-5 pt-5">
-        <div className="grid grid-cols-3 bg-white p-1 rounded-2xl border border-slate-200 shadow-2xs">
-          <button
-            onClick={() => setActiveTab('specs')}
-            className={`py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
-              activeTab === 'specs' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            Specs & Tech
-          </button>
-          <button
-            onClick={() => setActiveTab('inspection')}
-            className={`py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
-              activeTab === 'inspection' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            150-Pt Report
-          </button>
-          <button
-            onClick={() => setActiveTab('finance')}
-            className={`py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
-              activeTab === 'finance' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            EMI Calculator
-          </button>
+      {/* Navigation Tabs (Specs, 150-Point Inspection, Finance — hidden when both 150-Pt & EMI are disabled) */}
+      {showTabBar && (
+        <div className="px-5 pt-5">
+          <div className={`grid ${showInspectionReport && showEmiCalculator ? 'grid-cols-3' : 'grid-cols-2'} bg-white p-1 rounded-2xl border border-slate-200 shadow-2xs`}>
+            <button
+              onClick={() => setActiveTab('specs')}
+              className={`py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                activeTab === 'specs' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              Specs & Tech
+            </button>
+            {showInspectionReport && (
+              <button
+                onClick={() => setActiveTab('inspection')}
+                className={`py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                  activeTab === 'inspection' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                150-Pt Report
+              </button>
+            )}
+            {showEmiCalculator && (
+              <button
+                onClick={() => setActiveTab('finance')}
+                className={`py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                  activeTab === 'finance' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                EMI Calculator
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* TAB 1: SPECS & FEATURES */}
-      {activeTab === 'specs' && (
+      {/* TAB 1: SPECS & FEATURES (Rendered directly when both 150-Pt & EMI are disabled) */}
+      {(activeTab === 'specs' || !showTabBar) && (
         <div className="px-5 pt-5 space-y-6">
           <div className="grid grid-cols-2 gap-3">
             <div className="p-3.5 rounded-2xl bg-white border border-slate-200 space-y-1 shadow-2xs">
@@ -508,7 +526,7 @@ export default function CarDetailScreen({
       )}
 
       {/* TAB 2: 150-POINT INSPECTION */}
-      {activeTab === 'inspection' && (
+      {showInspectionReport && activeTab === 'inspection' && (
         <div className="px-5 pt-5 space-y-5">
           <div className="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3 shadow-2xs">
             <div className="flex items-center justify-between">
@@ -562,7 +580,7 @@ export default function CarDetailScreen({
       )}
 
       {/* TAB 3: FINANCIAL EMI CALCULATOR (in INR) */}
-      {activeTab === 'finance' && (
+      {showEmiCalculator && activeTab === 'finance' && (
         <div className="px-5 pt-5 space-y-5">
           <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-4 shadow-2xs">
             <div>
