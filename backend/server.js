@@ -4336,31 +4336,54 @@ io.on('connection', (socket) => {
   });
 
   socket.on('join-room', ({ roomId, role, userName }) => {
+    if (!roomId) return;
     socket.join(roomId);
     console.log(`[Socket] User ${userName || socket.id} (${role}) joined room: ${roomId}`);
-    
+
     if (!activeCalls[roomId]) {
       activeCalls[roomId] = { participants: [] };
     }
+    activeCalls[roomId].participants = activeCalls[roomId].participants.filter(
+      p => p.socketId !== socket.id
+    );
+    const otherPeers = [...activeCalls[roomId].participants];
     activeCalls[roomId].participants.push({ socketId: socket.id, role, userName });
 
-    socket.to(roomId).emit('peer-joined', { socketId: socket.id, role, userName });
+    socket.emit('room-joined', { roomId, otherPeers });
+    socket.to(roomId).emit('peer-joined', { socketId: socket.id, role, userName, roomId });
 
     if (role === 'customer') {
       io.emit('incoming-call-alert', { roomId, userName, carId: roomId.replace('call-', '') });
     }
   });
 
+  socket.on('leave-room', ({ roomId }) => {
+    if (!roomId) return;
+    socket.leave(roomId);
+    if (activeCalls[roomId]) {
+      activeCalls[roomId].participants = activeCalls[roomId].participants.filter(
+        p => p.socketId !== socket.id
+      );
+      if (activeCalls[roomId].participants.length === 0) {
+        delete activeCalls[roomId];
+      }
+    }
+    socket.to(roomId).emit('peer-left', { socketId: socket.id, roomId });
+  });
+
   socket.on('offer', ({ roomId, sdp }) => {
-    socket.to(roomId).emit('offer', { sdp, senderId: socket.id });
+    if (!roomId || !sdp) return;
+    socket.to(roomId).emit('offer', { sdp, senderId: socket.id, roomId });
   });
 
   socket.on('answer', ({ roomId, sdp }) => {
-    socket.to(roomId).emit('answer', { sdp, senderId: socket.id });
+    if (!roomId || !sdp) return;
+    socket.to(roomId).emit('answer', { sdp, senderId: socket.id, roomId });
   });
 
   socket.on('ice-candidate', ({ roomId, candidate }) => {
-    socket.to(roomId).emit('ice-candidate', { candidate, senderId: socket.id });
+    if (!roomId || !candidate) return;
+    socket.to(roomId).emit('ice-candidate', { candidate, senderId: socket.id, roomId });
   });
 
   socket.on('call-chat-message', ({ roomId, sender, message }) => {
@@ -4377,11 +4400,22 @@ io.on('connection', (socket) => {
   });
 
   socket.on('end-call', ({ roomId }) => {
-    socket.to(roomId).emit('call-ended');
+    if (!roomId) return;
+    socket.to(roomId).emit('call-ended', { roomId });
     delete activeCalls[roomId];
   });
 
   socket.on('disconnect', () => {
+    for (const [rId, callState] of Object.entries(activeCalls)) {
+      const before = callState.participants.length;
+      callState.participants = callState.participants.filter(p => p.socketId !== socket.id);
+      if (callState.participants.length !== before) {
+        io.to(rId).emit('peer-left', { socketId: socket.id, roomId: rId });
+      }
+      if (callState.participants.length === 0) {
+        delete activeCalls[rId];
+      }
+    }
     console.log(`[Socket] Client disconnected: ${socket.id}`);
   });
 });

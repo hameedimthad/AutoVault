@@ -20,7 +20,9 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
   const localVideoRef = useRef(null);
   const remoteVideoRef = useRef(null);
   const localStreamRef = useRef(null);
+  const remoteStreamRef = useRef(null);
   const peerConnectionRef = useRef(null);
+  const pendingIceRef = useRef([]);
 
   const clientDisplayName = currentUser?.name || 'VIP Client';
   const roomId = car?.roomId || `call-${car?.id || 'car-001'}`;
@@ -40,67 +42,183 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
 
   useEffect(() => {
     let active = true;
+    pendingIceRef.current = [];
+    const remoteStream = new MediaStream();
+    remoteStreamRef.current = remoteStream;
 
-    const onAnswer = async ({ sdp }) => {
-      try {
-        if (peerConnectionRef.current) {
-          await peerConnectionRef.current.setRemoteDescription(new RTCSessionDescription(sdp));
-          setRemoteConnected(true);
-        }
-      } catch (e) {
-        console.error(e);
+    const attachAndPlay = (videoEl, stream) => {
+      if (!videoEl || !stream) return;
+      if (videoEl.srcObject !== stream) {
+        videoEl.srcObject = stream;
+      }
+      const p = videoEl.play?.();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {});
       }
     };
 
-    const onIceCandidate = async ({ candidate }) => {
-      try {
-        if (peerConnectionRef.current && candidate) {
-          await peerConnectionRef.current.addIceCandidate(new RTCIceCandidate(candidate));
+    const flushPendingIce = async (pc) => {
+      if (!pc?.remoteDescription) return;
+      const queued = pendingIceRef.current.splice(0);
+      for (const cand of queued) {
+        try {
+          await pc.addIceCandidate(new RTCIceCandidate(cand));
+        } catch (err) {
+          console.warn('Queued ICE candidate error:', err);
         }
-      } catch (e) {
-        console.error(e);
       }
     };
 
-    const onCallEnded = () => {
-      handleHangup(true);
+    const sendOffer = async () => {
+      const pc = peerConnectionRef.current;
+      if (!pc || !socket || !active) return;
+      try {
+        if (pc.signalingState !== 'stable') {
+          await pc.setLocalDescription({ type: 'rollback' }).catch(() => {});
+        }
+        const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
+        await pc.setLocalDescription(offer);
+        socket.emit('offer', { roomId, sdp: offer });
+      } catch (e) {
+        console.error('Failed to send WebRTC offer:', e);
+      }
+    };
+
+    const onAnswer = async ({ sdp, roomId: eventRoomId }) => {
+      if (eventRoomId && eventRoomId !== roomId) return;
+      const pc = peerConnectionRef.current;
+      if (!pc || !sdp) return;
+      try {
+        if (pc.signalingState === 'have-local-offer') {
+          await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+          await flushPendingIce(pc);
+        }
+      } catch (e) {
+        console.error('Failed to set remote answer:', e);
+      }
+    };
+
+    const onOffer = async ({ sdp, roomId: eventRoomId }) => {
+      if (eventRoomId && eventRoomId !== roomId) return;
+      const pc = peerConnectionRef.current;
+      if (!pc || !sdp) return;
+      try {
+        if (pc.signalingState !== 'stable') {
+          await pc.setLocalDescription({ type: 'rollback' }).catch(() => {});
+        }
+        await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+        await flushPendingIce(pc);
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        socket.emit('answer', { roomId, sdp: answer });
+      } catch (e) {
+        console.error('Failed to answer remote offer:', e);
+      }
+    };
+
+    const onIceCandidate = async ({ candidate, roomId: eventRoomId }) => {
+      if (eventRoomId && eventRoomId !== roomId) return;
+      const pc = peerConnectionRef.current;
+      if (!pc || !candidate) return;
+      if (pc.remoteDescription && pc.remoteDescription.type) {
+        try {
+          await pc.addIceCandidate(new RTCIceCandidate(candidate));
+        } catch (e) {
+          console.error('ICE candidate error:', e);
+        }
+      } else {
+        pendingIceRef.current.push(candidate);
+      }
+    };
+
+    const onRoomJoined = ({ roomId: joinedRoom, otherPeers }) => {
+      if (joinedRoom === roomId && Array.isArray(otherPeers) && otherPeers.length > 0) {
+        sendOffer();
+      }
+    };
+
+    const onPeerJoined = ({ roomId: joinedRoom, role }) => {
+      if ((!joinedRoom || joinedRoom === roomId) && role !== 'customer') {
+        sendOffer();
+      }
+    };
+
+    const onPeerLeft = ({ roomId: leftRoom }) => {
+      if (!leftRoom || leftRoom === roomId) {
+        setRemoteConnected(false);
+      }
+    };
+
+    const onCallEnded = ({ roomId: endedRoom } = {}) => {
+      if (!endedRoom || endedRoom === roomId) {
+        handleHangup(true);
+      }
     };
 
     async function initWebRTC() {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: true,
+          video: { facingMode: 'user' },
           audio: true
-        }).catch(err => {
-          console.warn('Camera/mic fallback on client:', err);
-          return null;
-        });
+        }).catch(() =>
+          navigator.mediaDevices.getUserMedia({ video: true, audio: false }).catch(() =>
+            navigator.mediaDevices.getUserMedia({ video: false, audio: true }).catch(err => {
+              console.warn('Camera/mic fallback on client:', err);
+              return null;
+            })
+          )
+        );
 
-        if (!active) return;
+        if (!active) {
+          if (stream) stream.getTracks().forEach(t => t.stop());
+          return;
+        }
 
         localStreamRef.current = stream;
-        if (localVideoRef.current && stream) {
-          localVideoRef.current.srcObject = stream;
+        if (stream) {
+          attachAndPlay(localVideoRef.current, stream);
         }
 
         const configuration = {
           iceServers: [
             { urls: 'stun:stun.l.google.com:19302' },
-            { urls: 'stun:stun1.l.google.com:19302' }
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' },
+            { urls: 'stun:global.stun.twilio.com:3478' }
           ]
         };
 
         const pc = new RTCPeerConnection(configuration);
         peerConnectionRef.current = pc;
 
+        const hasAudio = stream && stream.getAudioTracks().length > 0;
+        const hasVideo = stream && stream.getVideoTracks().length > 0;
         if (stream) {
           stream.getTracks().forEach(track => pc.addTrack(track, stream));
         }
+        if (!hasAudio) {
+          pc.addTransceiver('audio', { direction: 'recvonly' });
+        }
+        if (!hasVideo) {
+          pc.addTransceiver('video', { direction: 'recvonly' });
+        }
 
         pc.ontrack = (event) => {
-          if (remoteVideoRef.current && event.streams[0]) {
-            remoteVideoRef.current.srcObject = event.streams[0];
+          const track = event.track;
+          if (track && !remoteStream.getTracks().some(t => t.id === track.id)) {
+            remoteStream.addTrack(track);
+          }
+          const incomingStream = event.streams?.[0] || remoteStream;
+          attachAndPlay(remoteVideoRef.current, incomingStream);
+          setRemoteConnected(true);
+        };
+
+        pc.onconnectionstatechange = () => {
+          if (pc.connectionState === 'connected') {
             setRemoteConnected(true);
+            attachAndPlay(remoteVideoRef.current, remoteVideoRef.current?.srcObject || remoteStream);
+          } else if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+            setRemoteConnected(false);
           }
         };
 
@@ -111,6 +229,10 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
         };
 
         if (socket) {
+          socket.on('room-joined', onRoomJoined);
+          socket.on('peer-joined', onPeerJoined);
+          socket.on('peer-left', onPeerLeft);
+          socket.on('offer', onOffer);
           socket.on('answer', onAnswer);
           socket.on('ice-candidate', onIceCandidate);
           socket.on('call-ended', onCallEnded);
@@ -120,10 +242,6 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
             role: 'customer',
             userName: `${clientDisplayName} (VIP Client)`
           });
-
-          const offer = await pc.createOffer();
-          await pc.setLocalDescription(offer);
-          socket.emit('offer', { roomId, sdp: offer });
         }
       } catch (err) {
         console.error('Failed to initialize client WebRTC:', err);
@@ -135,29 +253,41 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
     return () => {
       active = false;
       if (socket) {
+        socket.emit('leave-room', { roomId });
+        socket.off('room-joined', onRoomJoined);
+        socket.off('peer-joined', onPeerJoined);
+        socket.off('peer-left', onPeerLeft);
+        socket.off('offer', onOffer);
         socket.off('answer', onAnswer);
         socket.off('ice-candidate', onIceCandidate);
         socket.off('call-ended', onCallEnded);
       }
       if (localStreamRef.current) {
         localStreamRef.current.getTracks().forEach(t => t.stop());
+        localStreamRef.current = null;
       }
       if (peerConnectionRef.current) {
         peerConnectionRef.current.close();
+        peerConnectionRef.current = null;
       }
     };
-  }, [roomId]);
+  }, [roomId, socket]);
 
   const handleHangup = (isRemote = false) => {
     const isRemoteEnd = isRemote === true;
     if (socket && !isRemoteEnd) {
       socket.emit('end-call', { roomId });
     }
+    if (socket) {
+      socket.emit('leave-room', { roomId });
+    }
     if (localStreamRef.current) {
       localStreamRef.current.getTracks().forEach(t => t.stop());
+      localStreamRef.current = null;
     }
     if (peerConnectionRef.current) {
       peerConnectionRef.current.close();
+      peerConnectionRef.current = null;
     }
     onEndCall();
   };
@@ -186,8 +316,39 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
     }
   };
 
-  const flipCamera = () => {
-    setIsFrontCamera(!isFrontCamera);
+  const flipCamera = async () => {
+    const nextIsFront = !isFrontCamera;
+    setIsFrontCamera(nextIsFront);
+    try {
+      const newStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: nextIsFront ? 'user' : 'environment' }
+      });
+      const newTrack = newStream.getVideoTracks()[0];
+      if (!newTrack) return;
+
+      if (localStreamRef.current) {
+        const oldTrack = localStreamRef.current.getVideoTracks()[0];
+        if (oldTrack) {
+          localStreamRef.current.removeTrack(oldTrack);
+          oldTrack.stop();
+        }
+        localStreamRef.current.addTrack(newTrack);
+        if (localVideoRef.current) {
+          localVideoRef.current.srcObject = localStreamRef.current;
+          localVideoRef.current.play?.().catch(() => {});
+        }
+      }
+      if (peerConnectionRef.current) {
+        const videoSender = peerConnectionRef.current
+          .getSenders()
+          .find(s => s.track && s.track.kind === 'video');
+        if (videoSender) {
+          await videoSender.replaceTrack(newTrack);
+        }
+      }
+    } catch (err) {
+      console.warn('Switch camera warning:', err);
+    }
   };
 
   return (
@@ -198,7 +359,9 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
           ref={remoteVideoRef}
           autoPlay
           playsInline
-          className={`w-full h-full object-cover ${remoteConnected ? 'block' : 'hidden'}`}
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
+            remoteConnected ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          }`}
         />
 
         {!remoteConnected && (

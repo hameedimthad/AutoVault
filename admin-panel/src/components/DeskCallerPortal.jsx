@@ -41,8 +41,11 @@ export default function DeskCallerPortal({
   const localVideoRef = useRef(null);
   const remoteVideoRef = useRef(null);
   const localStreamRef = useRef(null);
+  const remoteStreamRef = useRef(null);
   const peerConnectionRef = useRef(null);
   const callListenersRef = useRef(null);
+  const activeRoomIdRef = useRef(null);
+  const pendingIceRef = useRef([]);
 
   // Listen for direct live incoming calls strictly inside Desk Portal (never in Admin Portal)
   useEffect(() => {
@@ -73,14 +76,21 @@ export default function DeskCallerPortal({
   const roomId = activeAppointment?.roomId || (activeAppointment ? `call-${activeAppointment.id}` : `call-${desk.id}`);
 
   const cleanupMediaAndListeners = () => {
+    const prevRoom = activeRoomIdRef.current;
+    if (socket && prevRoom) {
+      socket.emit('leave-room', { roomId: prevRoom });
+      activeRoomIdRef.current = null;
+    }
     if (socket && callListenersRef.current) {
-      const { onOffer, onAnswer, onIceCandidate, onCallEnded } = callListenersRef.current;
+      const { onOffer, onAnswer, onIceCandidate, onPeerLeft, onCallEnded } = callListenersRef.current;
       socket.off('offer', onOffer);
       socket.off('answer', onAnswer);
       socket.off('ice-candidate', onIceCandidate);
+      socket.off('peer-left', onPeerLeft);
       socket.off('call-ended', onCallEnded);
       callListenersRef.current = null;
     }
+    pendingIceRef.current = [];
     if (localStreamRef.current) {
       localStreamRef.current.getTracks().forEach(t => t.stop());
       localStreamRef.current = null;
@@ -89,6 +99,7 @@ export default function DeskCallerPortal({
       peerConnectionRef.current.close();
       peerConnectionRef.current = null;
     }
+    remoteStreamRef.current = null;
   };
 
   useEffect(() => {
@@ -97,13 +108,26 @@ export default function DeskCallerPortal({
     };
   }, []);
 
+  const attachAndPlay = (videoEl, stream) => {
+    if (!videoEl || !stream) return;
+    if (videoEl.srcObject !== stream) {
+      videoEl.srcObject = stream;
+    }
+    const p = videoEl.play?.();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {});
+    }
+  };
+
   const handleStartCall = async (appointment) => {
     cleanupMediaAndListeners();
     setIncomingLiveCall(null);
     setActiveAppointment(appointment);
+    setRemoteConnected(false);
     setInCall(true);
 
     const callRoomId = appointment.roomId || `call-${appointment.id}`;
+    activeRoomIdRef.current = callRoomId;
 
     // 1. Notify Backend & Client that Desk is Live (only when tied to a scheduled appointment)
     if (appointment.id && !String(appointment.id).startsWith('direct-')) {
@@ -135,36 +159,62 @@ export default function DeskCallerPortal({
       const stream = await navigator.mediaDevices.getUserMedia({
         video: true,
         audio: true
-      }).catch(err => {
-        console.warn('Webcam fallback on caller desk:', err);
-        return null;
-      });
+      }).catch(() =>
+        navigator.mediaDevices.getUserMedia({ video: true, audio: false }).catch(() =>
+          navigator.mediaDevices.getUserMedia({ video: false, audio: true }).catch(err => {
+            console.warn('Webcam fallback on caller desk:', err);
+            return null;
+          })
+        )
+      );
 
       if (stream) {
         localStreamRef.current = stream;
-        if (localVideoRef.current) {
-          localVideoRef.current.srcObject = stream;
-        }
+        attachAndPlay(localVideoRef.current, stream);
       }
 
       const configuration = {
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' }
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' },
+          { urls: 'stun:global.stun.twilio.com:3478' }
         ]
       };
 
       const pc = new RTCPeerConnection(configuration);
       peerConnectionRef.current = pc;
+      const remoteStream = new MediaStream();
+      remoteStreamRef.current = remoteStream;
 
+      const hasAudio = stream && stream.getAudioTracks().length > 0;
+      const hasVideo = stream && stream.getVideoTracks().length > 0;
       if (stream) {
         stream.getTracks().forEach(track => pc.addTrack(track, stream));
       }
+      if (!hasAudio) {
+        pc.addTransceiver('audio', { direction: 'recvonly' });
+      }
+      if (!hasVideo) {
+        pc.addTransceiver('video', { direction: 'recvonly' });
+      }
 
       pc.ontrack = (event) => {
-        if (remoteVideoRef.current && event.streams[0]) {
-          remoteVideoRef.current.srcObject = event.streams[0];
+        const track = event.track;
+        if (track && !remoteStream.getTracks().some(t => t.id === track.id)) {
+          remoteStream.addTrack(track);
+        }
+        const incomingStream = event.streams?.[0] || remoteStream;
+        attachAndPlay(remoteVideoRef.current, incomingStream);
+        setRemoteConnected(true);
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === 'connected') {
           setRemoteConnected(true);
+          attachAndPlay(remoteVideoRef.current, remoteVideoRef.current?.srcObject || remoteStream);
+        } else if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+          setRemoteConnected(false);
         }
       };
 
@@ -174,44 +224,78 @@ export default function DeskCallerPortal({
         }
       };
 
-      if (socket) {
-        const onOffer = async ({ sdp }) => {
+      const flushPendingIce = async () => {
+        if (!pc.remoteDescription) return;
+        const queued = pendingIceRef.current.splice(0);
+        for (const cand of queued) {
           try {
+            await pc.addIceCandidate(new RTCIceCandidate(cand));
+          } catch (err) {
+            console.warn('Queued ICE candidate error:', err);
+          }
+        }
+      };
+
+      if (socket) {
+        const onOffer = async ({ sdp, roomId: eventRoomId }) => {
+          if (eventRoomId && eventRoomId !== callRoomId) return;
+          try {
+            if (pc.signalingState !== 'stable') {
+              await pc.setLocalDescription({ type: 'rollback' }).catch(() => {});
+            }
             await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+            await flushPendingIce();
             const answer = await pc.createAnswer();
             await pc.setLocalDescription(answer);
             socket.emit('answer', { roomId: callRoomId, sdp: answer });
-            setRemoteConnected(true);
           } catch (e) {
-            console.error(e);
+            console.error('Failed to process incoming offer on desk:', e);
           }
         };
 
-        const onAnswer = async ({ sdp }) => {
+        const onAnswer = async ({ sdp, roomId: eventRoomId }) => {
+          if (eventRoomId && eventRoomId !== callRoomId) return;
           try {
-            await pc.setRemoteDescription(new RTCSessionDescription(sdp));
-            setRemoteConnected(true);
+            if (pc.signalingState === 'have-local-offer') {
+              await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+              await flushPendingIce();
+            }
           } catch (e) {
-            console.error(e);
+            console.error('Failed to process answer on desk:', e);
           }
         };
 
-        const onIceCandidate = async ({ candidate }) => {
+        const onIceCandidate = async ({ candidate, roomId: eventRoomId }) => {
+          if (eventRoomId && eventRoomId !== callRoomId) return;
           try {
-            if (candidate) await pc.addIceCandidate(new RTCIceCandidate(candidate));
+            if (!candidate) return;
+            if (pc.remoteDescription && pc.remoteDescription.type) {
+              await pc.addIceCandidate(new RTCIceCandidate(candidate));
+            } else {
+              pendingIceRef.current.push(candidate);
+            }
           } catch (e) {
-            console.error(e);
+            console.error('ICE candidate error on desk:', e);
           }
         };
 
-        const onCallEnded = () => {
-          handleEndCall(true);
+        const onPeerLeft = ({ roomId: leftRoom }) => {
+          if (!leftRoom || leftRoom === callRoomId) {
+            setRemoteConnected(false);
+          }
         };
 
-        callListenersRef.current = { onOffer, onAnswer, onIceCandidate, onCallEnded };
+        const onCallEnded = ({ roomId: endedRoom } = {}) => {
+          if (!endedRoom || endedRoom === callRoomId) {
+            handleEndCall(true);
+          }
+        };
+
+        callListenersRef.current = { onOffer, onAnswer, onIceCandidate, onPeerLeft, onCallEnded };
         socket.on('offer', onOffer);
         socket.on('answer', onAnswer);
         socket.on('ice-candidate', onIceCandidate);
+        socket.on('peer-left', onPeerLeft);
         socket.on('call-ended', onCallEnded);
 
         socket.emit('join-room', {
@@ -227,8 +311,9 @@ export default function DeskCallerPortal({
 
   const handleEndCall = (isRemote = false) => {
     const isRemoteEnd = isRemote === true;
-    if (socket && !isRemoteEnd) {
-      socket.emit('end-call', { roomId });
+    const activeRoom = activeRoomIdRef.current || roomId;
+    if (socket && !isRemoteEnd && activeRoom) {
+      socket.emit('end-call', { roomId: activeRoom });
     }
     cleanupMediaAndListeners();
     setInCall(false);
@@ -365,11 +450,13 @@ export default function DeskCallerPortal({
                 ref={remoteVideoRef}
                 autoPlay
                 playsInline
-                className={`w-full h-full object-cover ${remoteConnected ? 'block' : 'hidden'}`}
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
+                  remoteConnected ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                }`}
               />
 
               {!remoteConnected && (
-                <div className="text-center p-8 space-y-3">
+                <div className="relative z-10 text-center p-8 space-y-3">
                   <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto">
                     <Video className="w-8 h-8 text-amber-400 animate-pulse" />
                   </div>
@@ -383,7 +470,7 @@ export default function DeskCallerPortal({
               )}
 
               {/* Self Preview PIP */}
-              <div className="absolute top-4 right-4 w-44 aspect-video rounded-xl overflow-hidden border-2 border-amber-500/80 bg-slate-900 shadow-2xl">
+              <div className="absolute top-4 right-4 w-44 aspect-video rounded-xl overflow-hidden border-2 border-amber-500/80 bg-slate-900 shadow-2xl z-20">
                 <video
                   ref={localVideoRef}
                   autoPlay
@@ -397,7 +484,7 @@ export default function DeskCallerPortal({
               </div>
 
               {/* Status Pill */}
-              <div className="absolute bottom-4 left-4 flex items-center space-x-2 bg-black/80 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/10 text-white text-[11px] font-mono">
+              <div className="absolute bottom-4 left-4 z-20 flex items-center space-x-2 bg-black/80 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/10 text-white text-[11px] font-mono">
                 <span className={`w-2 h-2 rounded-full ${remoteConnected ? 'bg-emerald-400 animate-ping' : 'bg-amber-400'}`}></span>
                 <span>{remoteConnected ? 'HD Video Active' : 'Waiting for Client...'}</span>
                 <span>•</span>
