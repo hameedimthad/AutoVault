@@ -409,29 +409,29 @@ export default function NotificationGatewaysManager() {
   return (
     <div className="p-2 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-5 sm:space-y-6 animate-fadeIn w-full">
       {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-200/90 gap-4">
-        <div className="flex items-center space-x-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center text-amber-400 shadow-md shadow-slate-900/10 border border-amber-400/20">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-200/90 gap-3 sm:gap-4">
+        <div className="flex items-start sm:items-center space-x-3.5 min-w-0">
+          <div className="w-11 h-11 rounded-full bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center text-amber-400 shadow-md shadow-slate-900/15 border-2 border-amber-400/30 shrink-0">
             <CreditCard className="w-5 h-5" />
           </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 font-cinzel tracking-tight">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-2xl font-black text-slate-900 font-cinzel tracking-tight leading-snug">
               Payment & API Gateways Configuration
             </h1>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">
+            <p className="text-xs text-slate-500 font-medium mt-0.5 leading-relaxed">
               Configure Razorpay payment gateway credentials, SMS/WhatsApp carrier OTP dispatch, and Gmail concierge services.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-3 self-end sm:self-auto">
+        <div className="flex items-center space-x-3 self-stretch sm:self-auto shrink-0">
           <button
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-800 text-white text-xs font-bold uppercase tracking-wider shadow-md shadow-amber-600/20 cursor-pointer flex items-center space-x-2 transition-all active:scale-95 border border-amber-400/40"
+            className="w-full sm:w-auto justify-center px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-800 text-white text-xs font-bold uppercase tracking-wider shadow-md shadow-amber-600/20 cursor-pointer flex items-center space-x-2 transition-all active:scale-95 border border-amber-400/40 whitespace-nowrap"
           >
-            <Sparkles className="w-4 h-4 text-amber-200" />
+            <Sparkles className="w-4 h-4 text-amber-200 shrink-0" />
             <span>{saving ? 'Saving...' : 'Save All Settings'}</span>
           </button>
         </div>
@@ -503,19 +503,19 @@ export default function NotificationGatewaysManager() {
       {/* ========================================================================= */}
       {/* SECTION 1: RAZORPAY PAYMENT GATEWAY */}
       {/* ========================================================================= */}
-      <div className="p-6 sm:p-7 bg-white rounded-3xl border border-slate-200 shadow-sm space-y-6 animate-fadeIn">
+      <div className="p-4 sm:p-7 bg-gradient-to-b from-white to-slate-50/40 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm space-y-5 sm:space-y-6 animate-fadeIn">
           {/* Section Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-600/20 font-black">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3.5">
+            <div className="flex items-start space-x-3.5 min-w-0">
+              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-600/25 ring-4 ring-blue-50 shrink-0">
                 <CreditCard className="w-5 h-5" />
               </div>
-              <div>
-                <div className="flex items-center space-x-2">
-                  <h3 className="text-base font-extrabold uppercase text-slate-900 tracking-wider font-cinzel">
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm sm:text-base font-extrabold uppercase text-slate-900 tracking-wider font-cinzel leading-snug">
                     Razorpay Payment Gateway (Online Car Listings)
                   </h3>
-                  <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
+                  <span className={`px-2.5 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider whitespace-nowrap shrink-0 ${
                     razorpayMode === 'live' 
                       ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' 
                       : 'bg-amber-100 text-amber-900 border border-amber-300'
@@ -523,28 +523,28 @@ export default function NotificationGatewaysManager() {
                     {razorpayMode === 'live' ? '● LIVE PRODUCTION' : '● SANDBOX TEST'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 font-medium">
+                <p className="text-xs text-slate-500 font-medium leading-relaxed">
                   Collect listing fees from vehicle owners before publishing direct online exotics.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center space-x-3">
+            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 shrink-0">
               <a
                 href="https://dashboard.razorpay.com/#/access/api_keys"
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center space-x-1"
+                className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center space-x-1 whitespace-nowrap"
               >
                 <span>Razorpay Dashboard</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
               </a>
 
               <button
                 type="button"
                 disabled={savingRazorpay}
                 onClick={handleSaveRazorpay}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-white text-xs font-black uppercase tracking-wider shadow-md shadow-amber-600/20 hover:from-amber-600 hover:to-amber-800 transition-all active:scale-95 cursor-pointer border border-amber-400/40"
+                className="px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-white text-xs font-black uppercase tracking-wider shadow-md shadow-amber-600/20 hover:from-amber-600 hover:to-amber-800 transition-all active:scale-95 cursor-pointer border border-amber-400/40 whitespace-nowrap"
               >
                 {savingRazorpay ? 'Saving...' : razorpaySaveSuccess ? '✓ Saved!' : 'Save Razorpay'}
               </button>
@@ -879,26 +879,26 @@ export default function NotificationGatewaysManager() {
       {/* ========================================================================= */}
       <div className="space-y-6 animate-fadeIn">
           {/* CUSTOMER APP AUTHENTICATION & DEMO MODE CARD */}
-          <div className="p-6 bg-white rounded-3xl border border-slate-200 shadow-xs space-y-4">
+          <div className="p-4 sm:p-6 bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center space-x-3">
-                <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-sm shadow-xs ${
-                  demoAuthMode ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'
+              <div className="flex items-start sm:items-center space-x-3 min-w-0">
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm shadow-xs shrink-0 ${
+                  demoAuthMode ? 'bg-amber-100 text-amber-700 ring-4 ring-amber-50' : 'bg-emerald-100 text-emerald-700 ring-4 ring-emerald-50'
                 }`}>
                   {demoAuthMode ? <Sparkles className="w-5 h-5 text-amber-600" /> : <ShieldCheck className="w-5 h-5 text-emerald-600" />}
                 </div>
-                <div>
-                  <h3 className="text-sm font-extrabold uppercase text-slate-900 tracking-wider font-cinzel">
+                <div className="min-w-0">
+                  <h3 className="text-sm font-extrabold uppercase text-slate-900 tracking-wider font-cinzel leading-snug">
                     Customer Mobile App Authentication Mode
                   </h3>
-                  <p className="text-xs text-slate-500 font-medium">
+                  <p className="text-xs text-slate-500 font-medium leading-relaxed">
                     Admin control for Customer App login flow (switches live carrier dispatch vs quick QA testing mode).
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center space-x-3 self-end sm:self-auto">
-                <span className={`text-xs font-bold px-3 py-1 rounded-full border ${
+              <div className="flex items-center justify-between sm:justify-end space-x-3 shrink-0">
+                <span className={`text-xs font-bold px-3 py-1 rounded-full border whitespace-nowrap ${
                   demoAuthMode 
                     ? 'bg-amber-50 text-amber-800 border-amber-200' 
                     : 'bg-emerald-50 text-emerald-800 border-emerald-200'
@@ -1014,16 +1014,16 @@ export default function NotificationGatewaysManager() {
           {/* GATEWAY CONFIGURATIONS (GRID: FAST2SMS & MSG91) */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* FAST2SMS CARD */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-xs space-y-5 flex flex-col justify-between">
+            <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 sm:p-7 shadow-xs space-y-5 flex flex-col justify-between">
               <div className="space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                  <div className="flex items-center space-x-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-700 flex items-center justify-center font-black text-sm">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100 gap-2">
+                  <div className="flex items-center space-x-2.5 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-amber-500/15 text-amber-700 flex items-center justify-center font-black text-base ring-4 ring-amber-50 shrink-0">
                       ⚡
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <h3 className="text-sm font-bold text-slate-900 font-cinzel">Fast2SMS Gateway</h3>
-                      <span className="text-[10px] text-amber-800 font-semibold bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
+                      <span className="inline-block text-[10px] text-amber-800 font-semibold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200 whitespace-nowrap">
                         Carrier SMS & OTP
                       </span>
                     </div>
@@ -1032,7 +1032,7 @@ export default function NotificationGatewaysManager() {
                     href="https://www.fast2sms.com/dashboard/dev-api" 
                     target="_blank" 
                     rel="noreferrer"
-                    className="text-[11px] font-bold text-amber-700 hover:text-amber-800 flex items-center space-x-1"
+                    className="text-[11px] font-bold text-amber-700 hover:text-amber-800 flex items-center space-x-1 whitespace-nowrap shrink-0"
                   >
                     <span>Dashboard</span>
                     <ExternalLink className="w-3 h-3" />
@@ -1152,16 +1152,16 @@ export default function NotificationGatewaysManager() {
             </div>
 
             {/* MSG91 CARD */}
-            <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-xs space-y-5 flex flex-col justify-between">
+            <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 sm:p-7 shadow-xs space-y-5 flex flex-col justify-between">
               <div className="space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                  <div className="flex items-center space-x-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-700 flex items-center justify-center font-black text-sm">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-100 gap-2">
+                  <div className="flex items-center space-x-2.5 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-purple-500/15 text-purple-700 flex items-center justify-center font-black text-base ring-4 ring-purple-50 shrink-0">
                       📱
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <h3 className="text-sm font-bold text-slate-900 font-cinzel">MSG91 Enterprise</h3>
-                      <span className="text-[10px] text-purple-800 font-semibold bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">
+                      <span className="inline-block text-[10px] text-purple-800 font-semibold bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200 whitespace-nowrap">
                         WhatsApp & High-Speed SMS
                       </span>
                     </div>
@@ -1170,7 +1170,7 @@ export default function NotificationGatewaysManager() {
                     href="https://control.msg91.com/app/flow" 
                     target="_blank" 
                     rel="noreferrer"
-                    className="text-[11px] font-bold text-purple-700 hover:text-purple-800 flex items-center space-x-1"
+                    className="text-[11px] font-bold text-purple-700 hover:text-purple-800 flex items-center space-x-1 whitespace-nowrap shrink-0"
                   >
                     <span>MSG91 Portal</span>
                     <ExternalLink className="w-3 h-3" />
@@ -1398,15 +1398,15 @@ export default function NotificationGatewaysManager() {
       {/* ========================================================================= */}
       {/* SECTION 3: GMAIL CONCIERGE MAILER */}
       {/* ========================================================================= */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-xs space-y-6 animate-fadeIn">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-2">
-            <div className="flex items-center space-x-2.5">
-              <div className="w-8 h-8 rounded-xl bg-red-500/10 text-red-600 flex items-center justify-center font-black text-sm">
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 sm:p-7 shadow-xs space-y-6 animate-fadeIn">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-2.5">
+            <div className="flex items-center space-x-3 min-w-0">
+              <div className="w-10 h-10 rounded-full bg-red-500/15 text-red-600 flex items-center justify-center font-black text-base ring-4 ring-red-50 shrink-0">
                 ✉️
               </div>
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-sm font-bold text-slate-900 font-cinzel">Google Gmail REST API Service</h3>
-                <span className="text-[10px] text-red-800 font-semibold bg-red-50 px-2 py-0.5 rounded-md border border-red-200">
+                <span className="inline-block text-[10px] text-red-800 font-semibold bg-red-50 px-2.5 py-0.5 rounded-full border border-red-200 whitespace-nowrap">
                   Transactional Concierge Email Delivery
                 </span>
               </div>
@@ -1614,17 +1614,17 @@ export default function NotificationGatewaysManager() {
         {/* ========================================================================= */}
         {/* SECTION 4: INSTITUTIONAL & LEGAL COMPANY PAGES */}
         {/* ========================================================================= */}
-        <div className="p-6 bg-white rounded-3xl border border-slate-200 shadow-xs space-y-5 animate-fadeIn">
+        <div className="p-4 sm:p-6 bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-xs space-y-5 animate-fadeIn">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold shadow-xs">
+            <div className="flex items-start sm:items-center space-x-3 min-w-0">
+              <div className="w-10 h-10 rounded-full bg-amber-500/15 text-amber-600 flex items-center justify-center font-bold shadow-xs ring-4 ring-amber-50 shrink-0">
                 <FileText className="w-5 h-5" />
               </div>
-              <div>
-                <h3 className="text-sm font-extrabold uppercase text-slate-900 tracking-wider font-cinzel">
+              <div className="min-w-0">
+                <h3 className="text-sm font-extrabold uppercase text-slate-900 tracking-wider font-cinzel leading-snug">
                   Institutional & Legal Company Pages
                 </h3>
-                <p className="text-xs text-slate-500 font-medium">
+                <p className="text-xs text-slate-500 font-medium leading-relaxed">
                   Configure public content displayed in the Customer Mobile App Concierge footer (About Us, Contact Us, Terms & Conditions, Privacy Policy).
                 </p>
               </div>
@@ -1706,22 +1706,22 @@ export default function NotificationGatewaysManager() {
         {/* ========================================================================= */}
         {/* SECTION 5: ONLINE LISTING PERKS & PRIVILEGES */}
         {/* ========================================================================= */}
-        <div className="p-6 sm:p-7 bg-white rounded-3xl border border-slate-200 shadow-sm space-y-5 animate-fadeIn">
+        <div className="p-4 sm:p-7 bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm space-y-5 animate-fadeIn">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white shadow-md shadow-amber-600/20 font-black">
-                <Sparkles className="w-5 h-5 text-amber-200" />
+            <div className="flex items-start sm:items-center space-x-3 min-w-0">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white shadow-md shadow-amber-600/20 ring-4 ring-amber-50 shrink-0">
+                <Sparkles className="w-5 h-5 text-amber-100" />
               </div>
-              <div>
-                <div className="flex items-center space-x-2">
-                  <h3 className="text-base font-extrabold uppercase text-slate-900 tracking-wider font-cinzel">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm sm:text-base font-extrabold uppercase text-slate-900 tracking-wider font-cinzel leading-snug">
                     Online Listing Perks & Privileges
                   </h3>
-                  <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                  <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200 whitespace-nowrap shrink-0">
                     {onlineListingPerks.length} Perks Configured
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 font-medium">
+                <p className="text-xs text-slate-500 font-medium leading-relaxed">
                   Customer-facing perks and advantages displayed in the mobile application for paid and direct online listings.
                 </p>
               </div>
@@ -1731,7 +1731,7 @@ export default function NotificationGatewaysManager() {
               type="button"
               disabled={savingRazorpay}
               onClick={handleSaveRazorpay}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-white text-xs font-black uppercase tracking-wider shadow-md shadow-amber-600/20 hover:from-amber-600 hover:to-amber-800 transition-all active:scale-95 cursor-pointer border border-amber-400/40"
+              className="w-full sm:w-auto px-4 py-2 rounded-full bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-white text-xs font-black uppercase tracking-wider shadow-md shadow-amber-600/20 hover:from-amber-600 hover:to-amber-800 transition-all active:scale-95 cursor-pointer border border-amber-400/40 whitespace-nowrap shrink-0"
             >
               {savingRazorpay ? 'Saving...' : razorpaySaveSuccess ? '✓ Saved!' : 'Save Perks'}
             </button>
