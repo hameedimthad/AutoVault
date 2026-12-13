@@ -3813,6 +3813,7 @@ app.post('/api/auth/verify-otp', (req, res) => {
     authenticatedAt: new Date().toISOString(),
     isProfileComplete: Boolean(finalName && finalEmail && finalEmail.includes('@')),
     emailVerified: (existingCust && existingCust.emailVerified === true) ? true : false,
+    savedCarIds: Array.isArray(existingCust?.savedCarIds) ? existingCust.savedCarIds : [],
     token: `av-token-${uuidv4()}`
   };
 
@@ -3997,6 +3998,7 @@ app.post('/api/auth/register-biometric', (req, res) => {
     phone: phone.trim(),
     email: email.trim().toLowerCase(),
     emailVerified: isEmailVerified,
+    savedCarIds: Array.isArray(existingCust?.savedCarIds) ? existingCust.savedCarIds : [],
     tier: (existingCust && existingCust.tier) || 'VIP Black Card Tier',
     channel: 'biometric',
     authMethod: authMethod || 'Apple Face ID',
@@ -4037,6 +4039,7 @@ app.post('/api/auth/complete-profile', (req, res) => {
     phone: phone.trim(),
     email: email.trim().toLowerCase(),
     emailVerified: isEmailVerified,
+    savedCarIds: Array.isArray(existingCust?.savedCarIds) ? existingCust.savedCarIds : [],
     tier: (existingCust && existingCust.tier) || 'VIP Black Card Tier',
     location: 'Mumbai - BKC Flagship',
     notes: existingCust?.notes || 'Authenticated via OTP',
@@ -4064,6 +4067,7 @@ app.get('/api/auth/me', (req, res) => {
 
   const cleanPhone = phone ? String(phone).replace(/\D/g, '') : '';
   const cleanEmail = email ? String(email).trim().toLowerCase() : '';
+  customers = db.getCustomers();
 
   const cust = customers.find(c => {
     if (cleanPhone && c.phone && c.phone.replace(/\D/g, '').includes(cleanPhone.slice(-10))) return true;
@@ -4076,6 +4080,33 @@ app.get('/api/auth/me', (req, res) => {
   }
 
   res.json({ success: true, user: cust });
+});
+
+// Persist customer saved/bookmarked car IDs in server DB
+app.put('/api/auth/saved-cars', (req, res) => {
+  const { customerId, phone, email, savedCarIds } = req.body;
+  const cleanIds = Array.isArray(savedCarIds) ? [...new Set(savedCarIds.map(String))] : [];
+  customers = db.getCustomers();
+
+  const cleanPhone = phone ? String(phone).replace(/\D/g, '') : '';
+  const cleanEmail = email ? String(email).trim().toLowerCase() : '';
+  const cust = customers.find(c =>
+    (customerId && c.id === customerId) ||
+    (cleanPhone && c.phone && c.phone.replace(/\D/g, '').includes(cleanPhone.slice(-10))) ||
+    (cleanEmail && c.email && c.email.toLowerCase() === cleanEmail)
+  );
+
+  if (!cust) {
+    return res.json({ success: true, savedCarIds: cleanIds, syncedToProfile: false });
+  }
+
+  cust.savedCarIds = cleanIds;
+  cust.updatedAt = new Date().toISOString();
+  db.saveCustomer(cust);
+  customers = db.getCustomers();
+  io.emit('customer-updated', cust);
+
+  res.json({ success: true, savedCarIds: cleanIds, syncedToProfile: true, user: cust });
 });
 
 // ==========================================

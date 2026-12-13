@@ -55,7 +55,16 @@ export default function App() {
     } catch {}
     return { brandName: 'AutoVault', logoUrl: null, tagline: '' };
   });
-  const [savedCarIds, setSavedCarIds] = useState(['car-001']);
+  const [savedCarIds, setSavedCarIds] = useState(() => {
+    try {
+      const saved = localStorage.getItem('autovault_saved_car_ids');
+      if (saved !== null) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    return [];
+  });
   const [notifications, setNotifications] = useState([]);
   const [latestPush, setLatestPush] = useState(null);
   const [socket, setSocket] = useState(null);
@@ -225,9 +234,15 @@ export default function App() {
         const query = currentUser.phone 
           ? `phone=${encodeURIComponent(currentUser.phone)}` 
           : `email=${encodeURIComponent(currentUser.email)}`;
-        const res = await fetch(`${API_BASE_URL}/api/auth/me?${query}`);
+        const res = await fetch(`${API_BASE_URL}/api/auth/me?${query}`, { cache: 'no-store' });
         const data = await res.json();
         if (data.success && data.user) {
+          if (Array.isArray(data.user.savedCarIds)) {
+            setSavedCarIds(data.user.savedCarIds);
+            try {
+              localStorage.setItem('autovault_saved_car_ids', JSON.stringify(data.user.savedCarIds));
+            } catch {}
+          }
           const isVerified = Boolean(data.user.emailVerified);
           if (currentUser.emailVerified !== isVerified || currentUser.email !== data.user.email) {
             const merged = {
@@ -249,7 +264,7 @@ export default function App() {
 
   const fetchCars = async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/api/cars`);
+      const res = await fetch(`${API_BASE_URL}/api/cars`, { cache: 'no-store' });
       const data = await res.json();
       if (data.success) {
         setCars(data.data);
@@ -261,7 +276,7 @@ export default function App() {
 
   const fetchShowrooms = async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/api/showrooms`);
+      const res = await fetch(`${API_BASE_URL}/api/showrooms`, { cache: 'no-store' });
       const data = await res.json();
       if (data.success) {
         setShowrooms(data.data);
@@ -299,7 +314,7 @@ export default function App() {
 
   const fetchSettings = async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/api/settings`);
+      const res = await fetch(`${API_BASE_URL}/api/settings`, { cache: 'no-store' });
       const data = await res.json();
       if (data.success && data.data) {
         setSettings(data.data);
@@ -314,7 +329,7 @@ export default function App() {
 
   const fetchNotifications = async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/api/notifications`);
+      const res = await fetch(`${API_BASE_URL}/api/notifications`, { cache: 'no-store' });
       const data = await res.json();
       if (data.success) {
         setNotifications(data.data);
@@ -325,9 +340,25 @@ export default function App() {
   };
 
   const toggleSaveCar = (carId) => {
-    setSavedCarIds(prev => 
-      prev.includes(carId) ? prev.filter(id => id !== carId) : [...prev, carId]
-    );
+    setSavedCarIds(prev => {
+      const next = prev.includes(carId) ? prev.filter(id => id !== carId) : [...prev, carId];
+      try {
+        localStorage.setItem('autovault_saved_car_ids', JSON.stringify(next));
+      } catch {}
+      if (currentUser?.id || currentUser?.phone || currentUser?.email) {
+        fetch(`${API_BASE_URL}/api/auth/saved-cars`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            customerId: currentUser.id,
+            phone: currentUser.phone,
+            email: currentUser.email,
+            savedCarIds: next
+          })
+        }).catch(() => {});
+      }
+      return next;
+    });
   };
 
   const handleOpenVideoScheduler = (car) => {
