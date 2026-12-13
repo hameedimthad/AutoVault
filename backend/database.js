@@ -349,7 +349,8 @@ if (BetterSqlite3) {
     deleteCar: (id) => deleteItem('cars', id),
     saveAllCars: (carsList) => {
       syncStoreFromDisk();
-      for (const car of carsList) upsertItem('cars', car, false);
+      store.cars = clone(carsList);
+      persistStore();
     },
 
     getShowrooms: () => { syncStoreFromDisk(); return clone(store.showrooms); },
@@ -357,7 +358,8 @@ if (BetterSqlite3) {
     deleteShowroom: (id) => deleteItem('showrooms', id),
     saveAllShowrooms: (showroomsList) => {
       syncStoreFromDisk();
-      for (const s of showroomsList) upsertItem('showrooms', s, false);
+      store.showrooms = clone(showroomsList);
+      persistStore();
     },
 
     getServices: () => { syncStoreFromDisk(); return clone(store.services); },
@@ -365,7 +367,8 @@ if (BetterSqlite3) {
     deleteService: (id) => deleteItem('services', id),
     saveAllServices: (servicesList) => {
       syncStoreFromDisk();
-      for (const s of servicesList) upsertItem('services', s, false);
+      store.services = clone(servicesList);
+      persistStore();
     },
 
     getInquiries: () => { syncStoreFromDisk(); return clone(store.inquiries); },

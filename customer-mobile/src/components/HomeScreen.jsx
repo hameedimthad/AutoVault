@@ -63,11 +63,11 @@ export default function HomeScreen({
             className="relative rounded-3xl overflow-hidden border border-amber-200/90 bg-white shadow-md cursor-pointer group grid grid-cols-1 lg:grid-cols-12"
           >
             {/* Background Image with Subtle Gradient */}
-            <div className="relative aspect-[16/10] lg:aspect-auto lg:min-h-[320px] lg:col-span-7 overflow-hidden bg-slate-100">
+            <div className="relative aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[400px] lg:col-span-7 overflow-hidden bg-slate-100">
               <img
                 src={featuredCar.images[0]}
                 alt={featuredCar.model}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                className="w-full h-full lg:absolute lg:inset-0 object-cover group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20"></div>
 
@@ -116,26 +116,26 @@ export default function HomeScreen({
             </div>
 
             {/* Vehicle Specs & Title */}
-            <div className="p-5 lg:p-7 space-y-3 bg-white lg:col-span-5 flex flex-col justify-between">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-[11px] font-bold text-amber-700 uppercase tracking-widest">
-                    {featuredCar.year} • {featuredCar.make}
+            <div className="p-4 sm:p-5 lg:p-6 bg-white lg:col-span-5 flex flex-col justify-between gap-3">
+              <div>
+                <p className="text-[11px] font-bold text-amber-700 uppercase tracking-widest">
+                  {featuredCar.year} • {featuredCar.make}{featuredCar.bodyType ? ` • ${featuredCar.bodyType}` : ''}
+                </p>
+                <h2 className="text-xl lg:text-2xl font-bold text-slate-900 font-cinzel leading-tight mt-0.5">
+                  {featuredCar.model}
+                </h2>
+                {featuredCar.variant && (
+                  <p className="text-xs lg:text-sm text-slate-500 font-medium mt-0.5">{featuredCar.variant}</p>
+                )}
+                {featuredCar.inspectionSummary && (
+                  <p className="text-[11px] sm:text-xs text-slate-600 leading-relaxed mt-2 line-clamp-2">
+                    {featuredCar.inspectionSummary}
                   </p>
-                  <h2 className="text-xl font-bold text-slate-900 font-cinzel leading-tight mt-0.5">
-                    {featuredCar.model}
-                  </h2>
-                  <p className="text-xs text-slate-500 font-medium">{featuredCar.variant}</p>
-                </div>
-
-                {/* Showroom Hub Badge */}
-                <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-lg border border-slate-200">
-                  {featuredCar.showroomName ? featuredCar.showroomName.split(' - ')[0] : 'AutoVault'}
-                </span>
+                )}
               </div>
 
               {/* DYNAMIC TELEMETRY PILLS (Not fixed, customizable for each car!) */}
-              <div className="grid grid-cols-3 gap-2 pt-1">
+              <div className="grid grid-cols-3 gap-2">
                 {(featuredCar.highlightPills && featuredCar.highlightPills.length > 0
                   ? featuredCar.highlightPills.slice(0, 3)
                   : [
@@ -144,23 +144,78 @@ export default function HomeScreen({
                       { label: 'SCORE', value: `${featuredCar.inspectionScore || 98}/100` }
                     ]
                 ).map((pill, idx) => (
-                  <div key={idx} className="p-2 rounded-xl bg-slate-50 text-center">
+                  <div key={idx} className="p-2 sm:p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-center">
                     <p className="text-[10px] text-slate-400 font-bold uppercase">{pill.label}</p>
-                    <p className="text-xs font-extrabold text-slate-900 mt-0.5">{pill.value}</p>
+                    <p className="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5">{pill.value}</p>
                   </div>
                 ))}
               </div>
 
+              {/* Structured Key Vehicle Data */}
+              <div className="grid grid-cols-2 gap-2">
+                <div className="px-2.5 py-2 rounded-xl bg-slate-50/80 border border-slate-100 min-w-0">
+                  <p className="text-[10px] text-slate-400 font-bold uppercase">Mileage</p>
+                  <p className="text-xs font-bold text-slate-800 truncate mt-0.5">
+                    {featuredCar.mileage != null ? `${Number(featuredCar.mileage).toLocaleString()} ${featuredCar.mileageUnit || 'km'}` : 'Brand New'}
+                  </p>
+                </div>
+                <div className="px-2.5 py-2 rounded-xl bg-slate-50/80 border border-slate-100 min-w-0">
+                  <p className="text-[10px] text-slate-400 font-bold uppercase">Engine</p>
+                  <p className="text-xs font-bold text-slate-800 truncate mt-0.5">
+                    {featuredCar.engine || (featuredCar.horsepower ? `${featuredCar.horsepower} HP` : 'Performance Spec')}
+                  </p>
+                </div>
+                <div className="px-2.5 py-2 rounded-xl bg-slate-50/80 border border-slate-100 min-w-0">
+                  <p className="text-[10px] text-slate-400 font-bold uppercase">Transmission</p>
+                  <p className="text-xs font-bold text-slate-800 truncate mt-0.5">
+                    {featuredCar.transmission || 'Automatic'}
+                  </p>
+                </div>
+                <div className="px-2.5 py-2 rounded-xl bg-slate-50/80 border border-slate-100 min-w-0">
+                  <p className="text-[10px] text-slate-400 font-bold uppercase">Exterior</p>
+                  <p className="text-xs font-bold text-slate-800 truncate mt-0.5">
+                    {featuredCar.exteriorColor || featuredCar.condition || 'Signature Finish'}
+                  </p>
+                </div>
+                <div className="px-2.5 py-2 rounded-xl bg-slate-50/80 border border-slate-100 min-w-0">
+                  <p className="text-[10px] text-slate-400 font-bold uppercase">Ownership</p>
+                  <p className="text-xs font-bold text-slate-800 truncate mt-0.5">
+                    {featuredCar.numberOfOwners || (featuredCar.previousOwners ? `${featuredCar.previousOwners} Owner` : 'Verified')}
+                  </p>
+                </div>
+                <div className="px-2.5 py-2 rounded-xl bg-slate-50/80 border border-slate-100 min-w-0">
+                  <p className="text-[10px] text-slate-400 font-bold uppercase">Fuel / Drive</p>
+                  <p className="text-xs font-bold text-slate-800 truncate mt-0.5">
+                    {featuredCar.fuelType || featuredCar.drivetrain || 'Petrol'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Factory Highlight Badges */}
+              {Array.isArray(featuredCar.features) && featuredCar.features.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {featuredCar.features.slice(0, 3).map((feat, idx) => (
+                    <span
+                      key={idx}
+                      className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-amber-50/80 border border-amber-100 text-[10px] font-semibold text-amber-900 max-w-full truncate"
+                    >
+                      <ShieldCheck className="w-3 h-3 text-amber-600 shrink-0" />
+                      <span className="truncate">{feat}</span>
+                    </span>
+                  ))}
+                </div>
+              )}
+
               {/* Price & Action */}
-              <div className="pt-2 flex items-center justify-between">
+              <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
                 <div>
                   <p className="text-[10px] text-slate-400 font-medium">Showroom Valuation</p>
-                  <p className="text-lg font-black text-amber-600">
+                  <p className="text-lg lg:text-xl font-black text-amber-600">
                     {formatINR(featuredCar.price)}
                   </p>
                 </div>
 
-                <div className="flex items-center space-x-1 text-xs font-bold text-slate-800 group-hover:text-amber-600 transition-colors">
+                <div className="inline-flex items-center space-x-1 px-3.5 py-2 rounded-xl bg-slate-900 group-hover:bg-amber-600 text-white text-xs font-bold transition-colors shadow-sm shrink-0">
                   <span>View Details</span>
                   <ChevronRight className="w-4 h-4" />
                 </div>

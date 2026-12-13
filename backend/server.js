@@ -765,7 +765,7 @@ const loadDesksFromDisk = () => {
   try {
     if (fs.existsSync(DESKS_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(DESKS_FILE, 'utf8'));
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed)) return parsed;
     }
   } catch (e) {
     console.error('Error loading desks from disk:', e);
@@ -982,7 +982,7 @@ const loadBaysFromDisk = () => {
   try {
     if (fs.existsSync(BAYS_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(BAYS_FILE, 'utf8'));
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed)) return parsed;
     }
   } catch (e) {
     console.error('Error loading bays from disk:', e);

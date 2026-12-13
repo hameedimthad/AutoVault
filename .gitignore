@@ -12,6 +12,14 @@ npm-debug.log*
 .env.*
 backend/data/notification_gateways.json
 
+# Persistent runtime databases, JSON stores & uploaded media (created on server; never overwrite on deploy)
+backend/data/*.db
+backend/data/*.db-*
+backend/data/*.json
+!backend/data/notification_gateways.example.json
+backend/uploads/*
+!backend/uploads/.gitkeep
+
 # SQLite transient WAL/SHM files
 *.db-wal
 *.db-shm
