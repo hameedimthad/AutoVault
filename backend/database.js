@@ -1,10 +1,6 @@
 const path = require('path');
 const fs = require('fs');
-
-const dataDir = path.join(__dirname, 'data');
-if (!fs.existsSync(dataDir)) {
-  fs.mkdirSync(dataDir, { recursive: true });
-}
+const { dataDir } = require('./storageConfig');
 
 let BetterSqlite3 = null;
 if (process.env.USE_JSON_DB !== 'true') {
@@ -16,7 +12,9 @@ if (process.env.USE_JSON_DB !== 'true') {
 }
 
 if (BetterSqlite3) {
-  const dbPath = path.join(dataDir, 'autovault.db');
+  const dbPath = process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : path.join(dataDir, 'autovault.db');
+  const dbParent = path.dirname(dbPath);
+  if (!fs.existsSync(dbParent)) fs.mkdirSync(dbParent, { recursive: true });
   const db = new BetterSqlite3(dbPath);
 
   // Enable WAL mode for high performance concurrent reads and writes
@@ -268,7 +266,9 @@ if (BetterSqlite3) {
   };
 } else {
   // Pure-JavaScript JSON Store Fallback (for cPanel / environments without native C++ build tools)
-  const storePath = path.join(dataDir, 'db_store.json');
+  const storePath = process.env.DB_STORE_PATH ? path.resolve(process.env.DB_STORE_PATH) : path.join(dataDir, 'db_store.json');
+  const storeParent = path.dirname(storePath);
+  if (!fs.existsSync(storeParent)) fs.mkdirSync(storeParent, { recursive: true });
   const defaultStore = {
     cars: [],
     showrooms: [],
@@ -321,7 +321,7 @@ if (BetterSqlite3) {
     persistStore();
   };
 
-  console.log('[DB] Running in pure-JS JSON Store mode (backend/data/db_store.json)');
+  console.log(`[DB] Running in pure-JS JSON Store mode (${storePath})`);
 
   module.exports = {
     db: null,

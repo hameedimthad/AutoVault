@@ -1,3 +1,11 @@
+const path = require('path');
+const fs = require('fs');
+try {
+  const dotenv = require('dotenv');
+  dotenv.config({ path: path.join(__dirname, '..', '.env') });
+  dotenv.config({ path: path.join(__dirname, '.env') });
+} catch {}
+
 const express = require('express');
 const http = require('http');
 const https = require('https');
@@ -32,8 +40,7 @@ if (typeof globalThis.fetch === 'undefined') {
 }
 const cors = require('cors');
 const { v4: uuidv4 } = require('uuid');
-const fs = require('fs');
-const path = require('path');
+const { dataDir, uploadsDir } = require('./storageConfig');
 const db = require('./database');
 const {
   getGatewayConfig,
@@ -53,12 +60,6 @@ const io = new Server(server, {
     methods: ['GET', 'POST', 'PUT', 'DELETE']
   }
 });
-
-// Create uploads folder if not exists
-const uploadsDir = path.join(__dirname, 'uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
 
 app.use(cors());
 app.use(express.json({ limit: '100mb' }));
@@ -550,9 +551,9 @@ let cars = [
 ];
 
 // Inquiries, Service Bookings & Trade Requests File Persistence (Prevents dummy data respawning on restart)
-const INQUIRIES_FILE = path.join(__dirname, 'data', 'inquiries.json');
-const SERVICE_BOOKINGS_FILE = path.join(__dirname, 'data', 'service_bookings.json');
-const TRADE_REQUESTS_FILE = path.join(__dirname, 'data', 'trade_requests.json');
+const INQUIRIES_FILE = path.join(dataDir, 'inquiries.json');
+const SERVICE_BOOKINGS_FILE = path.join(dataDir, 'service_bookings.json');
+const TRADE_REQUESTS_FILE = path.join(dataDir, 'trade_requests.json');
 
 const loadJsonSafe = (filePath, fallback = []) => {
   try {
@@ -570,7 +571,7 @@ const loadJsonSafe = (filePath, fallback = []) => {
 const saveJsonSafe = (fileNameOrPath, data) => {
   const filePath = fileNameOrPath.includes(path.sep) 
     ? fileNameOrPath 
-    : path.join(__dirname, 'data', fileNameOrPath);
+    : path.join(dataDir, fileNameOrPath);
   try {
     const dir = path.dirname(filePath);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
@@ -633,12 +634,12 @@ let notifications = [
 let activeCalls = {};
 
 // Multi-Desk Concierge Team Roster with Credentials & Direct Login Links
-const DESKS_FILE = path.join(__dirname, 'data', 'desks.json');
-const BAYS_FILE = path.join(__dirname, 'data', 'service_bays.json');
-const SLOT_CONFIG_FILE = path.join(__dirname, 'data', 'service_slot_config.json');
-const TEST_DRIVE_SLOTS_FILE = path.join(__dirname, 'data', 'test_drive_slots.json');
-const NOTIFICATION_BATCHES_FILE = path.join(__dirname, 'data', 'notification_batches.json');
-const PAGES_FILE = path.join(__dirname, 'data', 'pages.json');
+const DESKS_FILE = path.join(dataDir, 'desks.json');
+const BAYS_FILE = path.join(dataDir, 'service_bays.json');
+const SLOT_CONFIG_FILE = path.join(dataDir, 'service_slot_config.json');
+const TEST_DRIVE_SLOTS_FILE = path.join(dataDir, 'test_drive_slots.json');
+const NOTIFICATION_BATCHES_FILE = path.join(dataDir, 'notification_batches.json');
+const PAGES_FILE = path.join(dataDir, 'pages.json');
 
 const DEFAULT_PAGES = [
   {
@@ -1950,7 +1951,7 @@ app.put('/api/appointments/slots', (req, res) => {
 // ==========================================
 // 1-ON-1 VIDEO TOUR TIME SLOTS API
 // ==========================================
-const VIDEO_TOUR_SLOTS_FILE = path.join(__dirname, 'data', 'video_tour_slots.json');
+const VIDEO_TOUR_SLOTS_FILE = path.join(dataDir, 'video_tour_slots.json');
 
 const defaultVideoTourSlotSchedule = {
   startTime: '10:00 AM',

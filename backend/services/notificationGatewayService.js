@@ -1,7 +1,8 @@
 const fs = require('fs');
 const path = require('path');
+const { dataDir } = require('../storageConfig');
 
-const CONFIG_PATH = path.join(__dirname, '../data/notification_gateways.json');
+const CONFIG_PATH = path.join(dataDir, 'notification_gateways.json');
 
 const DEFAULT_CONFIG = {
   activeSmsProvider: 'fast2sms', // 'fast2sms' | 'msg91' | 'demo'
