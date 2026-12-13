@@ -25,7 +25,8 @@ import {
   Minimize2,
   CreditCard,
   Globe,
-  ShieldCheck
+  ShieldCheck,
+  AlertTriangle
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { resolveMediaUrl, API_BASE_URL } from '../utils/format';
@@ -187,6 +188,7 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
   const [demoAuthMode, setDemoAuthMode] = useState(Boolean(currentSettings?.demoAuthMode));
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [staleBackendWarning, setStaleBackendWarning] = useState(false);
   const [isVaultLogoOpen, setIsVaultLogoOpen] = useState(false);
   const [isVaultHeaderLogoOpen, setIsVaultHeaderLogoOpen] = useState(false);
   const [isVaultFaviconOpen, setIsVaultFaviconOpen] = useState(false);
@@ -507,6 +509,28 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
     }
   };
 
+  const saveSettingPatch = async (patch) => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/settings`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch)
+      });
+      const data = await res.json();
+      if (data.success && data.data) {
+        const missingKeys = Object.keys(patch).some(k => data.data[k] === undefined);
+        if (missingKeys) {
+          setStaleBackendWarning(true);
+        } else {
+          setStaleBackendWarning(false);
+          if (onSettingsUpdated) onSettingsUpdated(data.data);
+        }
+      }
+    } catch (err) {
+      console.error('Error syncing setting toggle:', err);
+    }
+  };
+
   // Save App Platform Logo & Tagline
   const handleSaveAppBrand = async (e) => {
     e.preventDefault();
@@ -544,9 +568,15 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
       });
       const data = await res.json();
       if (data.success) {
-        setSaveSuccess(true);
-        if (onSettingsUpdated) onSettingsUpdated(data.data);
-        setTimeout(() => setSaveSuccess(false), 1500);
+        const missingNewFields = data.data?.enableServiceSuite === undefined || data.data?.enableExchange === undefined;
+        setStaleBackendWarning(Boolean(missingNewFields));
+        if (!missingNewFields) {
+          setSaveSuccess(true);
+          if (onSettingsUpdated) onSettingsUpdated(data.data);
+          setTimeout(() => setSaveSuccess(false), 1500);
+        } else if (onSettingsUpdated && data.data) {
+          onSettingsUpdated(data.data);
+        }
       }
     } catch (err) {
       console.error('Error saving app settings:', err);
@@ -1669,6 +1699,15 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                 </div>
               )}
 
+              {staleBackendWarning && (
+                <div className="p-3.5 rounded-2xl bg-red-50 border border-red-300 text-red-900 text-xs font-bold flex items-start space-x-2.5 shadow-xs animate-fadeIn">
+                  <AlertTriangle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
+                  <span>
+                    The live Node.js server has not restarted yet, so the new Service / Exchange toggles could not be saved. Go to cPanel → Setup Node.js App → click Restart, then toggle and save again.
+                  </span>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-start">
                 {/* Column 1: Platform Brand Identity & Concierge Services */}
                 <div className="space-y-4 min-w-0">
@@ -2348,7 +2387,11 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                       </div>
                       <button
                         type="button"
-                        onClick={() => setEnableServiceSuite(!enableServiceSuite)}
+                        onClick={() => {
+                          const nextVal = !enableServiceSuite;
+                          setEnableServiceSuite(nextVal);
+                          saveSettingPatch({ enableServiceSuite: nextVal });
+                        }}
                         className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
                           enableServiceSuite
                             ? 'bg-cyan-600 text-white shadow-xs'
@@ -2372,7 +2415,11 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                       </div>
                       <button
                         type="button"
-                        onClick={() => setEnableExchange(!enableExchange)}
+                        onClick={() => {
+                          const nextVal = !enableExchange;
+                          setEnableExchange(nextVal);
+                          saveSettingPatch({ enableExchange: nextVal });
+                        }}
                         className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
                           enableExchange
                             ? 'bg-purple-600 text-white shadow-xs'
@@ -2382,6 +2429,15 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                         <span>{enableExchange ? 'Enabled' : 'Disabled'}</span>
                       </button>
                     </div>
+
+                    {staleBackendWarning && (
+                      <div className="p-3 rounded-xl bg-red-50 border border-red-300 text-red-900 text-[11px] font-bold flex items-start space-x-2">
+                        <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                        <span>
+                          Node.js backend needs a Restart in cPanel → Setup Node.js App before these new toggles can be saved on the live server.
+                        </span>
+                      </div>
+                    )}
 
                     {/* Customer App Quick Demo Mode */}
                     <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between hover:border-amber-200 transition-colors">
