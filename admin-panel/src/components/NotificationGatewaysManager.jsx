@@ -37,16 +37,16 @@ function GatewayStatusButton({ enabled, onToggle, title }) {
       type="button"
       onClick={onToggle}
       title={title}
-      className={`inline-flex items-center space-x-2 px-3 py-1.5 rounded-full border text-[11px] font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
+      className={`inline-flex items-center justify-between gap-2 min-w-[136px] px-3 py-1.5 rounded-full border text-[11px] font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40 ${
         enabled
           ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
           : 'bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200'
       }`}
     >
-      <span className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${enabled ? 'bg-emerald-500' : 'bg-slate-300'}`}>
+      <span className={`relative inline-flex h-4 w-7 items-center rounded-full shrink-0 transition-colors ${enabled ? 'bg-emerald-500' : 'bg-slate-300'}`}>
         <span className={`inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform ${enabled ? 'translate-x-3.5' : 'translate-x-0.5'}`} />
       </span>
-      <span>{enabled ? 'Active Service' : 'Disabled'}</span>
+      <span className="flex-1 text-center">{enabled ? 'Active Service' : 'Disabled'}</span>
     </button>
   );
 }
@@ -1038,19 +1038,30 @@ export default function NotificationGatewaysManager() {
             {/* FAST2SMS CARD */}
             <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 sm:p-7 shadow-xs space-y-5 flex flex-col justify-between">
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between pb-3 border-b border-slate-100 gap-2">
-                  <div className="flex items-center space-x-2.5 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-amber-500/15 text-amber-700 flex items-center justify-center font-black text-base ring-4 ring-amber-50 shrink-0">
-                      ⚡
+                <div className="space-y-3 pb-3 border-b border-slate-100">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center space-x-2.5 min-w-0">
+                      <div className="w-10 h-10 rounded-full bg-amber-500/15 text-amber-700 flex items-center justify-center font-black text-base ring-4 ring-amber-50 shrink-0">
+                        ⚡
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-slate-900 font-cinzel truncate">Fast2SMS Gateway</h3>
+                        <span className="inline-block text-[10px] text-amber-800 font-semibold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200 whitespace-nowrap">
+                          Carrier SMS & OTP
+                        </span>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <h3 className="text-sm font-bold text-slate-900 font-cinzel">Fast2SMS Gateway</h3>
-                      <span className="inline-block text-[10px] text-amber-800 font-semibold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200 whitespace-nowrap">
-                        Carrier SMS & OTP
-                      </span>
-                    </div>
+                    <a 
+                      href="https://www.fast2sms.com/dashboard/dev-api" 
+                      target="_blank" 
+                      rel="noreferrer"
+                      className="text-[11px] font-bold text-amber-700 hover:text-amber-800 flex items-center space-x-1 whitespace-nowrap shrink-0 pt-1"
+                    >
+                      <span>Dashboard</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
                   </div>
-                  <div className="flex items-center space-x-2.5 shrink-0">
+                  <div className="flex items-center justify-between">
                     <GatewayStatusButton
                       enabled={gateways.fast2sms?.enabled !== false}
                       title="Enable or Disable Fast2SMS SMS Service"
@@ -1059,15 +1070,6 @@ export default function NotificationGatewaysManager() {
                         fast2sms: { ...(prev.fast2sms || {}), enabled: !(prev.fast2sms?.enabled !== false) }
                       }))}
                     />
-                    <a 
-                      href="https://www.fast2sms.com/dashboard/dev-api" 
-                      target="_blank" 
-                      rel="noreferrer"
-                      className="text-[11px] font-bold text-amber-700 hover:text-amber-800 flex items-center space-x-1 whitespace-nowrap shrink-0"
-                    >
-                      <span>Dashboard</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
                   </div>
                 </div>
 
@@ -1186,19 +1188,30 @@ export default function NotificationGatewaysManager() {
             {/* MSG91 CARD */}
             <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-4 sm:p-7 shadow-xs space-y-5 flex flex-col justify-between">
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between pb-3 border-b border-slate-100 gap-2">
-                  <div className="flex items-center space-x-2.5 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-purple-500/15 text-purple-700 flex items-center justify-center font-black text-base ring-4 ring-purple-50 shrink-0">
-                      📱
+                <div className="space-y-3 pb-3 border-b border-slate-100">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center space-x-2.5 min-w-0">
+                      <div className="w-10 h-10 rounded-full bg-purple-500/15 text-purple-700 flex items-center justify-center font-black text-base ring-4 ring-purple-50 shrink-0">
+                        📱
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-slate-900 font-cinzel truncate">MSG91 Enterprise</h3>
+                        <span className="inline-block text-[10px] text-purple-800 font-semibold bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200 whitespace-nowrap">
+                          WhatsApp & High-Speed SMS
+                        </span>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <h3 className="text-sm font-bold text-slate-900 font-cinzel">MSG91 Enterprise</h3>
-                      <span className="inline-block text-[10px] text-purple-800 font-semibold bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200 whitespace-nowrap">
-                        WhatsApp & High-Speed SMS
-                      </span>
-                    </div>
+                    <a 
+                      href="https://control.msg91.com/app/flow" 
+                      target="_blank" 
+                      rel="noreferrer"
+                      className="text-[11px] font-bold text-purple-700 hover:text-purple-800 flex items-center space-x-1 whitespace-nowrap shrink-0 pt-1"
+                    >
+                      <span>MSG91 Portal</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
                   </div>
-                  <div className="flex items-center space-x-2.5 shrink-0">
+                  <div className="flex items-center justify-between">
                     <GatewayStatusButton
                       enabled={gateways.msg91?.enabled !== false}
                       title="Enable or Disable MSG91 WhatsApp & SMS Service"
@@ -1207,15 +1220,6 @@ export default function NotificationGatewaysManager() {
                         msg91: { ...(prev.msg91 || {}), enabled: !(prev.msg91?.enabled !== false) }
                       }))}
                     />
-                    <a 
-                      href="https://control.msg91.com/app/flow" 
-                      target="_blank" 
-                      rel="noreferrer"
-                      className="text-[11px] font-bold text-purple-700 hover:text-purple-800 flex items-center space-x-1 whitespace-nowrap shrink-0"
-                    >
-                      <span>MSG91 Portal</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
                   </div>
                 </div>
 

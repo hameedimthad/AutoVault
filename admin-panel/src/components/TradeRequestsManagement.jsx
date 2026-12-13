@@ -324,10 +324,10 @@ export default function TradeRequestsManagement({ socket }) {
     <div className="p-2 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-5 sm:space-y-6 w-full">
       {/* Header with Online Sales Controls */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-slate-200">
-        <div>
-          <div className="flex items-center space-x-3">
-            <h2 className="text-2xl font-bold text-slate-900 font-cinzel">Sell & Exchange Desk</h2>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wider">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-cinzel whitespace-nowrap">Sell & Exchange Desk</h2>
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wider whitespace-nowrap shrink-0">
               PARK N SALE • ONLINE • EXCHANGE
             </span>
           </div>
@@ -337,15 +337,15 @@ export default function TradeRequestsManagement({ socket }) {
         </div>
 
         {/* Online Sales Control Suite: Toggle Online Sales + Listing Fee */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center lg:justify-end gap-2.5 shrink-0">
           {/* Online Sales Enable/Disable Provision Toggle */}
-          <div className="flex items-center space-x-2.5 bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl shadow-2xs">
+          <div className="flex items-center space-x-2.5 bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl shadow-2xs shrink-0">
             <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${enableOnlineSales ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`} />
-            <div className="text-left">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <div className="text-left min-w-[146px]">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
                 Online Marketplace
               </p>
-              <p className={`text-xs font-black ${enableOnlineSales ? 'text-emerald-700' : 'text-red-600'}`}>
+              <p className={`text-xs font-black whitespace-nowrap ${enableOnlineSales ? 'text-emerald-700' : 'text-red-600'}`}>
                 {enableOnlineSales ? 'ACTIVE & ACCEPTING' : 'TEMPORARILY DISABLED'}
               </p>
             </div>
@@ -353,7 +353,7 @@ export default function TradeRequestsManagement({ socket }) {
               type="button"
               disabled={isUpdatingSettings}
               onClick={handleToggleOnlineSales}
-              className={`ml-2 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition-all ${
+              className={`ml-2 min-w-[138px] text-center px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                 enableOnlineSales 
                   ? 'bg-red-50 text-red-700 hover:bg-red-100 border border-red-200' 
                   : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs'
@@ -364,7 +364,7 @@ export default function TradeRequestsManagement({ socket }) {
           </div>
 
           {/* Online Listing Fee Badge & Editor */}
-          <div className="flex items-center space-x-2 bg-amber-50/80 border border-amber-200 px-3.5 py-2 rounded-xl text-amber-900 shadow-2xs">
+          <div className="flex items-center space-x-2 bg-amber-50/80 border border-amber-200 px-3.5 py-2 rounded-xl text-amber-900 shadow-2xs shrink-0 whitespace-nowrap">
             <Globe className="w-4 h-4 text-amber-600 shrink-0" />
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Listing Charge</p>
@@ -383,9 +383,9 @@ export default function TradeRequestsManagement({ socket }) {
           <button
             type="button"
             onClick={() => setIsRazorpayModalOpen(true)}
-            className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-amber-400 text-xs font-bold transition-all shadow-xs cursor-pointer border border-amber-400/30"
+            className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-amber-400 text-xs font-bold transition-all shadow-xs cursor-pointer border border-amber-400/30 whitespace-nowrap shrink-0"
           >
-            <CreditCard className="w-3.5 h-3.5 text-amber-400" />
+            <CreditCard className="w-3.5 h-3.5 text-amber-400 shrink-0" />
             <span>Configure Razorpay</span>
           </button>
         </div>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "712126213978",
+    "project_id": "autovault-45139",
+    "storage_bucket": "autovault-45139.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:712126213978:android:47c6bee4395a07032e8d63",
+        "android_client_info": {
+          "package_name": "in.autovault.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtEVyKBIgmj0zji0_lxQVfBxOS7AjgmIQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
