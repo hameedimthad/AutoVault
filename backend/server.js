@@ -1121,7 +1121,7 @@ let customers = db.getCustomers() || [];
 
 // Brand & Platform Settings (Logo, Branding, Tagline, Concierge Contact, Doorstep/Van Service)
 let platformSettings = db.getSetting('platformSettings', {
-  brandName: "Recarz",
+  brandName: "AutoVault",
   logoUrl: null, // Custom uploaded logo URL or null
   tagline: "Curated Luxury Showrooms",
   primaryColor: "#D97706",
@@ -1144,13 +1144,13 @@ if (platformSettings.splashBadge === "AutoVault VIP Mobile" || platformSettings.
   platformSettings.splashBadge = "";
 }
 if (!platformSettings.splashTitle) {
-  platformSettings.splashTitle = platformSettings.brandName || "Recarz";
+  platformSettings.splashTitle = platformSettings.brandName || "AutoVault";
 }
 if (!platformSettings.splashSubtitle) {
   platformSettings.splashSubtitle = platformSettings.tagline || "Curated Luxury Showrooms";
 }
 if (!platformSettings.splashWelcomeText) {
-  platformSettings.splashWelcomeText = `Welcome to ${platformSettings.brandName || 'Recarz'}`;
+  platformSettings.splashWelcomeText = `Welcome to ${platformSettings.brandName || 'AutoVault'}`;
 }
 if (platformSettings.splashImageUrl === undefined) {
   platformSettings.splashImageUrl = null;
@@ -1833,14 +1833,15 @@ app.post('/api/inquiries', (req, res) => {
 
   // VIP Security Policy: Dispatch confirmation email ONLY if recipient customer's email is verified
   if (customerEmail && customerEmail.includes('@')) {
+    const activeBrand = platformSettings.brandName || 'AutoVault';
     sendVerifiedEmail({
       to: customerEmail,
       customerPhone,
-      subject: `Recarz VIP Booking Confirmed • ${inquiry.carTitle}`,
+      subject: `${activeBrand} VIP Booking Confirmed • ${inquiry.carTitle}`,
       bodyHtml: `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff;">
           <div style="background: linear-gradient(135deg, #0f172a, #1e293b); padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 20px;">
-            <h1 style="color: #f59e0b; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 2px;">RECARZ LUXURY CONCIERGE</h1>
+            <h1 style="color: #f59e0b; margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 2px;">${activeBrand.toUpperCase()} LUXURY CONCIERGE</h1>
             <p style="color: #94a3b8; margin: 6px 0 0 0; font-size: 12px;">VIP Reservation & Consultation Pass</p>
           </div>
           <p style="font-size: 14px; color: #1e293b; margin-bottom: 12px;">Dear <strong>${customerName || 'VIP Client'}</strong>,</p>
@@ -1853,7 +1854,7 @@ app.post('/api/inquiries', (req, res) => {
             <p style="margin: 0; font-size: 12px; color: #64748b;">LOCATION: <strong style="color: #0f172a;">${inquiry.location || 'Flagship Pavilion'}</strong></p>
           </div>
           <p style="font-size: 11px; color: #94a3b8; text-align: center; margin-top: 24px; border-top: 1px solid #f1f5f9; padding-top: 14px;">
-            Protected by Recarz VIP Verified Email Protocol • Strictly Private & Confidential
+            Protected by ${activeBrand} VIP Verified Email Protocol • Strictly Private & Confidential
           </p>
         </div>
       `,
@@ -3791,26 +3792,27 @@ app.post('/api/auth/send-email-otp', async (req, res) => {
   console.log(`[AUTH] 📧 Generated Email OTP: ${otp} for ${cleanEmail}`);
 
   let gatewayResult = null;
+  const activeBrand = platformSettings.brandName || 'AutoVault';
   try {
     gatewayResult = await sendGmailEmail({
       to: cleanEmail,
-      subject: `Recarz VIP • Your Email Verification Code is ${otp}`,
+      subject: `${activeBrand} VIP • Your Email Verification Code is ${otp}`,
       bodyHtml: `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff;">
           <div style="background: linear-gradient(135deg, #d97706, #b45309); padding: 18px; border-radius: 12px; text-align: center; margin-bottom: 20px;">
-            <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 800; font-family: Georgia, serif; letter-spacing: 2px;">RECARZ</h1>
+            <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 800; font-family: Georgia, serif; letter-spacing: 2px;">${activeBrand.toUpperCase()}</h1>
             <p style="margin: 4px 0 0; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #fef3c7;">VIP Customer Concierge</p>
           </div>
           <h2 style="font-size: 16px; color: #0f172a; margin-top: 0;">Verify Your Email Address</h2>
           <p style="font-size: 13px; color: #475569; line-height: 1.5;">Hello ${name || 'VIP Member'},</p>
-          <p style="font-size: 13px; color: #475569; line-height: 1.5;">Please enter the 6-digit security code below in your Recarz App to verify your email address:</p>
+          <p style="font-size: 13px; color: #475569; line-height: 1.5;">Please enter the 6-digit security code below in your ${activeBrand} App to verify your email address:</p>
           <div style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 18px; text-align: center; margin: 20px 0;">
             <span style="font-size: 32px; font-weight: 900; letter-spacing: 6px; color: #b45309; font-family: monospace;">${otp}</span>
           </div>
           <p style="font-size: 11px; color: #94a3b8; line-height: 1.4;">This code is valid for 10 minutes. If you did not request this verification, you can safely ignore this email.</p>
         </div>
       `,
-      bodyText: `Your Recarz VIP Email Verification Code is ${otp}. Valid for 10 minutes.`
+      bodyText: `Your ${activeBrand} VIP Email Verification Code is ${otp}. Valid for 10 minutes.`
     });
   } catch (err) {
     console.error('[EMAIL OTP DISPATCH ERROR]', err);

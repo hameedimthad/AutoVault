@@ -268,6 +268,12 @@ export default function App() {
     }
   }, [settings?.enableOnlineSales, activeTab]);
 
+  // Keep browser tab title synced with configured brand name
+  useEffect(() => {
+    const brand = settings?.brandName || 'AutoVault';
+    document.title = `${brand} • Curated Luxury Fleet`;
+  }, [settings?.brandName]);
+
   const fetchSettings = async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/settings`);

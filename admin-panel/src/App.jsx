@@ -34,7 +34,7 @@ export default function App() {
   const [currentTab, setCurrentTab] = useState('dashboard');
   const [cars, setCars] = useState([]);
   const [showrooms, setShowrooms] = useState([]);
-  const [settings, setSettings] = useState({ brandName: 'Recarz', logoUrl: null, tagline: 'Curated Luxury Showrooms' });
+  const [settings, setSettings] = useState({ brandName: 'AutoVault', logoUrl: null, tagline: 'Curated Luxury Showrooms' });
   const [inquiries, setInquiries] = useState([]);
   const [serviceBookings, setServiceBookings] = useState([]);
   const [tradeRequests, setTradeRequests] = useState([]);
@@ -72,6 +72,10 @@ export default function App() {
   });
 
   // Initialize Socket.io and fetch initial state
+  useEffect(() => {
+    document.title = `${settings?.brandName || 'AutoVault'} Concierge & Admin Studio`;
+  }, [settings?.brandName]);
+
   useEffect(() => {
     const newSocket = io(getSocketUrl(), {
       transports: ['polling', 'websocket']
