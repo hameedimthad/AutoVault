@@ -31,18 +31,22 @@ export default function Sidebar({
   isOpen = false,
   onClose
 }) {
+  const isServiceEnabled = settings?.enableServiceSuite !== false;
+  const isExchangeEnabled = settings?.enableExchange !== false;
+  const isOnlineSalesEnabled = settings?.enableOnlineSales !== false;
+
   const menuItems = [
     { id: 'dashboard', label: 'Executive Overview', icon: LayoutDashboard },
     { id: 'inventory', label: 'Car Inventory & Upload', icon: CarFront },
     { id: 'showrooms', label: 'Showroom Hubs & Tagging', icon: Building2 },
-    { id: 'services', label: 'Service & Detailing Suite', icon: Sparkles },
-    { 
-      id: 'trade-requests', 
-      label: 'Sell & Exchange Desk', 
-      icon: Repeat, 
+    ...(isServiceEnabled ? [{ id: 'services', label: 'Service & Detailing Suite', icon: Sparkles }] : []),
+    ...((isExchangeEnabled || isOnlineSalesEnabled) ? [{
+      id: 'trade-requests',
+      label: isExchangeEnabled ? 'Sell & Exchange Desk' : 'Online & Sell Desk',
+      icon: Repeat,
       badge: openTradeRequestsCount > 0 ? `${openTradeRequestsCount}` : null,
       badgeColor: 'bg-purple-600 text-white'
-    },
+    }] : []),
     { 
       id: 'concierge-chat', 
       label: 'VIP Concierge Chat Desk', 
@@ -68,13 +72,13 @@ export default function Sidebar({
       badge: openTestDrivesCount > 0 ? `${openTestDrivesCount}` : null,
       badgeColor: 'bg-blue-600 text-white'
     },
-    { 
-      id: 'service-schedule', 
-      label: 'Service Booking Schedule', 
+    ...(isServiceEnabled ? [{
+      id: 'service-schedule',
+      label: 'Service Booking Schedule',
       icon: Clock,
       badge: openServiceBookingsCount > 0 ? `${openServiceBookingsCount}` : null,
       badgeColor: 'bg-emerald-600 text-white'
-    },
+    }] : []),
     { id: 'notifications', label: 'Push Broadcast Center', icon: BellRing },
     { 
       id: 'gateways', 

@@ -1233,6 +1233,8 @@ let platformSettings = db.getSetting('platformSettings', {
   enableDoorstepService: true, // VIP Doorstep Concierge Van Service toggle
   enableInspectionReport: true, // 150-Point Inspection Report tab visibility
   enableEmiCalculator: true, // EMI Calculator tab visibility
+  enableServiceSuite: true, // Service & Detailing Suite tab visibility
+  enableExchange: true, // Vehicle Exchange / Trade-In visibility
   updatedAt: new Date().toISOString()
 });
 // Default to AutoVault or configured brand
@@ -1247,6 +1249,12 @@ if (platformSettings.enableInspectionReport === undefined) {
 }
 if (platformSettings.enableEmiCalculator === undefined) {
   platformSettings.enableEmiCalculator = true;
+}
+if (platformSettings.enableServiceSuite === undefined) {
+  platformSettings.enableServiceSuite = true;
+}
+if (platformSettings.enableExchange === undefined) {
+  platformSettings.enableExchange = true;
 }
 if (platformSettings.demoAuthMode === undefined) {
   platformSettings.demoAuthMode = false;
@@ -2895,6 +2903,12 @@ app.get('/api/services/slot-availability', (req, res) => {
 });
 
 app.post('/api/service-bookings', (req, res) => {
+  if (platformSettings.enableServiceSuite === false) {
+    return res.status(403).json({
+      success: false,
+      message: 'Service & detailing suite is currently disabled by AutoVault administration.'
+    });
+  }
   const { serviceId, serviceTitle, serviceCategory, price, clientName, clientPhone, clientVehicle, date, time, location, showroomId, notes } = req.body;
   if (!clientName || !clientPhone) {
     return res.status(400).json({ success: false, message: 'Client name and phone are required' });
@@ -3297,6 +3311,8 @@ app.put('/api/settings', (req, res) => {
   if (req.body.enableOnlineSales !== undefined) platformSettings.enableOnlineSales = Boolean(req.body.enableOnlineSales);
   if (req.body.enableInspectionReport !== undefined) platformSettings.enableInspectionReport = Boolean(req.body.enableInspectionReport);
   if (req.body.enableEmiCalculator !== undefined) platformSettings.enableEmiCalculator = Boolean(req.body.enableEmiCalculator);
+  if (req.body.enableServiceSuite !== undefined) platformSettings.enableServiceSuite = Boolean(req.body.enableServiceSuite);
+  if (req.body.enableExchange !== undefined) platformSettings.enableExchange = Boolean(req.body.enableExchange);
   if (req.body.onlineListingFeeEnabled !== undefined) platformSettings.onlineListingFeeEnabled = Boolean(req.body.onlineListingFeeEnabled);
   if (req.body.onlineListingPerks !== undefined && Array.isArray(req.body.onlineListingPerks)) platformSettings.onlineListingPerks = req.body.onlineListingPerks;
   platformSettings.updatedAt = new Date().toISOString();
@@ -3502,6 +3518,12 @@ app.post('/api/trade-requests', (req, res) => {
   } = req.body;
 
   const resolvedSaleMethod = saleMethod || (type === 'sell' ? 'park-n-sale' : null);
+  if (type === 'exchange' && platformSettings.enableExchange === false) {
+    return res.status(403).json({
+      success: false,
+      message: 'Vehicle exchange / trade-in is currently disabled by AutoVault administration.'
+    });
+  }
   if (type === 'sell' && resolvedSaleMethod === 'online' && platformSettings.enableOnlineSales === false) {
     return res.status(403).json({
       success: false,

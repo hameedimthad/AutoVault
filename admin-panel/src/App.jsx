@@ -58,6 +58,15 @@ export default function App() {
     return null;
   });
   const [deskList, setDeskList] = useState([]);
+
+  useEffect(() => {
+    if (settings?.enableServiceSuite === false && (currentTab === 'services' || currentTab === 'service-schedule')) {
+      setCurrentTab('dashboard');
+    }
+    if (settings?.enableExchange === false && settings?.enableOnlineSales === false && currentTab === 'trade-requests') {
+      setCurrentTab('dashboard');
+    }
+  }, [settings?.enableServiceSuite, settings?.enableExchange, settings?.enableOnlineSales, currentTab]);
   const [authenticatedDesk, setAuthenticatedDesk] = useState(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -565,7 +574,7 @@ export default function App() {
           )}
 
           {currentTab === 'trade-requests' && (
-            <TradeRequestsManagement socket={socket} />
+            <TradeRequestsManagement socket={socket} settings={settings} />
           )}
 
           {currentTab === 'test-drives' && (

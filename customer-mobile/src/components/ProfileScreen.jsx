@@ -851,25 +851,56 @@ const isDemoMode = settings?.demoAuthMode === true;
     }
   }, [openProfileModalTrigger, onOpenProfileModal]);
 
-  const handleDeleteUserListing = async (tradeId, title) => {
-    if (!window.confirm(`Are you sure you want to delete your listing for "${title || 'this vehicle'}"? This will permanently remove the submission and any live showcase.`)) {
+  const isServiceEnabled = settings?.enableServiceSuite !== false;
+  const isExchangeEnabled = settings?.enableExchange !== false;
+
+  useEffect(() => {
+    if (!isServiceEnabled && activeSubTab === 'care-spa') {
+      setActiveSubTab('video-calls');
+    }
+    if (!isExchangeEnabled && activeSubTab === 'sell-exchange') {
+      setActiveSubTab('video-calls');
+    }
+  }, [isServiceEnabled, isExchangeEnabled, activeSubTab]);
+
+  const deleteCustomerItem = async (url, label, onRemoved) => {
+    if (!window.confirm(`Are you sure you want to delete ${label}? This action cannot be undone.`)) {
       return;
     }
     try {
-      const res = await fetch(`${API_BASE_URL}/api/trade-requests/${tradeId}`, {
-        method: 'DELETE'
-      });
+      const res = await fetch(url, { method: 'DELETE' });
       const data = await res.json();
       if (data.success) {
-        setTradeRequests(prev => prev.filter(t => t.id !== tradeId));
+        onRemoved();
       } else {
-        alert(data.message || 'Could not delete listing');
+        alert(data.message || 'Could not delete item');
       }
     } catch (err) {
-      console.error('Failed to delete listing:', err);
-      alert('Network error while deleting listing');
+      console.error('Failed to delete item:', err);
+      alert('Network error while deleting item');
     }
   };
+
+  const handleDeleteUserListing = (tradeId, title) =>
+    deleteCustomerItem(
+      `${API_BASE_URL}/api/trade-requests/${tradeId}`,
+      `your listing for "${title || 'this vehicle'}"`,
+      () => setTradeRequests(prev => prev.filter(t => t.id !== tradeId))
+    );
+
+  const handleDeleteInquiry = (inquiryId, title) =>
+    deleteCustomerItem(
+      `${API_BASE_URL}/api/inquiries/${inquiryId}`,
+      `this booking (${title || 'appointment'})`,
+      () => setInquiries(prev => prev.filter(i => i.id !== inquiryId))
+    );
+
+  const handleDeleteServiceBooking = (bookingId, title) =>
+    deleteCustomerItem(
+      `${API_BASE_URL}/api/service-bookings/${bookingId}`,
+      `this service booking (${title || 'appointment'})`,
+      () => setServiceBookings(prev => prev.filter(b => b.id !== bookingId))
+    );
 
 
   // Institutional Pages State (About Us, Contact Us, Terms, Privacy)
@@ -1041,10 +1072,11 @@ const isDemoMode = settings?.demoAuthMode === true;
   );
 
   const userTradeRequests = tradeRequests.filter(t => 
-    userMatches(t.clientPhone, t.clientName)
+    userMatches(t.clientPhone, t.clientName) &&
+    (isExchangeEnabled || t.type !== 'exchange')
   );
 
-  const totalActiveBookings = videoAppointments.length + showroomVisits.length + activeServiceBookings.length + userTradeRequests.length;
+  const totalActiveBookings = videoAppointments.length + showroomVisits.length + (isServiceEnabled ? activeServiceBookings.length : 0) + (isExchangeEnabled ? userTradeRequests.length : 0);
 
   const getCarForInquiry = (inq) => {
     return cars.find(c => c.id === inq.carId) || {
@@ -1603,7 +1635,7 @@ const isDemoMode = settings?.demoAuthMode === true;
         </div>
 
         {/* Tab Switcher */}
-        <div className="grid grid-cols-4 bg-white p-1 rounded-2xl border border-slate-200 shadow-2xs">
+        <div className="grid grid-flow-col auto-cols-fr bg-white p-1 rounded-2xl border border-slate-200 shadow-2xs">
           <button
             onClick={() => setActiveSubTab('video-calls')}
             className={`py-2 px-1 rounded-xl text-[10px] font-bold transition-all flex items-center justify-center space-x-1 cursor-pointer ${
@@ -1628,29 +1660,33 @@ const isDemoMode = settings?.demoAuthMode === true;
             <span className="truncate">Drive ({showroomVisits.length})</span>
           </button>
 
-          <button
-            onClick={() => setActiveSubTab('care-spa')}
-            className={`py-2 px-1 rounded-xl text-[10px] font-bold transition-all flex items-center justify-center space-x-1 cursor-pointer ${
-              activeSubTab === 'care-spa'
-                ? 'bg-amber-500 text-white shadow-xs'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <Sparkles className="w-3 h-3 flex-shrink-0" />
-            <span className="truncate">Spa ({activeServiceBookings.length})</span>
-          </button>
+          {isServiceEnabled && (
+            <button
+              onClick={() => setActiveSubTab('care-spa')}
+              className={`py-2 px-1 rounded-xl text-[10px] font-bold transition-all flex items-center justify-center space-x-1 cursor-pointer ${
+                activeSubTab === 'care-spa'
+                  ? 'bg-amber-500 text-white shadow-xs'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <Sparkles className="w-3 h-3 flex-shrink-0" />
+              <span className="truncate">Spa ({activeServiceBookings.length})</span>
+            </button>
+          )}
 
-          <button
-            onClick={() => setActiveSubTab('sell-exchange')}
-            className={`py-2 px-1 rounded-xl text-[10px] font-bold transition-all flex items-center justify-center space-x-1 cursor-pointer ${
-              activeSubTab === 'sell-exchange'
-                ? 'bg-amber-500 text-white shadow-xs'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <Repeat className="w-3 h-3 flex-shrink-0" />
-            <span className="truncate">Trade ({userTradeRequests.length})</span>
-          </button>
+          {isExchangeEnabled && (
+            <button
+              onClick={() => setActiveSubTab('sell-exchange')}
+              className={`py-2 px-1 rounded-xl text-[10px] font-bold transition-all flex items-center justify-center space-x-1 cursor-pointer ${
+                activeSubTab === 'sell-exchange'
+                  ? 'bg-amber-500 text-white shadow-xs'
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <Repeat className="w-3 h-3 flex-shrink-0" />
+              <span className="truncate">Trade ({userTradeRequests.length})</span>
+            </button>
+          )}
         </div>
 
         {/* 1. VIDEO CALL DETAILS SECTION */}
@@ -1718,6 +1754,22 @@ const isDemoMode = settings?.demoAuthMode === true;
                       <Video className="w-4 h-4 animate-pulse" />
                       <span>{isLive ? '🔴 Concierge is LIVE NOW • Tap to Enter' : 'Enter 1-on-1 Video Session'}</span>
                     </button>
+
+                    {/* Owner Action: Delete Video Appointment */}
+                    <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between">
+                      <span className="text-[10px] text-slate-400 font-medium">
+                        {app.createdAt ? `Booked ${new Date(app.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}` : '1-on-1 Video Session'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteInquiry(app.id, `${carObj.year} ${carObj.make} ${carObj.model} Video Call`)}
+                        className="inline-flex items-center space-x-1 text-[10px] font-bold text-red-600 hover:text-white bg-red-50 hover:bg-red-600 border border-red-200 hover:border-red-600 px-2.5 py-1 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95"
+                        title="Delete Video Appointment"
+                      >
+                        <Trash2 className="w-3 h-3 shrink-0" />
+                        <span>Delete</span>
+                      </button>
+                    </div>
                   </div>
                 );
               })
@@ -1797,6 +1849,22 @@ const isDemoMode = settings?.demoAuthMode === true;
                         </div>
                       </div>
                     </div>
+
+                    {/* Owner Action: Delete Test Drive Booking */}
+                    <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between">
+                      <span className="text-[10px] text-slate-400 font-medium">
+                        {visit.createdAt ? `Booked ${new Date(visit.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}` : 'Test Drive Pass'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteInquiry(visit.id, `${carObj.year} ${carObj.make} ${carObj.model} Test Drive`)}
+                        className="inline-flex items-center space-x-1 text-[10px] font-bold text-red-600 hover:text-white bg-red-50 hover:bg-red-600 border border-red-200 hover:border-red-600 px-2.5 py-1 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95"
+                        title="Delete Test Drive Booking"
+                      >
+                        <Trash2 className="w-3 h-3 shrink-0" />
+                        <span>Delete</span>
+                      </button>
+                    </div>
                   </div>
                 );
               })
@@ -1828,7 +1896,7 @@ const isDemoMode = settings?.demoAuthMode === true;
         )}
 
         {/* 3. AUTOVAULT CARE & SPA (SERVICE BOOKINGS) SECTION */}
-        {activeSubTab === 'care-spa' && (
+        {isServiceEnabled && activeSubTab === 'care-spa' && (
           <div className="space-y-3">
             {activeServiceBookings.length > 0 ? (
               activeServiceBookings.map((sb) => (
@@ -1866,6 +1934,22 @@ const isDemoMode = settings?.demoAuthMode === true;
                       </div>
                     </div>
                   </div>
+
+                  {/* Owner Action: Delete Spa Booking */}
+                  <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between">
+                    <span className="text-[10px] text-slate-400 font-medium">
+                      {sb.createdAt ? `Booked ${new Date(sb.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}` : 'Care & Spa Booking'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteServiceBooking(sb.id, sb.serviceTitle)}
+                      className="inline-flex items-center space-x-1 text-[10px] font-bold text-red-600 hover:text-white bg-red-50 hover:bg-red-600 border border-red-200 hover:border-red-600 px-2.5 py-1 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95"
+                      title="Delete Service Booking"
+                    >
+                      <Trash2 className="w-3 h-3 shrink-0" />
+                      <span>Delete</span>
+                    </button>
+                  </div>
                 </div>
               ))
             ) : (
@@ -1893,10 +1977,12 @@ const isDemoMode = settings?.demoAuthMode === true;
         )}
 
         {/* 4. SELL & EXCHANGE (TRADE-IN SUBMISSIONS) SECTION */}
-        {activeSubTab === 'sell-exchange' && (
+        {isExchangeEnabled && activeSubTab === 'sell-exchange' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between pb-0.5">
-              <span className="text-xs font-bold text-slate-800 font-cinzel">Trade & Listing Submissions</span>
+              <span className="text-xs font-bold text-slate-800 font-cinzel">
+                {isExchangeEnabled ? 'Trade & Listing Submissions' : 'Vehicle Listing Submissions'}
+              </span>
               <button
                 type="button"
                 onClick={() => onOpenSellModal && onOpenSellModal('sell')}
@@ -2099,9 +2185,13 @@ const isDemoMode = settings?.demoAuthMode === true;
                   <Repeat className="w-6 h-6" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-extrabold text-slate-900 font-cinzel">No Active Trade Submissions</h4>
+                  <h4 className="text-sm font-extrabold text-slate-900 font-cinzel">
+                    {isExchangeEnabled ? 'No Active Trade Submissions' : 'No Active Listing Submissions'}
+                  </h4>
                   <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1">
-                    You have not submitted any vehicles to sell or exchange yet.
+                    {isExchangeEnabled
+                      ? 'You have not submitted any vehicles to sell or exchange yet.'
+                      : 'You have not submitted any vehicles to sell yet.'}
                   </p>
                 </div>
                 <div className="flex items-center justify-center space-x-2 pt-1">
@@ -2115,16 +2205,18 @@ const isDemoMode = settings?.demoAuthMode === true;
                     <Tag className="w-3.5 h-3.5" />
                     <span>Sell Vehicle</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (onOpenSellModal) onOpenSellModal('exchange');
-                    }}
-                    className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl cursor-pointer shadow-xs inline-flex items-center space-x-1"
-                  >
-                    <Repeat className="w-3.5 h-3.5" />
-                    <span>Exchange</span>
-                  </button>
+                  {isExchangeEnabled && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (onOpenSellModal) onOpenSellModal('exchange');
+                      }}
+                      className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl cursor-pointer shadow-xs inline-flex items-center space-x-1"
+                    >
+                      <Repeat className="w-3.5 h-3.5" />
+                      <span>Exchange</span>
+                    </button>
+                  )}
                 </div>
               </div>
             )}

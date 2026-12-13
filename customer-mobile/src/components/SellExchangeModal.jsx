@@ -320,13 +320,20 @@ export default function SellExchangeModal({
     if (settings?.enableOnlineSales !== undefined) return Boolean(settings.enableOnlineSales);
     return true;
   });
+  const [isExchangeEnabled, setIsExchangeEnabled] = useState(() => {
+    if (settings?.enableExchange !== undefined) return Boolean(settings.enableExchange);
+    return true;
+  });
 
-  // Keep isOnlineSalesEnabled updated whenever settings prop updates
+  // Keep flags updated whenever settings prop updates
   useEffect(() => {
     if (settings?.enableOnlineSales !== undefined) {
       setIsOnlineSalesEnabled(Boolean(settings.enableOnlineSales));
     }
-  }, [settings?.enableOnlineSales]);
+    if (settings?.enableExchange !== undefined) {
+      setIsExchangeEnabled(Boolean(settings.enableExchange));
+    }
+  }, [settings?.enableOnlineSales, settings?.enableExchange]);
 
   // Real-time socket listener for settings-updated event
   useEffect(() => {
@@ -335,6 +342,9 @@ export default function SellExchangeModal({
       if (newSettings && newSettings.enableOnlineSales !== undefined) {
         setIsOnlineSalesEnabled(Boolean(newSettings.enableOnlineSales));
       }
+      if (newSettings && newSettings.enableExchange !== undefined) {
+        setIsExchangeEnabled(Boolean(newSettings.enableExchange));
+      }
     };
     socket.on('settings-updated', handleSettingsUpdated);
     return () => {
@@ -342,12 +352,15 @@ export default function SellExchangeModal({
     };
   }, [socket]);
 
-  // Fallback: If online sales is disabled, force saleMethod to park-n-sale
+  // Fallbacks when Online Sales or Exchange are disabled
   useEffect(() => {
     if (!isOnlineSalesEnabled && saleMethod === 'online') {
       setSaleMethod('park-n-sale');
     }
-  }, [isOnlineSalesEnabled, saleMethod]);
+    if (!isExchangeEnabled && requestType === 'exchange') {
+      setRequestType('sell');
+    }
+  }, [isOnlineSalesEnabled, saleMethod, isExchangeEnabled, requestType]);
 
   // Razorpay Payment Gateway Modal State
   const [isRazorpayModalOpen, setIsRazorpayModalOpen] = useState(false);
@@ -895,7 +908,7 @@ export default function SellExchangeModal({
             </button>
 
             <h1 className="text-base sm:text-lg font-black text-slate-900 font-cinzel tracking-tight text-center">
-              Sell / Exchange
+              {isExchangeEnabled ? 'Sell / Exchange' : 'Sell Vehicle'}
             </h1>
           </div>
 
@@ -908,7 +921,7 @@ export default function SellExchangeModal({
           </p>
 
           {/* 2 MAIN SWITCH BUTTONS: SELL vs EXCHANGE (Pinned at identical position) */}
-          {!isSuccess && (
+          {!isSuccess && isExchangeEnabled && (
             <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl border border-slate-200">
               <button
                 type="button"

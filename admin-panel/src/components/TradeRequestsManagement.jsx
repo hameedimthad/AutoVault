@@ -46,7 +46,8 @@ const STATUS_OPTIONS = [
   'Declined'
 ];
 
-export default function TradeRequestsManagement({ socket }) {
+export default function TradeRequestsManagement({ socket, settings }) {
+  const isExchangeEnabled = settings?.enableExchange !== false;
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterType, setFilterType] = useState('all'); // 'all', 'park-n-sale', 'online', 'exchange'
@@ -63,6 +64,12 @@ export default function TradeRequestsManagement({ socket }) {
   // Platform Online Sales Setting States
   const [enableOnlineSales, setEnableOnlineSales] = useState(true);
   const [onlineListingFee, setOnlineListingFee] = useState(2999);
+
+  useEffect(() => {
+    if (!isExchangeEnabled && filterType === 'exchange') {
+      setFilterType('all');
+    }
+  }, [isExchangeEnabled, filterType]);
   const [onlineListingDurationDays, setOnlineListingDurationDays] = useState(30);
   const [isUpdatingSettings, setIsUpdatingSettings] = useState(false);
   const [deletingListingId, setDeletingListingId] = useState(null);
@@ -392,7 +399,7 @@ export default function TradeRequestsManagement({ socket }) {
       </div>
 
       {/* Stats Ribbon */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className={`grid grid-cols-2 ${isExchangeEnabled ? 'md:grid-cols-4' : 'md:grid-cols-3'} gap-4`}>
         {/* Park n Sale */}
         <div className="p-4 rounded-2xl bg-white border border-amber-200 bg-amber-50/20 shadow-2xs">
           <div className="flex items-center justify-between">
@@ -418,16 +425,18 @@ export default function TradeRequestsManagement({ socket }) {
         </div>
 
         {/* Exchanges */}
-        <div className="p-4 rounded-2xl bg-white border border-purple-200 bg-purple-50/20 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-purple-900 uppercase tracking-wider">Exchanges</span>
-            <span className="w-8 h-8 rounded-xl bg-purple-100 flex items-center justify-center text-purple-800 font-bold">
-              <Repeat className="w-4 h-4" />
-            </span>
+        {isExchangeEnabled && (
+          <div className="p-4 rounded-2xl bg-white border border-purple-200 bg-purple-50/20 shadow-2xs">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-purple-900 uppercase tracking-wider">Exchanges</span>
+              <span className="w-8 h-8 rounded-xl bg-purple-100 flex items-center justify-center text-purple-800 font-bold">
+                <Repeat className="w-4 h-4" />
+              </span>
+            </div>
+            <p className="text-2xl font-extrabold text-purple-950 mt-2 font-cinzel">{totalExchanges}</p>
+            <p className="text-[10px] text-purple-700 mt-0.5">Trade-in & Upgrades</p>
           </div>
-          <p className="text-2xl font-extrabold text-purple-950 mt-2 font-cinzel">{totalExchanges}</p>
-          <p className="text-[10px] text-purple-700 mt-0.5">Trade-in & Upgrades</p>
-        </div>
+        )}
 
         {/* Live on Platform / Website */}
         <div className="p-4 rounded-2xl bg-white border border-emerald-200 bg-emerald-50/20 shadow-2xs">
@@ -476,16 +485,18 @@ export default function TradeRequestsManagement({ socket }) {
               <Globe className="w-3 h-3" />
               <span>Online ({totalOnline})</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setFilterType('exchange')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center space-x-1 cursor-pointer ${
-                filterType === 'exchange' ? 'bg-purple-600 text-white shadow-2xs' : 'text-slate-500 hover:text-slate-900'
-              }`}
-            >
-              <Repeat className="w-3 h-3" />
-              <span>Exchange ({totalExchanges})</span>
-            </button>
+            {isExchangeEnabled && (
+              <button
+                type="button"
+                onClick={() => setFilterType('exchange')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center space-x-1 cursor-pointer ${
+                  filterType === 'exchange' ? 'bg-purple-600 text-white shadow-2xs' : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                <Repeat className="w-3 h-3" />
+                <span>Exchange ({totalExchanges})</span>
+              </button>
+            )}
           </div>
 
           {/* Status filter */}

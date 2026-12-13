@@ -17,7 +17,8 @@ export default function Header({
   activeTab,
   setActiveTab,
   savedCount = 0,
-  enableOnlineSales = true
+  enableOnlineSales = true,
+  enableServices = true
 }) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [selectedStateFilter, setSelectedStateFilter] = useState('ALL');
@@ -104,7 +105,7 @@ export default function Header({
                 { id: 'discover', label: 'Discover', icon: Compass },
                 { id: 'fleet', label: 'Fleet', icon: CarFront },
                 ...(enableOnlineSales !== false ? [{ id: 'online-market', label: 'Online', icon: Globe }] : []),
-                { id: 'services', label: 'Service', icon: Sparkles },
+                ...(enableServices !== false ? [{ id: 'services', label: 'Service', icon: Sparkles }] : []),
                 { id: 'saved', label: 'Saved', icon: Bookmark, badge: savedCount > 0 ? savedCount : null },
                 { id: 'profile', label: 'Profile', icon: User },
               ].map((tab) => {

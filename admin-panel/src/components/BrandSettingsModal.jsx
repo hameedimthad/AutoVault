@@ -182,6 +182,8 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
   const [enableOnlineSales, setEnableOnlineSales] = useState(currentSettings?.enableOnlineSales !== false);
   const [enableInspectionReport, setEnableInspectionReport] = useState(currentSettings?.enableInspectionReport !== false);
   const [enableEmiCalculator, setEnableEmiCalculator] = useState(currentSettings?.enableEmiCalculator !== false);
+  const [enableServiceSuite, setEnableServiceSuite] = useState(currentSettings?.enableServiceSuite !== false);
+  const [enableExchange, setEnableExchange] = useState(currentSettings?.enableExchange !== false);
   const [demoAuthMode, setDemoAuthMode] = useState(Boolean(currentSettings?.demoAuthMode));
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -251,6 +253,8 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
       if (currentSettings.enableOnlineSales !== undefined) setEnableOnlineSales(currentSettings.enableOnlineSales !== false);
       if (currentSettings.enableInspectionReport !== undefined) setEnableInspectionReport(currentSettings.enableInspectionReport !== false);
       if (currentSettings.enableEmiCalculator !== undefined) setEnableEmiCalculator(currentSettings.enableEmiCalculator !== false);
+      if (currentSettings.enableServiceSuite !== undefined) setEnableServiceSuite(currentSettings.enableServiceSuite !== false);
+      if (currentSettings.enableExchange !== undefined) setEnableExchange(currentSettings.enableExchange !== false);
       if (currentSettings.demoAuthMode !== undefined) setDemoAuthMode(Boolean(currentSettings.demoAuthMode));
       if (currentSettings.splashBadge !== undefined) setSplashBadge(currentSettings.splashBadge || '');
       if (currentSettings.splashTitle !== undefined) setSplashTitle(currentSettings.splashTitle || currentSettings.brandName || 'AutoVault');
@@ -526,6 +530,8 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
           enableOnlineSales: Boolean(enableOnlineSales),
           enableInspectionReport: Boolean(enableInspectionReport),
           enableEmiCalculator: Boolean(enableEmiCalculator),
+          enableServiceSuite: Boolean(enableServiceSuite),
+          enableExchange: Boolean(enableExchange),
           demoAuthMode: Boolean(demoAuthMode),
           splashBadge: splashBadge.trim(),
           splashTitle: splashTitle.trim() || brandName,
@@ -2326,6 +2332,54 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                         }`}
                       >
                         <span>{enableEmiCalculator ? 'Enabled' : 'Disabled'}</span>
+                      </button>
+                    </div>
+
+                    {/* Service & Detailing Suite Provision */}
+                    <div className="p-3 rounded-xl bg-cyan-50/50 border border-cyan-200 flex items-center justify-between hover:border-cyan-300 transition-colors">
+                      <div className="space-y-0.5 pr-2">
+                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5">
+                          <Sparkles className="w-3.5 h-3.5 text-cyan-600 shrink-0" />
+                          <span>Service & Detailing Suite Tab</span>
+                        </span>
+                        <p className="text-[10px] text-slate-500 font-medium">
+                          Show or hide the Service (Car Wash & Detailing) tab and Care & Spa bookings in the Customer App.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setEnableServiceSuite(!enableServiceSuite)}
+                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
+                          enableServiceSuite
+                            ? 'bg-cyan-600 text-white shadow-xs'
+                            : 'bg-slate-200 text-slate-600'
+                        }`}
+                      >
+                        <span>{enableServiceSuite ? 'Enabled' : 'Disabled'}</span>
+                      </button>
+                    </div>
+
+                    {/* Vehicle Exchange / Trade-In Provision */}
+                    <div className="p-3 rounded-xl bg-purple-50/50 border border-purple-200 flex items-center justify-between hover:border-purple-300 transition-colors">
+                      <div className="space-y-0.5 pr-2">
+                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5">
+                          <Car className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                          <span>Vehicle Exchange / Trade-In</span>
+                        </span>
+                        <p className="text-[10px] text-slate-500 font-medium">
+                          Show or hide Exchange / Trade-In options in the Customer App's Sell & Profile screens.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setEnableExchange(!enableExchange)}
+                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
+                          enableExchange
+                            ? 'bg-purple-600 text-white shadow-xs'
+                            : 'bg-slate-200 text-slate-600'
+                        }`}
+                      >
+                        <span>{enableExchange ? 'Enabled' : 'Disabled'}</span>
                       </button>
                     </div>
 

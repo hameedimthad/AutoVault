@@ -388,12 +388,15 @@ export default function App() {
     }
   }, [showrooms]);
 
-  // When online sales is disabled, gracefully redirect away from online-market tab to discover
+  // When online sales or service suite is disabled, gracefully redirect away to discover
   useEffect(() => {
     if (settings?.enableOnlineSales === false && activeTab === 'online-market') {
       setActiveTab('discover');
     }
-  }, [settings?.enableOnlineSales, activeTab]);
+    if (settings?.enableServiceSuite === false && activeTab === 'services') {
+      setActiveTab('discover');
+    }
+  }, [settings?.enableOnlineSales, settings?.enableServiceSuite, activeTab]);
 
   // Keep browser tab title, meta description & favicon synced with Admin settings
   useEffect(() => {
@@ -632,6 +635,23 @@ export default function App() {
           />
         );
       case 'services':
+        if (settings?.enableServiceSuite === false) {
+          return (
+            <HomeScreen
+              cars={visibleCars}
+              settings={settings}
+              selectedShowroomId={selectedShowroomId}
+              activeShowroom={activeShowroom}
+              showroomsCount={showrooms.length}
+              onOpenLocator={() => setIsLocatorOpen(true)}
+              onSelectCar={(car) => setSelectedCar(car)}
+              onStartLiveTour={handleStartLiveTour}
+              onBrowseFleet={() => setActiveTab('fleet')}
+              savedCarIds={savedCarIds}
+              onToggleSave={toggleSaveCar}
+            />
+          );
+        }
         return (
           <ServicesScreen
             currentUser={currentUser}
@@ -671,7 +691,8 @@ export default function App() {
             showrooms={showrooms}
             onOpenSellModal={(type) => {
               setSellExchangeOriginTab('profile');
-              setSellExchangeType(type || 'sell');
+              const allowExchange = settings?.enableExchange !== false;
+              setSellExchangeType(allowExchange ? (type || 'sell') : 'sell');
               setIsSellExchangeOpen(true);
             }}
             onOpenAuth={(ch) => {
@@ -841,6 +862,7 @@ export default function App() {
               }}
               savedCount={savedCars.length}
               enableOnlineSales={settings?.enableOnlineSales !== false}
+              enableServices={settings?.enableServiceSuite !== false}
             />
           </div>
         )}
@@ -888,6 +910,7 @@ export default function App() {
             }}
             savedCount={savedCars.length}
             enableOnlineSales={settings?.enableOnlineSales !== false}
+            enableServices={settings?.enableServiceSuite !== false}
           />
         )}
 

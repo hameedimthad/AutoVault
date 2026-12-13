@@ -1,12 +1,12 @@
 import React from 'react';
 import { Compass, CarFront, Bookmark, User, Sparkles, Globe } from 'lucide-react';
 
-export default function BottomNav({ activeTab, setActiveTab, savedCount, enableOnlineSales = true }) {
+export default function BottomNav({ activeTab, setActiveTab, savedCount, enableOnlineSales = true, enableServices = true }) {
   const tabs = [
     { id: 'discover', label: 'Discover', icon: Compass },
     { id: 'fleet', label: 'Fleet', icon: CarFront },
     ...(enableOnlineSales !== false ? [{ id: 'online-market', label: 'Online', icon: Globe }] : []),
-    { id: 'services', label: 'Service', icon: Sparkles },
+    ...(enableServices !== false ? [{ id: 'services', label: 'Service', icon: Sparkles }] : []),
     { id: 'saved', label: 'Saved', icon: Bookmark, badge: savedCount > 0 ? savedCount : null },
     { id: 'profile', label: 'Profile', icon: User },
   ];
