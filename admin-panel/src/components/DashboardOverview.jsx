@@ -70,9 +70,9 @@ export default function DashboardOverview({
   ];
 
   return (
-    <div className="space-y-8 p-8 max-w-7xl mx-auto">
+    <div className="space-y-5 sm:space-y-8 p-2 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
       {/* Editorial Luxury Welcome Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-amber-50/50 to-orange-50/30 border border-amber-200/80 p-8 sm:p-10 shadow-[0_4px_25px_rgba(180,130,32,0.06)]">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-white via-amber-50/50 to-orange-50/30 border border-amber-200/80 p-4 sm:p-8 lg:p-10 shadow-[0_4px_25px_rgba(180,130,32,0.06)]">
         <div className="relative z-10 max-w-2xl">
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-100/80 border border-amber-300 text-amber-800 text-xs font-bold mb-4">
             <Sparkles className="w-3.5 h-3.5 text-amber-600" />

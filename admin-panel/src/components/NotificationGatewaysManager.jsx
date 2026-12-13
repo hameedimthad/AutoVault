@@ -407,7 +407,7 @@ export default function NotificationGatewaysManager() {
   const webhookUrl = `${API_BASE_URL}/api/online-listings/razorpay-webhook`;
 
   return (
-    <div className="p-6 sm:p-8 max-w-6xl mx-auto space-y-6 animate-fadeIn">
+    <div className="p-2 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-5 sm:space-y-6 animate-fadeIn w-full">
       {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-200/90 gap-4">
         <div className="flex items-center space-x-3.5">

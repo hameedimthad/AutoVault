@@ -224,7 +224,7 @@ export default function OnlineMarketScreen({
   };
 
   return (
-    <div className="max-w-7xl mx-auto w-full space-y-3 sm:space-y-4 px-4 sm:px-6 pt-2 pb-24 md:pb-12 animate-fadeIn">
+    <div className="max-w-7xl mx-auto w-full space-y-3 sm:space-y-4 px-2.5 sm:px-6 pt-2 pb-24 md:pb-12 animate-fadeIn">
       {/* Integrated Page Filters Section (Amber Theme Focus & Accents) */}
       <div className="space-y-2.5 pt-1">
         {/* Search Input Bar */}

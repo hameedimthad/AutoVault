@@ -126,7 +126,7 @@ export default function CarDetailScreen({
     <div className="pb-28 bg-white min-h-screen">
       {/* Top Navigation Bar */}
       <div className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-2xs">
-        <div className="max-w-5xl mx-auto px-5 py-3.5 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto px-2.5 sm:px-5 py-3 sm:py-3.5 flex items-center justify-between">
           <button
             onClick={onBack}
             className="p-1 -ml-1 text-slate-800 hover:text-slate-900 cursor-pointer transition-colors"
@@ -252,7 +252,7 @@ export default function CarDetailScreen({
       </div>
 
       {/* Media Thumbnails Slider (Always available: Video + All Photos) */}
-      <div className="flex space-x-2 px-5 py-3 overflow-x-auto no-scrollbar bg-white border-b border-slate-100">
+      <div className="flex space-x-2 px-2.5 sm:px-5 py-3 overflow-x-auto no-scrollbar bg-white border-b border-slate-100">
         {car.videoUrl && (
           <button
             type="button"
@@ -288,7 +288,7 @@ export default function CarDetailScreen({
       </div>
 
       {/* Main Car Header & Title */}
-      <div className="px-5 pt-5 space-y-3 bg-white pb-5">
+      <div className="px-2.5 sm:px-5 pt-4 sm:pt-5 space-y-3 bg-white pb-5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-amber-700 uppercase tracking-widest">
             {car.year} • {car.make}

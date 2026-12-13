@@ -180,7 +180,7 @@ export default function CustomerManagement({ socket, onOpenChatDesk }) {
   }, [customers, searchQuery]);
 
   return (
-    <div className="p-6 sm:p-8 space-y-6">
+    <div className="p-2 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 w-full">
       {/* Top Banner & Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>

@@ -455,7 +455,7 @@ const fetchSlotAvailability = async () => {
   }, [selectedDate, selectedLocation, bookingService, slotAvailability, dynamicTimes]);
 
   return (
-    <div className="max-w-7xl mx-auto w-full pb-24 md:pb-12 px-5 pt-3 space-y-3.5 sm:space-y-5 bg-white">
+    <div className="max-w-7xl mx-auto w-full pb-24 md:pb-12 px-2.5 sm:px-5 pt-2.5 sm:pt-3 space-y-3.5 sm:space-y-5 bg-white">
       {/* ACTIVE CONFIRMED SERVICE BOOKING CARD (Visible right in the Service tab!) */}
       {currentUserBookings.length > 0 && (
         <div className="p-4 rounded-3xl bg-gradient-to-br from-amber-500/10 via-white to-amber-500/5 border border-amber-300 shadow-xs space-y-3">

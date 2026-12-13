@@ -259,7 +259,7 @@ export default function DeskCallerPortal({
   return (
     <div className="min-h-screen bg-slate-900 text-white flex flex-col font-sans">
       {/* Top Caller Header */}
-      <header className="bg-slate-950/90 backdrop-blur-md border-b border-slate-800 px-6 py-4 sticky top-0 z-30 flex items-center justify-between">
+      <header className="bg-slate-950/90 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-3 sm:py-4 sticky top-0 z-30 flex items-center justify-between">
         <div className="flex items-center space-x-3.5">
           <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 font-cinzel font-black text-sm">
             {desk.avatar || desk.id.toUpperCase()}
@@ -294,7 +294,7 @@ export default function DeskCallerPortal({
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-6xl w-full mx-auto p-6 space-y-6">
+      <main className="flex-1 max-w-6xl w-full mx-auto p-2.5 sm:p-6 space-y-5 sm:space-y-6">
         {/* INCOMING LIVE CALL ALERT INSIDE DESK PORTAL */}
         {incomingLiveCall && !inCall && (
           <div className="bg-red-950/80 border border-red-500/60 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xl animate-pulse">

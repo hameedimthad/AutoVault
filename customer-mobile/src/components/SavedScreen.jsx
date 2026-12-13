@@ -4,7 +4,7 @@ import { formatINR } from '../utils/format';
 
 export default function SavedScreen({ savedCars = [], onSelectCar, onToggleSave }) {
   return (
-    <div className="max-w-7xl mx-auto w-full pb-24 md:pb-12 px-5 pt-3 space-y-4 bg-white">
+    <div className="max-w-7xl mx-auto w-full pb-24 md:pb-12 px-2.5 sm:px-5 pt-2.5 sm:pt-3 space-y-4 bg-white">
       {savedCars.length === 0 ? (
         <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 p-6 space-y-3 shadow-2xs">
           <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto border border-amber-200">

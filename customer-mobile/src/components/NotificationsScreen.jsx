@@ -20,7 +20,7 @@ export default function NotificationsScreen({
     <div className="pb-24 bg-white min-h-screen">
       {/* Header */}
       <div className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-2xs">
-        <div className="max-w-4xl mx-auto px-5 py-4 flex items-center justify-between">
+        <div className="max-w-4xl mx-auto px-2.5 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between">
         <button
           onClick={onBack}
           className="p-2 rounded-full bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 cursor-pointer"
@@ -45,7 +45,7 @@ export default function NotificationsScreen({
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto p-5 space-y-3">
+      <div className="max-w-4xl mx-auto p-2.5 sm:p-5 space-y-3">
         {visibleNotifications.length === 0 ? (
           <div className="text-center py-16 space-y-3">
             <Bell className="w-12 h-12 text-slate-400 mx-auto" />

@@ -42,7 +42,7 @@ export default function HomeScreen({
   return (
     <div className="pb-24 md:pb-12 max-w-7xl mx-auto w-full space-y-4 sm:space-y-6 bg-white">
       {/* Search Bar & Showroom Locator Quick Strip */}
-      <div className="px-5 pt-3 space-y-2">
+      <div className="px-2.5 sm:px-5 pt-2.5 sm:pt-3 space-y-2">
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
@@ -57,7 +57,7 @@ export default function HomeScreen({
 
       {/* Hero Spotlight Vehicle Banner */}
       {featuredCar && !searchQuery && (
-        <div className="px-5">
+        <div className="px-2.5 sm:px-5">
           <div 
             onClick={() => onSelectCar(featuredCar)}
             className="relative rounded-3xl overflow-hidden border border-amber-200/90 bg-white shadow-md cursor-pointer group grid grid-cols-1 lg:grid-cols-12"
@@ -172,14 +172,14 @@ export default function HomeScreen({
 
       {/* Brand Horizontal Scroll Filter */}
       <div className="space-y-3">
-        <div className="px-5 flex items-center justify-between">
+        <div className="px-2.5 sm:px-5 flex items-center justify-between">
           <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
             Curated Marquees
           </h3>
           <span className="text-[11px] text-amber-700 font-bold">{filteredCars.length} Available</span>
         </div>
 
-        <div className="flex space-x-2 px-5 overflow-x-auto no-scrollbar pb-1">
+        <div className="flex space-x-2 px-2.5 sm:px-5 overflow-x-auto no-scrollbar pb-1">
           {brands.map((brand) => (
             <button
               key={brand}
@@ -197,7 +197,7 @@ export default function HomeScreen({
       </div>
 
       {/* Car Inventory Cards */}
-      <div className="px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
+      <div className="px-2.5 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5">
         {filteredCars.map((car) => {
           const isSaved = savedCarIds.includes(car.id);
           const pillsToDisplay = car.highlightPills && car.highlightPills.length > 0

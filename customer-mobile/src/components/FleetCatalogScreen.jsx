@@ -313,7 +313,7 @@ export default function FleetCatalogScreen({
   return (
     <div className="h-full max-h-full flex-1 min-h-0 max-w-7xl mx-auto w-full bg-white flex flex-col overflow-hidden">
       {/* 1. TOP HEADER & SEARCH BAR (Exact same search bar as Discover page) */}
-      <div className="px-5 pt-3 pb-2 bg-white border-b border-slate-100 sticky top-0 z-20 shadow-2xs space-y-2.5 shrink-0">
+      <div className="px-2.5 sm:px-5 pt-2.5 sm:pt-3 pb-2 bg-white border-b border-slate-100 sticky top-0 z-20 shadow-2xs space-y-2.5 shrink-0">
         
         {/* Same Search Bar as on Discover/Home page */}
         <div className="relative">

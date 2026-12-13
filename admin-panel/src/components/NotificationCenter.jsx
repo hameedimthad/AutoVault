@@ -366,7 +366,7 @@ export default function NotificationCenter({ notifications = [], cars = [], onSe
   };
 
   return (
-    <div className="p-6 sm:p-8 max-w-7xl mx-auto space-y-6 animate-fadeIn">
+    <div className="p-2 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-5 sm:space-y-6 animate-fadeIn w-full">
       {/* Executive Header Bar */}
       <div className="pb-4 border-b border-slate-200/90 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center space-x-3.5">

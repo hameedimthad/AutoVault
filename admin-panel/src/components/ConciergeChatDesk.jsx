@@ -221,7 +221,7 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
   };
 
   return (
-    <div className="p-4 sm:p-6 flex flex-col h-[calc(100vh-5rem)] max-h-[calc(100vh-5rem)] overflow-hidden space-y-3.5">
+    <div className="p-2 sm:p-6 flex flex-col h-[calc(100vh-4rem)] sm:h-[calc(100vh-5rem)] max-h-[calc(100vh-4rem)] sm:max-h-[calc(100vh-5rem)] overflow-hidden space-y-3 w-full">
       {/* Page Header */}
       <div className="flex items-center justify-between shrink-0">
         <div>

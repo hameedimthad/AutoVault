@@ -56,16 +56,16 @@ export default function CarManagement({
   });
 
   return (
-    <div className="space-y-6 p-8 max-w-7xl mx-auto">
+    <div className="space-y-4 sm:space-y-6 p-2 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
       {/* Top Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-slate-200">
         <div>
-          <h2 className="text-2xl font-extrabold text-slate-900 font-cinzel">Fleet & Inventory Command</h2>
+          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 font-cinzel">Fleet & Inventory Command</h2>
           <p className="text-xs text-slate-500 font-medium">Curate luxury used vehicles, owners, registration telemetry, showrooms, and multimedia</p>
         </div>
         <button
           onClick={onOpenUploadModal}
-          className="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center space-x-2 shadow-md shadow-amber-600/20 self-start sm:self-auto cursor-pointer"
+          className="w-full sm:w-auto justify-center bg-amber-600 hover:bg-amber-700 text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center space-x-2 shadow-md shadow-amber-600/20 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Upload New Vehicle</span>
@@ -73,7 +73,7 @@ export default function CarManagement({
       </div>
 
       {/* Filters & Search */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2.5 sm:gap-3 bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-xs">
         <div className="relative md:col-span-2">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
@@ -125,8 +125,112 @@ export default function CarManagement({
         </div>
       </div>
 
-      {/* Vehicle Grid Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+      {/* Mobile Full-Width Vehicle Cards */}
+      <div className="md:hidden space-y-3">
+        {filteredCars.map((car) => (
+          <div key={car.id} className="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs space-y-3">
+            <div className="flex items-start space-x-3">
+              <div className="relative w-20 h-16 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex-shrink-0 shadow-xs">
+                <img src={car.images[0]} alt={car.model} className="w-full h-full object-cover" />
+                {car.featured && (
+                  <div className="absolute top-1 left-1 p-0.5 rounded bg-amber-500 text-white" title="Featured Spotlight">
+                    <Star className="w-2.5 h-2.5 fill-white" />
+                  </div>
+                )}
+                {car.videoUrl && (
+                  <div className="absolute bottom-1 right-1 p-0.5 rounded bg-black/70 text-white" title="HD Walkaround Video Connected">
+                    <Video className="w-2.5 h-2.5" />
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="font-bold text-sm text-slate-900 leading-snug">
+                    {car.year} {car.make} {car.model}
+                  </h3>
+                  <p className="font-extrabold text-sm text-amber-600 shrink-0">
+                    {formatINR(car.price)}
+                  </p>
+                </div>
+                <p className="text-slate-500 text-xs font-medium truncate">{car.variant}</p>
+                <p className="text-[10px] text-slate-400 font-mono mt-0.5 truncate">
+                  VIN: {car.vin || 'N/A'} • {car.mileage?.toLocaleString()} {car.mileageUnit || 'km'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-amber-50 text-amber-900 font-bold border border-amber-200 max-w-full">
+                <Building2 className="w-3 h-3 text-amber-600 shrink-0" />
+                <span className="truncate">{car.showroomName || car.location || 'AutoVault Mumbai'}</span>
+              </span>
+              <span className="inline-flex items-center space-x-1 px-2 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
+                <UserCheck className="w-3 h-3 text-amber-600 shrink-0" />
+                <span>{car.numberOfOwners || (car.previousOwners ? `${car.previousOwners} Owner(s)` : '1st Owner')}</span>
+              </span>
+            </div>
+
+            <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div className="flex items-center space-x-1.5">
+                <button
+                  onClick={() => onToggleVideoCalling && onToggleVideoCalling(car.id, car.enableVideoCalling)}
+                  className={`inline-flex items-center space-x-1 px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wider transition-colors cursor-pointer ${
+                    car.enableVideoCalling !== false
+                      ? 'bg-purple-100 text-purple-900 border border-purple-300'
+                      : 'bg-slate-100 text-slate-500 border border-slate-200'
+                  }`}
+                >
+                  <Video className="w-3 h-3 text-purple-600" />
+                  <span>{car.enableVideoCalling !== false ? 'ON' : 'OFF'}</span>
+                </button>
+
+                <select
+                  value={car.status}
+                  onChange={(e) => onUpdateCarStatus(car.id, e.target.value)}
+                  className={`text-[11px] font-bold px-2 py-1.5 rounded-lg border focus:outline-none ${
+                    car.status === 'Available'
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : car.status === 'Reserved'
+                      ? 'bg-amber-50 text-amber-700 border-amber-200'
+                      : 'bg-slate-100 text-slate-700 border-slate-200'
+                  }`}
+                >
+                  <option value="Available">Available</option>
+                  <option value="Reserved">Reserved</option>
+                  <option value="Sold">Sold</option>
+                </select>
+              </div>
+
+              <div className="flex items-center space-x-1.5 shrink-0">
+                <button
+                  onClick={() => onEditCar(car)}
+                  className="p-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer"
+                  title="Edit"
+                >
+                  <Edit3 className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => setSelectedCarDetail(car)}
+                  className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+                  title="Inspect"
+                >
+                  <Eye className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => onDeleteCar(car.id)}
+                  className="p-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 cursor-pointer"
+                  title="Delete"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop Vehicle Grid Table */}
+      <div className="hidden md:block bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] font-bold">

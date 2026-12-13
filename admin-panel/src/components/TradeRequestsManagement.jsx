@@ -321,7 +321,7 @@ export default function TradeRequestsManagement({ socket }) {
   const totalLive = requests.filter(r => r.status?.includes('Live')).length;
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-2 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-5 sm:space-y-6 w-full">
       {/* Header with Online Sales Controls */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-slate-200">
         <div>

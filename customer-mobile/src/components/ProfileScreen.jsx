@@ -1059,7 +1059,7 @@ const isDemoMode = settings?.demoAuthMode === true;
   // If not logged in, render the VIP Authentication directly on Profile (centered seamless page layout, no shadowed box)
   if (!currentUser) {
     return (
-      <div className="flex-1 min-h-full flex flex-col justify-center px-6 py-4 max-w-md mx-auto w-full bg-white">
+      <div className="flex-1 min-h-full flex flex-col justify-center px-2.5 sm:px-6 py-4 md:max-w-md mx-auto w-full bg-white">
         <div className="w-full space-y-5 my-auto pb-24">
           {/* Centered Header */}
           <div className="flex flex-col items-center text-center space-y-2 pb-3 border-b border-slate-100">
@@ -1492,7 +1492,7 @@ const isDemoMode = settings?.demoAuthMode === true;
   }
 
   return (
-    <div className="max-w-4xl mx-auto w-full px-5 pt-3 pb-24 md:pb-12 space-y-3.5 bg-white">
+    <div className="max-w-4xl mx-auto w-full px-2.5 sm:px-5 pt-2.5 sm:pt-3 pb-24 md:pb-12 space-y-3.5 bg-white">
       {/* MANDATORY EMAIL VERIFICATION PROMPT FOR UNVERIFIED LOGGED-IN USERS */}
       {!currentUser.emailVerified && (
         <div className="p-4 rounded-3xl bg-amber-500/10 border border-amber-300 shadow-2xs space-y-2.5 animate-fadeIn">

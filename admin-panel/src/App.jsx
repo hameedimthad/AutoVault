@@ -403,7 +403,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC] text-slate-900">
+    <div className="flex min-h-screen bg-[#F8FAFC] text-slate-900 overflow-x-hidden">
       {/* Sidebar (Sticky Desktop + Slide-over Mobile/Tablet Drawer) */}
       <Sidebar
         currentTab={currentTab}

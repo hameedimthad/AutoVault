@@ -54,11 +54,11 @@ export default function AdminLoginScreen({ onLoginSuccess, settings }) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-950 to-black flex items-center justify-center p-4 selection:bg-amber-500 selection:text-white">
+    <div className="min-h-[100dvh] w-full bg-gradient-to-br from-slate-900 via-slate-950 to-black flex items-center justify-center p-2.5 sm:p-4 relative overflow-hidden selection:bg-amber-500 selection:text-white">
       {/* Background ambient luxury lighting */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 sm:w-96 h-72 sm:h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-      <div className="w-full max-w-md bg-slate-900/90 backdrop-blur-2xl border border-slate-800 rounded-3xl p-8 shadow-2xl relative z-10 space-y-6">
+      <div className="w-full sm:max-w-md bg-slate-900/90 backdrop-blur-2xl border border-slate-800 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-2xl relative z-10 space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-3">
           <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center shadow-lg shadow-amber-500/25 border border-amber-400/30">
@@ -138,8 +138,8 @@ export default function AdminLoginScreen({ onLoginSuccess, settings }) {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter Super Admin Password"
-                className="w-full bg-slate-800/90 border border-slate-700 rounded-xl pl-10 pr-10 py-3 text-xs text-white font-mono tracking-wider focus:outline-none focus:border-amber-500 focus:bg-slate-800 transition-colors"
+                placeholder="Enter Password"
+                className="w-full bg-slate-800/90 border border-slate-700 rounded-xl pl-10 pr-4 py-3 text-xs text-white font-medium focus:outline-none focus:border-amber-500 focus:bg-slate-800 transition-colors"
               />
             </div>
           </div>

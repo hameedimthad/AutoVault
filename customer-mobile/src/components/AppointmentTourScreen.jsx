@@ -109,7 +109,7 @@ useEffect(() => {
   };
 
   return (
-    <div className="pb-24 bg-white min-h-screen px-5 pt-4 space-y-6">
+    <div className="pb-24 bg-white min-h-screen px-2.5 sm:px-5 pt-3 sm:pt-4 space-y-5 sm:space-y-6">
       {/* INSTANT LIVE VIDEO TOUR LUXURY CARD (Addresses "make the button more beautiful") */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-black text-white p-6 border border-amber-500/30 shadow-2xl space-y-4">
         <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>

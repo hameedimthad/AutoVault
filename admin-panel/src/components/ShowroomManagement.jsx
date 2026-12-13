@@ -380,7 +380,7 @@ export default function ShowroomManagement({ showrooms = [], cars = [], onShowro
   };
 
   return (
-    <div className="space-y-8 p-8 max-w-7xl mx-auto">
+    <div className="space-y-5 sm:space-y-8 p-2 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
       {/* Top Banner / Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div>
