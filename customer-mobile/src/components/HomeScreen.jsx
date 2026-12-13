@@ -259,8 +259,23 @@ export default function HomeScreen({
       </div>
 
       {/* Car Inventory Cards */}
-      <div className="px-2.5 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5">
-        {filteredCars.map((car) => {
+      {filteredCars.length === 0 ? (
+        <div className="px-2.5 sm:px-5">
+          <div className="text-center py-14 px-6 rounded-3xl bg-slate-50 border border-dashed border-slate-300 space-y-2.5">
+            <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center mx-auto shadow-2xs">
+              <Building2 className="w-6 h-6 text-amber-600" />
+            </div>
+            <h4 className="text-sm font-bold text-slate-900 font-cinzel">
+              No Vehicles Assigned to {activeShowroom ? `${activeShowroom.city || activeShowroom.name}` : 'Selected Showroom'}
+            </h4>
+            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+              Only vehicles explicitly tagged to this showroom location appear here.
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="px-2.5 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5">
+          {filteredCars.map((car) => {
           const isSaved = savedCarIds.includes(car.id);
           const rawPills = car.highlightPills && car.highlightPills.length > 0
             ? car.highlightPills.slice(0, 3)
@@ -363,7 +378,8 @@ export default function HomeScreen({
             </div>
           );
         })}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
