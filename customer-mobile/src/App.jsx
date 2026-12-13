@@ -101,6 +101,7 @@ export default function App() {
     }
   })();
   const [showSplashScreen, setShowSplashScreen] = useState(isNativeMobileApp);
+  const [keyboardViewportHeight, setKeyboardViewportHeight] = useState(null);
   const [isMobileScreen, setIsMobileScreen] = useState(() => {
     if (typeof window === 'undefined') return false;
     return (
@@ -121,6 +122,49 @@ export default function App() {
     handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Lock shell height cleanly to visualViewport when soft keyboard opens on iOS/Android
+  // so inputs don't push the page upward or leave blank space above the keyboard
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const vv = window.visualViewport;
+    if (!vv) return;
+
+    const syncVisualViewport = () => {
+      const isMobile = window.innerWidth <= 768 || /Android|webOS|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (!isMobile) {
+        setKeyboardViewportHeight(null);
+        return;
+      }
+      const layoutHeight = document.documentElement?.clientHeight || window.innerHeight;
+      const diff = layoutHeight - vv.height;
+      const activeTag = document.activeElement?.tagName;
+      const inputFocused = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+      if (diff > 110 || (inputFocused && diff > 60)) {
+        setKeyboardViewportHeight(Math.round(vv.height));
+        if (window.scrollY !== 0) {
+          window.scrollTo(0, 0);
+        }
+      } else {
+        setKeyboardViewportHeight(null);
+      }
+    };
+
+    const handleBlur = () => {
+      setTimeout(syncVisualViewport, 120);
+    };
+
+    vv.addEventListener('resize', syncVisualViewport);
+    vv.addEventListener('scroll', syncVisualViewport);
+    window.addEventListener('focusin', syncVisualViewport);
+    window.addEventListener('focusout', handleBlur);
+    return () => {
+      vv.removeEventListener('resize', syncVisualViewport);
+      vv.removeEventListener('scroll', syncVisualViewport);
+      window.removeEventListener('focusin', syncVisualViewport);
+      window.removeEventListener('focusout', handleBlur);
+    };
   }, []);
 
   const [currentUser, setCurrentUser] = useState(() => {
@@ -689,7 +733,10 @@ export default function App() {
   };
 
   return (
-    <div className="w-full h-[100dvh] max-h-[100dvh] bg-white text-slate-900 flex flex-col relative overflow-hidden">
+    <div
+      className="w-full h-[100dvh] max-h-[100dvh] bg-white text-slate-900 flex flex-col relative overflow-hidden"
+      style={keyboardViewportHeight ? { height: `${keyboardViewportHeight}px`, maxHeight: `${keyboardViewportHeight}px` } : undefined}
+    >
       {/* Responsive App Shell (Full-width responsive Web + Edgeless Mobile App) */}
       <div className="w-full h-full flex flex-col relative overflow-hidden">
         {/* Native App Launch / Splash Loading Screen (Mobile app only; hidden on laptop & phone web browsers) */}
@@ -803,7 +850,7 @@ export default function App() {
         </div>
 
         {/* Floating Concierge Chat Button (Dedicated Customer Concierge Chat) */}
-        {!selectedCar && !activeVideoCallCar && !isProfileModalOpen && !isSellExchangeOpen && !isAuthOpen && (
+        {!selectedCar && !activeVideoCallCar && !isProfileModalOpen && !isSellExchangeOpen && !isAuthOpen && !keyboardViewportHeight && (
           <button
             type="button"
             onClick={() => {
@@ -821,7 +868,7 @@ export default function App() {
         )}
 
         {/* Sticky Mobile Bottom Navigation */}
-        {!selectedCar && activeTab !== 'notifications' && (
+        {!selectedCar && activeTab !== 'notifications' && !keyboardViewportHeight && (
           <BottomNav
             activeTab={
               isSellExchangeOpen 

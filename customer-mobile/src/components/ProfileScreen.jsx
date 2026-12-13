@@ -1057,10 +1057,10 @@ const isDemoMode = settings?.demoAuthMode === true;
     };
   };
 
-  // If not logged in, render the VIP Authentication directly on Profile (centered seamless page layout, no shadowed box)
+  // If not logged in, render the VIP Authentication directly on Profile (compact layout without large bottom gap when keyboard opens)
   if (!currentUser) {
     return (
-      <div className="flex-1 min-h-full flex flex-col justify-center px-2.5 sm:px-6 py-4 md:max-w-md mx-auto w-full bg-white">
+      <div className="flex-1 flex flex-col justify-start md:justify-center px-3 sm:px-6 pt-3 pb-4 md:py-6 md:max-w-md mx-auto w-full bg-white">
         {onNavigate && (
           <div className="hidden md:flex items-center mb-3">
             <button
@@ -1073,7 +1073,7 @@ const isDemoMode = settings?.demoAuthMode === true;
             </button>
           </div>
         )}
-        <div className="w-full space-y-5 my-auto pb-24">
+        <div className="w-full space-y-4 pb-6 md:pb-2">
           {/* Centered Header */}
           <div className="flex flex-col items-center text-center space-y-2 pb-3 border-b border-slate-100">
             {settings?.logoUrl ? (
