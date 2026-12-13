@@ -755,9 +755,9 @@ export default function App() {
           </div>
         )}
 
-        {/* App Header with Logo & Showroom Dropdown */}
-        {!selectedCar && !isSellExchangeOpen && activeTab !== 'notifications' && activeTab !== 'profile' && (
-          <div className="shrink-0">
+        {/* App Header with Logo & Showroom Dropdown (Hidden on Profile in mobile; kept visible on desktop) */}
+        {!selectedCar && !isSellExchangeOpen && activeTab !== 'notifications' && (
+          <div className={activeTab === 'profile' ? 'hidden md:block shrink-0' : 'shrink-0'}>
             <Header
               unreadCount={unreadNotifCount}
               onOpenNotifications={() => setActiveTab('notifications')}
