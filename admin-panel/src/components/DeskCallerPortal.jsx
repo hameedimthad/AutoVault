@@ -22,7 +22,8 @@ import {
   AlertCircle,
   SwitchCamera,
   Volume2,
-  Maximize2
+  Maximize2,
+  FlipHorizontal2
 } from 'lucide-react';
 import { formatINR, API_BASE_URL } from '../utils/format';
 
@@ -40,6 +41,7 @@ export default function DeskCallerPortal({
   const [micEnabled, setMicEnabled] = useState(true);
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [isFrontCamera, setIsFrontCamera] = useState(true);
+  const [isSelfMirrored, setIsSelfMirrored] = useState(true);
   const [isLocalMain, setIsLocalMain] = useState(false);
   const [remoteConnected, setRemoteConnected] = useState(false);
   const [needsAudioUnlock, setNeedsAudioUnlock] = useState(false);
@@ -234,10 +236,12 @@ export default function DeskCallerPortal({
       }
 
       const configuration = {
+        iceCandidatePoolSize: 4,
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
           { urls: 'stun:stun1.l.google.com:19302' },
           { urls: 'stun:stun2.l.google.com:19302' },
+          { urls: 'stun:stun3.l.google.com:19302' },
           { urls: 'stun:global.stun.twilio.com:3478' }
         ]
       };
@@ -264,15 +268,31 @@ export default function DeskCallerPortal({
         if (track && !remoteStream.getTracks().some(t => t.id === track.id)) {
           remoteStream.addTrack(track);
         }
-        const incomingStream = event.streams?.[0] || remoteStream;
-        attachAndPlay(remoteVideoRef.current, incomingStream, true);
+        if (track) {
+          track.onunmute = () => {
+            attachAndPlay(remoteVideoRef.current, remoteStream, true);
+            setRemoteConnected(true);
+          };
+        }
+        attachAndPlay(remoteVideoRef.current, remoteStream, true);
         setRemoteConnected(true);
+      };
+
+      pc.oniceconnectionstatechange = () => {
+        if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
+          setRemoteConnected(true);
+          attachAndPlay(remoteVideoRef.current, remoteStream, true);
+        } else if (pc.iceConnectionState === 'failed') {
+          pc.restartIce?.();
+        } else if (pc.iceConnectionState === 'closed') {
+          setRemoteConnected(false);
+        }
       };
 
       pc.onconnectionstatechange = () => {
         if (pc.connectionState === 'connected') {
           setRemoteConnected(true);
-          attachAndPlay(remoteVideoRef.current, remoteVideoRef.current?.srcObject || remoteStream, true);
+          attachAndPlay(remoteVideoRef.current, remoteStream, true);
         } else if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
           setRemoteConnected(false);
         }
@@ -626,6 +646,7 @@ export default function DeskCallerPortal({
                   autoPlay
                   playsInline
                   muted
+                  style={{ transform: isFrontCamera && isSelfMirrored ? 'scaleX(-1)' : 'none' }}
                   className="w-full h-full object-cover"
                 />
                 {!isLocalMain && (
@@ -680,11 +701,11 @@ export default function DeskCallerPortal({
                 className="absolute left-4 right-4 z-20 flex items-center justify-center"
                 style={{ bottom: 'max(1.5rem, env(safe-area-inset-bottom, 0px))' }}
               >
-                <div className="flex items-center space-x-2.5 sm:space-x-3.5 bg-slate-900/90 backdrop-blur-xl border border-slate-700/80 py-2.5 sm:py-3 px-3.5 sm:px-5 rounded-3xl shadow-2xl">
+                <div className="flex items-center space-x-2 sm:space-x-3 bg-slate-900/90 backdrop-blur-xl border border-slate-700/80 py-2.5 sm:py-3 px-3 sm:px-5 rounded-3xl shadow-2xl">
                   <button
                     type="button"
                     onClick={toggleMic}
-                    className={`p-3 sm:p-3.5 rounded-full border transition-all cursor-pointer ${
+                    className={`p-2.5 sm:p-3.5 rounded-full border transition-all cursor-pointer ${
                       micEnabled ? 'bg-slate-800 border-slate-600 text-white' : 'bg-red-950 border-red-500 text-red-400'
                     }`}
                     title={micEnabled ? 'Mute Mic' : 'Unmute Mic'}
@@ -695,7 +716,7 @@ export default function DeskCallerPortal({
                   <button
                     type="button"
                     onClick={toggleVideo}
-                    className={`p-3 sm:p-3.5 rounded-full border transition-all cursor-pointer ${
+                    className={`p-2.5 sm:p-3.5 rounded-full border transition-all cursor-pointer ${
                       videoEnabled ? 'bg-slate-800 border-slate-600 text-white' : 'bg-red-950 border-red-500 text-red-400'
                     }`}
                     title={videoEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
@@ -706,7 +727,7 @@ export default function DeskCallerPortal({
                   <button
                     type="button"
                     onClick={flipCamera}
-                    className={`p-3 sm:p-3.5 rounded-full border transition-all cursor-pointer ${
+                    className={`p-2.5 sm:p-3.5 rounded-full border transition-all cursor-pointer ${
                       !isFrontCamera
                         ? 'bg-amber-500/20 border-amber-400 text-amber-300'
                         : 'bg-slate-800 border-slate-600 text-white hover:bg-slate-700'
@@ -718,8 +739,21 @@ export default function DeskCallerPortal({
 
                   <button
                     type="button"
+                    onClick={() => setIsSelfMirrored(prev => !prev)}
+                    className={`p-2.5 sm:p-3.5 rounded-full border transition-all cursor-pointer ${
+                      isSelfMirrored
+                        ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                        : 'bg-slate-800 border-slate-600 text-white hover:bg-slate-700'
+                    }`}
+                    title="Mirror Self View"
+                  >
+                    <FlipHorizontal2 className="w-5 h-5" />
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={() => handleEndCall(false)}
-                    className="px-4 sm:px-5 py-3 sm:py-3.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider flex items-center space-x-1.5 sm:space-x-2 shadow-xl shadow-red-600/30 transition-all cursor-pointer active:scale-95 whitespace-nowrap"
+                    className="px-3.5 sm:px-5 py-2.5 sm:py-3.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider flex items-center space-x-1.5 sm:space-x-2 shadow-xl shadow-red-600/30 transition-all cursor-pointer active:scale-95 whitespace-nowrap"
                     title="End Call"
                   >
                     <PhoneOff className="w-5 h-5" />

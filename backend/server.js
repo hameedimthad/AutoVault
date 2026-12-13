@@ -663,6 +663,7 @@ function recordAndEmitNotification(notif) {
 }
 
 let activeCalls = {};
+let liveSessions = {};
 
 // Multi-Desk Concierge Team Roster with Credentials & Direct Login Links
 const DESKS_FILE = path.join(dataDir, 'desks.json');
@@ -2283,7 +2284,8 @@ app.post('/api/inquiries/:id/go-live', (req, res) => {
     message: inq.message
   };
 
-  // Real-time broadcast to mobile customer app
+  // Track active live session & broadcast to mobile customer app
+  liveSessions[roomId] = { ...livePayload, startedAt: Date.now() };
   io.emit('appointment-live', livePayload);
 
   // Dispatch luxury real-time push alert
@@ -2314,6 +2316,8 @@ app.post('/api/inquiries/:id/end-live', (req, res) => {
   if (inq) {
     inq.status = 'Completed';
     inq.isLive = false;
+    if (inq.roomId) delete liveSessions[inq.roomId];
+    delete liveSessions[`call-${inq.id}`];
     io.emit('appointment-ended', { appointmentId: inq.id, roomId: inq.roomId });
   }
   res.json({ success: true, message: 'Live session concluded' });
@@ -4293,6 +4297,28 @@ app.delete('/api/concierge-chat/clear', (req, res) => {
 io.on('connection', (socket) => {
   console.log(`[Socket] Client connected: ${socket.id}`);
 
+  // Replay any currently live 1-on-1 sessions so late-opening or refreshed customer tabs see the Join banner
+  for (const [rId, session] of Object.entries(liveSessions)) {
+    if (Date.now() - (session.startedAt || 0) < 2 * 60 * 60 * 1000) {
+      socket.emit('appointment-live', session);
+    } else {
+      delete liveSessions[rId];
+    }
+  }
+
+  socket.on('admin-go-live', (payload) => {
+    if (!payload?.roomId) return;
+    liveSessions[payload.roomId] = { ...payload, startedAt: Date.now() };
+    const targetInq = inquiries.find(i => i.id === payload.appointmentId || i.roomId === payload.roomId);
+    if (targetInq) {
+      targetInq.isLive = true;
+      targetInq.status = 'Live Now';
+      targetInq.liveStartedAt = targetInq.liveStartedAt || new Date().toISOString();
+      targetInq.roomId = payload.roomId;
+    }
+    io.emit('appointment-live', payload);
+  });
+
   // VIP Concierge Live Text Messaging
   socket.on('concierge-vip-chat-msg', (msg) => {
     const content = (msg.text || msg.message || '').trim();
@@ -4401,6 +4427,14 @@ io.on('connection', (socket) => {
 
   socket.on('end-call', ({ roomId }) => {
     if (!roomId) return;
+    delete liveSessions[roomId];
+    for (const inq of inquiries) {
+      if (inq.roomId === roomId || `call-${inq.id}` === roomId) {
+        inq.isLive = false;
+        io.emit('appointment-ended', { appointmentId: inq.id, roomId });
+      }
+    }
+    io.emit('appointment-ended', { roomId });
     socket.to(roomId).emit('call-ended', { roomId });
     delete activeCalls[roomId];
   });

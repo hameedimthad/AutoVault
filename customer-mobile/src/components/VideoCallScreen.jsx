@@ -8,7 +8,8 @@ import {
   SwitchCamera, 
   Sparkles,
   Volume2,
-  Maximize2
+  Maximize2,
+  FlipHorizontal2
 } from 'lucide-react';
 import { formatINR } from '../utils/format';
 
@@ -16,6 +17,7 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
   const [micEnabled, setMicEnabled] = useState(true);
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [isFrontCamera, setIsFrontCamera] = useState(true);
+  const [isSelfMirrored, setIsSelfMirrored] = useState(true);
   const [isLocalMain, setIsLocalMain] = useState(false);
   const [remoteConnected, setRemoteConnected] = useState(false);
   const [needsAudioUnlock, setNeedsAudioUnlock] = useState(false);
@@ -141,14 +143,29 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
       }
     };
 
+    let hasReceivedRoomAck = false;
+    let fallbackOfferTimer = null;
+
     const onRoomJoined = ({ roomId: joinedRoom, otherPeers }) => {
-      if (joinedRoom === roomId && Array.isArray(otherPeers) && otherPeers.length > 0) {
-        sendOffer();
+      if (joinedRoom === roomId) {
+        hasReceivedRoomAck = true;
+        if (fallbackOfferTimer) {
+          clearTimeout(fallbackOfferTimer);
+          fallbackOfferTimer = null;
+        }
+        if (Array.isArray(otherPeers) && otherPeers.length > 0) {
+          sendOffer();
+        }
       }
     };
 
     const onPeerJoined = ({ roomId: joinedRoom, role }) => {
       if ((!joinedRoom || joinedRoom === roomId) && role !== 'customer') {
+        hasReceivedRoomAck = true;
+        if (fallbackOfferTimer) {
+          clearTimeout(fallbackOfferTimer);
+          fallbackOfferTimer = null;
+        }
         sendOffer();
       }
     };
@@ -190,10 +207,12 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
         }
 
         const configuration = {
+          iceCandidatePoolSize: 4,
           iceServers: [
             { urls: 'stun:stun.l.google.com:19302' },
             { urls: 'stun:stun1.l.google.com:19302' },
             { urls: 'stun:stun2.l.google.com:19302' },
+            { urls: 'stun:stun3.l.google.com:19302' },
             { urls: 'stun:global.stun.twilio.com:3478' }
           ]
         };
@@ -218,15 +237,32 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
           if (track && !remoteStream.getTracks().some(t => t.id === track.id)) {
             remoteStream.addTrack(track);
           }
-          const incomingStream = event.streams?.[0] || remoteStream;
-          attachAndPlay(remoteVideoRef.current, incomingStream, true);
+          if (track) {
+            track.onunmute = () => {
+              attachAndPlay(remoteVideoRef.current, remoteStream, true);
+              setRemoteConnected(true);
+            };
+          }
+          attachAndPlay(remoteVideoRef.current, remoteStream, true);
           setRemoteConnected(true);
+        };
+
+        pc.oniceconnectionstatechange = () => {
+          if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
+            setRemoteConnected(true);
+            attachAndPlay(remoteVideoRef.current, remoteStream, true);
+          } else if (pc.iceConnectionState === 'failed') {
+            pc.restartIce?.();
+            sendOffer();
+          } else if (pc.iceConnectionState === 'closed') {
+            setRemoteConnected(false);
+          }
         };
 
         pc.onconnectionstatechange = () => {
           if (pc.connectionState === 'connected') {
             setRemoteConnected(true);
-            attachAndPlay(remoteVideoRef.current, remoteVideoRef.current?.srcObject || remoteStream, true);
+            attachAndPlay(remoteVideoRef.current, remoteStream, true);
           } else if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
             setRemoteConnected(false);
           }
@@ -252,6 +288,13 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
             role: 'customer',
             userName: `${clientDisplayName} (VIP Client)`
           });
+
+          // Safety fallback if signaling server did not emit room-joined ack
+          fallbackOfferTimer = setTimeout(() => {
+            if (!hasReceivedRoomAck && active && pc.signalingState === 'stable') {
+              sendOffer();
+            }
+          }, 700);
         }
       } catch (err) {
         console.error('Failed to initialize client WebRTC:', err);
@@ -262,6 +305,7 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
 
     return () => {
       active = false;
+      if (fallbackOfferTimer) clearTimeout(fallbackOfferTimer);
       if (socket) {
         socket.emit('leave-room', { roomId });
         socket.off('room-joined', onRoomJoined);
@@ -454,6 +498,7 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
             autoPlay
             playsInline
             muted
+            style={{ transform: isFrontCamera && isSelfMirrored ? 'scaleX(-1)' : 'none' }}
             className="w-full h-full object-cover"
           />
           {!isLocalMain && (
@@ -500,10 +545,10 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
           <span>Tap to Unmute Audio</span>
         </button>
       )}
-      <div className="absolute bottom-8 left-4 right-4 z-20 flex items-center justify-center space-x-4 bg-white/90 backdrop-blur-xl border border-slate-200 py-3.5 px-6 rounded-3xl shadow-2xl max-w-xs mx-auto">
+      <div className="absolute bottom-8 left-4 right-4 z-20 flex items-center justify-center space-x-2.5 sm:space-x-3.5 bg-white/90 backdrop-blur-xl border border-slate-200 py-3 sm:py-3.5 px-4 sm:px-6 rounded-3xl shadow-2xl max-w-sm mx-auto">
         <button
           onClick={toggleMic}
-          className={`p-3.5 rounded-full border transition-all shadow-xs cursor-pointer ${
+          className={`p-3 sm:p-3.5 rounded-full border transition-all shadow-xs cursor-pointer ${
             micEnabled ? 'bg-slate-100 border-slate-200 text-slate-700' : 'bg-red-50 border-red-200 text-red-600'
           }`}
           title={micEnabled ? 'Mute Microphone' : 'Unmute Microphone'}
@@ -513,7 +558,7 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
 
         <button
           onClick={toggleVideo}
-          className={`p-3.5 rounded-full border transition-all shadow-xs cursor-pointer ${
+          className={`p-3 sm:p-3.5 rounded-full border transition-all shadow-xs cursor-pointer ${
             videoEnabled ? 'bg-slate-100 border-slate-200 text-slate-700' : 'bg-red-50 border-red-200 text-red-600'
           }`}
           title={videoEnabled ? 'Stop Video' : 'Start Video'}
@@ -523,15 +568,25 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
 
         <button
           onClick={flipCamera}
-          className="p-3.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 transition-all shadow-xs cursor-pointer"
+          className="p-3 sm:p-3.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 transition-all shadow-xs cursor-pointer"
           title="Switch Camera"
         >
           <SwitchCamera className="w-5 h-5" />
         </button>
 
         <button
+          onClick={() => setIsSelfMirrored(prev => !prev)}
+          className={`p-3 sm:p-3.5 rounded-full border transition-all shadow-xs cursor-pointer ${
+            isSelfMirrored ? 'bg-amber-50 border-amber-300 text-amber-700' : 'bg-slate-100 border-slate-200 text-slate-700'
+          }`}
+          title="Mirror Self View"
+        >
+          <FlipHorizontal2 className="w-5 h-5" />
+        </button>
+
+        <button
           onClick={() => handleHangup(false)}
-          className="p-3.5 rounded-full bg-red-600 hover:bg-red-700 text-white shadow-xl shadow-red-600/30 transition-all cursor-pointer active:scale-95"
+          className="p-3 sm:p-3.5 rounded-full bg-red-600 hover:bg-red-700 text-white shadow-xl shadow-red-600/30 transition-all cursor-pointer active:scale-95"
           title="End Video Consultation"
         >
           <PhoneOff className="w-5 h-5" />
