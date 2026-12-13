@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   Sparkles, 
   Droplets, 
@@ -628,8 +629,8 @@ const fetchSlotAvailability = async () => {
       </div>
 
       {/* SERVICE DETAIL MODAL (Photo, Video & Text Only) */}
-      {detailService && (
-        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+      {detailService && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-[70] bg-white flex flex-col overflow-hidden animate-fadeIn">
           <div className="w-full h-full bg-white overflow-y-auto no-scrollbar max-w-2xl mx-auto">
             {/* Header */}
             <div className="sticky top-0 z-10 bg-white px-5 pt-5 pb-3 border-b border-slate-200">
@@ -652,7 +653,7 @@ const fetchSlotAvailability = async () => {
               </div>
             </div>
 
-            <div className="px-5 pb-5 pt-4 space-y-4">
+            <div className="px-5 pb-10 pt-4 space-y-4">
 
             {/* Photo & Video Button */}
             <div className="relative aspect-[16/9] rounded-2xl overflow-hidden bg-slate-900 shadow-sm">
@@ -725,12 +726,13 @@ const fetchSlotAvailability = async () => {
             </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* VIDEO MODAL */}
-      {activeVideoModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900 animate-fadeIn">
+      {activeVideoModal && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900 animate-fadeIn">
           <div className="w-full max-w-2xl bg-slate-900 overflow-hidden space-y-3 p-4">
             <div className="flex items-center justify-between text-white pb-2 border-b border-slate-800">
               <h4 className="text-xs font-bold font-cinzel">{activeVideoModal.title}</h4>
@@ -754,12 +756,13 @@ const fetchSlotAvailability = async () => {
               Official AutoVault Detailing & Car Care Process Demonstration
             </p>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* BOOKING APPOINTMENT MODAL (Dedicated Booking Window with Calendar) */}
-      {bookingService && (
-        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+      {bookingService && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-[70] bg-white flex flex-col overflow-hidden animate-fadeIn">
           <div className="w-full h-full bg-white overflow-y-auto no-scrollbar max-w-2xl mx-auto">
             {/* Header */}
             <div className="sticky top-0 z-10 bg-white px-5 pt-5 pb-3 border-b border-slate-200">
@@ -777,7 +780,7 @@ const fetchSlotAvailability = async () => {
               </div>
             </div>
 
-            <div className="px-5 pb-5 pt-4 space-y-4">
+            <div className="px-5 pb-10 pt-4 space-y-4">
 
             {/* Compact Service Summary Header */}
             <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2">
@@ -999,7 +1002,8 @@ const fetchSlotAvailability = async () => {
             )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
