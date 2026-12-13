@@ -1295,7 +1295,7 @@ export default function NotificationGatewaysManager() {
                   Live Gateway Dispatch Test Bench
                 </h3>
                 <p className="text-xs text-amber-800 font-medium">
-                  Trigger an instantaneous test to confirm SMS, WhatsApp, or Gmail REST API delivery.
+                  Trigger an instantaneous test to confirm SMS or WhatsApp OTP delivery.
                 </p>
               </div>
             </div>
@@ -1312,7 +1312,6 @@ export default function NotificationGatewaysManager() {
                 >
                   <option value="sms">📱 SMS Text (Fast2SMS / MSG91)</option>
                   <option value="whatsapp">💬 WhatsApp (MSG91 Template)</option>
-                  <option value="email">✉️ Email (Gmail REST API)</option>
                 </select>
               </div>
 
