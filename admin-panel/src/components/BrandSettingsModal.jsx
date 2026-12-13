@@ -24,7 +24,8 @@ import {
   Maximize2,
   Minimize2,
   CreditCard,
-  Globe
+  Globe,
+  ShieldCheck
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { resolveMediaUrl, API_BASE_URL } from '../utils/format';
