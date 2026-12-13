@@ -376,10 +376,10 @@ export default function CarManagement({
         </div>
       </div>
 
-      {/* Detail Inspection Modal if clicked */}
+      {/* Detail Inspection Full Page */}
       {selectedCarDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="relative w-full max-w-2xl bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-2xl max-h-[85vh] overflow-y-auto space-y-5">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden">
+          <div className="w-full h-full max-w-4xl mx-auto bg-white p-4 sm:p-7 overflow-y-auto space-y-5 flex-1">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <h3 className="text-lg font-bold text-slate-900 font-cinzel">

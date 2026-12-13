@@ -1974,8 +1974,8 @@ export default function SellExchangeModal({
 
         {/* RAZORPAY PAYMENT GATEWAY CHECKOUT MODAL OVERLAY */}
         {isRazorpayModalOpen && (
-          <div className="fixed inset-0 z-60 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 animate-fadeIn">
-            <div className="w-full max-w-sm bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200 flex flex-col">
+          <div className="fixed inset-0 z-60 bg-white flex flex-col overflow-hidden animate-fadeIn">
+            <div className="w-full h-full bg-white overflow-y-auto flex flex-col max-w-xl mx-auto">
               {/* Razorpay Blue Branding Header */}
               <div className="bg-[#0c2340] text-white p-4 space-y-1 relative">
                 <button
@@ -2123,8 +2123,8 @@ export default function SellExchangeModal({
 
         {/* GUIDED SEQUENTIAL INSPECTION MODAL */}
         {isGuidedFlowOpen && (
-          <div className="fixed inset-0 z-60 bg-black flex items-center justify-center p-3 sm:p-5 animate-fadeIn">
-            <div className="w-full max-w-md bg-white rounded-3xl p-5 border border-slate-200 shadow-2xl space-y-4 max-h-[95vh] overflow-y-auto no-scrollbar flex flex-col justify-between">
+          <div className="fixed inset-0 z-60 bg-white flex flex-col overflow-hidden animate-fadeIn">
+            <div className="w-full h-full bg-white p-5 space-y-4 overflow-y-auto no-scrollbar flex flex-col justify-between max-w-xl mx-auto">
               
               {/* Guided Header */}
               <div className="space-y-2">
@@ -2314,8 +2314,8 @@ export default function SellExchangeModal({
 
         {/* ONLINE LISTING INCLUDED PERKS MODAL / TOOLTIP */}
         {showPerksModal && (
-          <div className="fixed inset-0 z-[70] bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn">
-            <div className="w-full max-w-sm bg-white rounded-3xl p-5 shadow-2xl border border-slate-200 space-y-4">
+          <div className="fixed inset-0 z-[70] bg-white flex flex-col overflow-hidden animate-fadeIn">
+            <div className="w-full h-full bg-white p-5 flex flex-col space-y-4 max-w-xl mx-auto overflow-hidden">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div className="flex items-center space-x-2.5">
                   <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold">
@@ -2337,7 +2337,7 @@ export default function SellExchangeModal({
                 </button>
               </div>
 
-              <div className="space-y-2 max-h-[50vh] overflow-y-auto no-scrollbar py-1">
+              <div className="space-y-2 flex-1 overflow-y-auto no-scrollbar py-1">
                 {onlineListingPerks.map((perk, i) => (
                   <div key={i} className="flex items-start space-x-2.5 p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/70 text-xs text-slate-800">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />

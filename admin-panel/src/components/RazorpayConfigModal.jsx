@@ -155,9 +155,9 @@ export default function RazorpayConfigModal({ isOpen, onClose, onSettingsUpdated
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+    <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
       <div 
-        className="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl border border-slate-200 flex flex-col"
+        className="bg-white w-full h-full overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header: Razorpay & Luxury Theme */}

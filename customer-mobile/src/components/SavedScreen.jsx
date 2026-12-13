@@ -34,14 +34,14 @@ export default function SavedScreen({ savedCars = [], onSelectCar, onToggleSave 
 
                 {/* Score & Video Badges */}
                 <div className="absolute top-2 left-2 flex items-center space-x-1">
-                  <span className="px-1.5 py-0.5 rounded-md bg-white/95 backdrop-blur-md text-[8.5px] font-bold text-emerald-800 border border-emerald-200 flex items-center space-x-0.5 shadow-2xs">
-                    <ShieldCheck className="w-2.5 h-2.5 text-emerald-600" />
+                  <span className="px-1.5 py-0.5 rounded-md bg-white/95 backdrop-blur-md text-[10px] font-bold text-emerald-800 border border-emerald-200 flex items-center space-x-0.5 shadow-2xs">
+                    <ShieldCheck className="w-3 h-3 text-emerald-600" />
                     <span>{car.inspectionScore || 99}</span>
                   </span>
 
                   {car.enableVideoCalling && (
-                    <span className="p-0.5 px-1 rounded-md bg-amber-500 text-white text-[8px] font-bold flex items-center space-x-0.5 shadow-2xs">
-                      <Video className="w-2 h-2" />
+                    <span className="px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold flex items-center space-x-0.5 shadow-2xs">
+                      <Video className="w-2.5 h-2.5" />
                       <span>Live</span>
                     </span>
                   )}
@@ -61,7 +61,7 @@ export default function SavedScreen({ savedCars = [], onSelectCar, onToggleSave 
                 </button>
 
                 {/* Spec / Mileage Overlay */}
-                <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-xs text-[8px] font-mono text-white font-medium">
+                <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-xs text-[9.5px] font-mono text-white font-medium">
                   {car.mileage ? `${car.mileage.toLocaleString()} ${car.mileageUnit || 'km'}` : (car.year || '2023')}
                 </div>
               </div>
@@ -69,20 +69,20 @@ export default function SavedScreen({ savedCars = [], onSelectCar, onToggleSave 
               {/* Card Details - Full Title */}
               <div className="p-2.5 flex-1 flex flex-col justify-between space-y-1.5">
                 <div>
-                  <p className="text-[9px] text-amber-700 font-extrabold uppercase tracking-wide">
+                  <p className="text-[11px] text-amber-700 font-extrabold uppercase tracking-wide">
                     {car.year} • {car.make}
                   </p>
-                  <h3 className="text-[11px] font-extrabold text-slate-900 font-cinzel leading-tight mt-0.5">
+                  <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 font-cinzel leading-tight mt-0.5">
                     {car.model}
                   </h3>
                 </div>
 
                 <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between">
-                  <p className="text-xs font-black text-amber-700">
+                  <p className="text-sm font-black text-amber-700">
                     {formatINR(car.price)}
                   </p>
                   {car.horsepower && (
-                    <span className="text-[9px] text-slate-400 font-semibold">
+                    <span className="text-[11px] text-slate-400 font-semibold">
                       {car.horsepower} HP
                     </span>
                   )}

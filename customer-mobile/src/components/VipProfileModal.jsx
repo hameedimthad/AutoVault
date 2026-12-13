@@ -294,12 +294,12 @@ export default function VipProfileModal({
   return (
     <div 
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-xs animate-fadeIn"
+      className="fixed inset-0 z-[60] bg-white flex flex-col overflow-hidden animate-fadeIn"
       style={{ touchAction: 'pan-y' }}
     >
       <div 
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md bg-white rounded-t-[32px] sm:rounded-3xl border border-slate-200 shadow-2xl flex flex-col max-h-[85vh] sm:max-h-[88vh] overflow-hidden animate-slideUp"
+        className="relative w-full h-full bg-white flex flex-col overflow-hidden max-w-2xl mx-auto"
       >
         {/* Pinned Modal Header */}
         <div className="flex items-center justify-between p-5 pb-3.5 border-b border-slate-100 bg-white shrink-0">

@@ -368,10 +368,10 @@ export default function CustomerManagement({ socket, onOpenChatDesk }) {
         )}
       </div>
 
-      {/* Capture / Edit Customer Modal */}
+      {/* Capture / Edit Customer Full Page */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+          <div className="bg-white w-full h-full flex flex-col overflow-hidden">
             {/* Modal Header */}
             <div className="flex items-center justify-between p-5 bg-gradient-to-r from-slate-900 to-slate-800 text-white">
               <div className="flex items-center space-x-2.5">
@@ -396,7 +396,7 @@ export default function CustomerManagement({ socket, onOpenChatDesk }) {
             </div>
 
             {/* Modal Form */}
-            <form onSubmit={handleSubmitForm} className="p-6 space-y-4">
+            <form onSubmit={handleSubmitForm} className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 max-w-2xl mx-auto w-full">
               {formError && (
                 <div className="flex items-center space-x-2 p-3 bg-red-50 text-red-700 text-xs rounded-xl border border-red-200">
                   <AlertCircle className="w-4 h-4 shrink-0" />

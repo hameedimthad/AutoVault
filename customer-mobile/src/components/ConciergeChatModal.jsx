@@ -104,11 +104,11 @@ export default function ConciergeChatModal({ isOpen, onClose, currentUser, socke
   return (
     <div 
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3.5 sm:p-4 animate-fadeIn"
+      className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn"
     >
       <div 
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md bg-white rounded-[28px] sm:rounded-3xl border border-slate-200 shadow-2xl flex flex-col h-[78vh] sm:h-[620px] max-h-[82vh] overflow-hidden my-auto"
+        className="w-full h-full bg-white flex flex-col overflow-hidden max-w-2xl mx-auto"
       >
         {/* Header - Centered Popup with safe-area spacing so it never truncates */}
         <div className="p-4 bg-slate-900 text-white flex items-center justify-between flex-shrink-0 border-b border-slate-800">

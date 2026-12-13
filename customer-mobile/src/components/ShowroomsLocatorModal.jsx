@@ -74,8 +74,8 @@ export default function ShowroomsLocatorModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-      <div className="w-full max-w-lg bg-[#FAFAF9] rounded-t-[36px] sm:rounded-[36px] border border-slate-200 shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-[#FAFAF9] flex flex-col overflow-hidden animate-fadeIn">
+      <div className="w-full h-full bg-[#FAFAF9] flex flex-col overflow-hidden max-w-2xl mx-auto">
         {/* Fixed Header */}
         <div className="p-5 sm:p-6 pb-3.5 bg-white border-b border-slate-200 shrink-0 flex items-center justify-between z-10">
           <div className="flex items-center space-x-2.5">

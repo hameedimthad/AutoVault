@@ -757,7 +757,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setIsConciergeChatOpen(true)}
-            className="fixed right-5 md:right-7 bottom-20 md:bottom-6 z-40 bg-gradient-to-r from-slate-900 to-black text-amber-400 p-3.5 rounded-full shadow-2xl border-2 border-amber-500/80 hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center justify-center group"
+            className="fixed right-5 md:right-7 bottom-[84px] md:bottom-6 z-40 bg-gradient-to-r from-slate-900 to-black text-amber-400 p-3.5 rounded-full shadow-2xl border-2 border-amber-500/80 hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center justify-center group"
             title="Chat with AutoVault Concierge"
           >
             <MessageSquare className="w-5 h-5 text-amber-400" />

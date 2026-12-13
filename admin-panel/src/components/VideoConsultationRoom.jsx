@@ -1121,8 +1121,8 @@ export default function VideoConsultationRoom({
 
       {/* MODAL 1: ADD NEW CONCIERGE DESK */}
       {isAddDeskModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-md bg-white rounded-3xl p-6 border border-slate-200 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+          <div className="w-full h-full max-w-2xl mx-auto bg-white p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div className="flex items-center space-x-2">
                 <Plus className="w-4 h-4 text-amber-600" />
@@ -1234,8 +1234,8 @@ export default function VideoConsultationRoom({
 
       {/* MODAL 2: VIEW ALL DESK CREDENTIALS & DIRECT LINKS */}
       {isCredentialsModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-2xl bg-white rounded-3xl p-6 border border-slate-200 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto no-scrollbar">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+          <div className="w-full h-full max-w-4xl mx-auto bg-white p-4 sm:p-6 space-y-4 overflow-y-auto no-scrollbar flex-1">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div className="flex items-center space-x-2">
                 <Key className="w-4 h-4 text-amber-600" />
@@ -1305,8 +1305,8 @@ export default function VideoConsultationRoom({
 
       {/* MODAL 2.5: EDIT CONCIERGE DESK */}
       {isEditDeskModalOpen && editingDesk && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-md bg-white rounded-3xl p-6 border border-slate-200 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+          <div className="w-full h-full max-w-2xl mx-auto bg-white p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center space-x-2">
                 <Edit3 className="w-5 h-5 text-amber-600" />
@@ -1438,8 +1438,8 @@ export default function VideoConsultationRoom({
 
       {/* MODAL 3: DESK MEMBER LOGIN */}
       {isMemberLoginModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-sm bg-white rounded-3xl p-6 border border-slate-200 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+          <div className="w-full h-full max-w-md mx-auto bg-white p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div className="flex items-center space-x-2">
                 <LogIn className="w-4 h-4 text-amber-600" />
@@ -1499,10 +1499,10 @@ export default function VideoConsultationRoom({
         </div>
       )}
 
-      {/* DEFINE DAILY 1-ON-1 VIDEO SLOTS MODAL */}
+      {/* DEFINE DAILY 1-ON-1 VIDEO SLOTS FULL PAGE */}
       {isSlotModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-6 my-8 border border-slate-200">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-y-auto">
+          <div className="bg-white max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-6 flex-1">
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center space-x-2.5">

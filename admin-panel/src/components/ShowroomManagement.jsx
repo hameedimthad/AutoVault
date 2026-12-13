@@ -618,10 +618,10 @@ export default function ShowroomManagement({ showrooms = [], cars = [], onShowro
         })}
       </div>
 
-      {/* CREATE / EDIT SHOWROOM MODAL */}
+      {/* CREATE / EDIT SHOWROOM FULL PAGE */}
       {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="relative w-full max-w-2xl bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xl space-y-6 max-h-[92vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden">
+          <div className="w-full h-full max-w-4xl mx-auto bg-white p-4 sm:p-8 space-y-6 overflow-y-auto flex-1">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center space-x-2.5">
                 <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
@@ -1109,10 +1109,10 @@ export default function ShowroomManagement({ showrooms = [], cars = [], onShowro
         </div>
       )}
 
-      {/* DEDICATED DELETE SHOWROOM CONFIRMATION MODAL (Requested: "prvision to delete showroom in admin page") */}
+      {/* DEDICATED DELETE SHOWROOM CONFIRMATION FULL PAGE */}
       {deletingShowroom && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-md bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-white flex items-center justify-center p-4 sm:p-8 animate-fadeIn">
+          <div className="w-full max-w-md bg-white space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto border border-red-200">
               <AlertTriangle className="w-6 h-6" />
             </div>
@@ -1156,10 +1156,10 @@ export default function ShowroomManagement({ showrooms = [], cars = [], onShowro
         </div>
       )}
 
-      {/* TAG / REASSIGN CARS BOTTOM MODAL */}
+      {/* TAG / REASSIGN CARS FULL PAGE */}
       {taggingShowroom && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="w-full max-w-2xl bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xl space-y-5 max-h-[85vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden">
+          <div className="w-full h-full max-w-4xl mx-auto bg-white p-4 sm:p-8 space-y-5 overflow-y-auto flex-1">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">

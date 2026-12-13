@@ -259,7 +259,7 @@ export default function HomeScreen({
                 </div>
 
                 {car.showroomName && (
-                  <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/60 backdrop-blur-xs text-[9px] text-amber-300 font-bold flex items-center space-x-1">
+                  <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/60 backdrop-blur-xs text-[10px] text-amber-300 font-bold flex items-center space-x-1">
                     <MapPin className="w-2.5 h-2.5 text-amber-400" />
                     <span>{car.showroomName.split(' - ')[1] || car.showroomName}</span>
                   </div>
@@ -289,8 +289,8 @@ export default function HomeScreen({
                 <div className="grid grid-cols-3 gap-1.5 pt-2">
                   {pillsToDisplay.map((pill, idx) => (
                     <div key={idx} className="p-1.5 rounded-lg bg-slate-50 text-center">
-                      <p className="text-[9px] text-slate-400 font-bold uppercase">{pill.label}</p>
-                      <p className="text-[11px] font-extrabold text-slate-800">{pill.value}</p>
+                      <p className="text-[10px] text-slate-400 font-bold uppercase">{pill.label}</p>
+                      <p className="text-xs font-extrabold text-slate-800">{pill.value}</p>
                     </div>
                   ))}
                 </div>

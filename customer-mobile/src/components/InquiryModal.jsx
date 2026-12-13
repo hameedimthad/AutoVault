@@ -31,8 +31,8 @@ export default function InquiryModal({ isOpen, car, onClose, onSubmitInquiry, cu
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs">
-      <div className="w-full max-w-md bg-white border border-slate-200 rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl space-y-5">
+    <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden">
+      <div className="w-full h-full bg-white p-6 space-y-5 overflow-y-auto max-w-xl mx-auto">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div>
             <h3 className="text-base font-bold text-slate-900 font-cinzel">Book VIP Consultation</h3>

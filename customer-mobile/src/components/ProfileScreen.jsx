@@ -1453,8 +1453,8 @@ const isDemoMode = settings?.demoAuthMode === true;
 
         {/* Apple Face ID Scanning Overlay HUD */}
         {isFaceIdScanning && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md animate-fadeIn p-4">
-            <div className="w-full max-w-xs bg-slate-900 text-white rounded-3xl p-7 border border-slate-700/80 shadow-2xl flex flex-col items-center text-center space-y-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 animate-fadeIn p-6">
+            <div className="w-full max-w-sm bg-slate-900 text-white p-7 flex flex-col items-center text-center space-y-4">
               <div className="relative w-24 h-24 flex items-center justify-center">
                 <div className={`w-20 h-20 rounded-2xl border-2 transition-all flex items-center justify-center ${
                   faceIdSuccess 
@@ -1989,7 +1989,7 @@ const isDemoMode = settings?.demoAuthMode === true;
                       ) : (
                         <div className="w-20 h-16 rounded-xl bg-slate-100 border border-slate-200 flex flex-col items-center justify-center text-slate-400 flex-shrink-0">
                           <CarFront className="w-5 h-5 mb-0.5" />
-                          <span className="text-[8px] font-bold">No Media</span>
+                          <span className="text-[10px] font-bold">No Media</span>
                         </div>
                       )}
 
@@ -2150,8 +2150,8 @@ const isDemoMode = settings?.demoAuthMode === true;
 
       {/* Email Verification Modal */}
       {showEmailVerifyModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+          <div className="bg-white w-full h-full p-6 space-y-4 overflow-y-auto max-w-xl mx-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center space-x-2.5">
                 <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center">
@@ -2314,8 +2314,8 @@ const isDemoMode = settings?.demoAuthMode === true;
 
       {/* Institutional Legal & Company Page Modal */}
       {activePageSlug && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[85vh] flex flex-col">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+          <div className="bg-white w-full h-full p-6 space-y-4 flex flex-col overflow-hidden max-w-2xl mx-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
               <div className="flex items-center space-x-2.5">
                 <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold">

@@ -339,16 +339,16 @@ export default function FleetCatalogScreen({
         {/* 2. DISPLAY LAYOUT SELECTOR ON TOP (Pure White Area) */}
         <div>
           <div className="flex items-center justify-between mb-1">
-            <span className="text-[8.5px] font-black uppercase tracking-wider text-slate-400">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
               Display Layout:
             </span>
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={handleResetAllFilters}
-                className="text-[8.5px] font-bold text-amber-700 hover:text-amber-900 flex items-center space-x-0.5 cursor-pointer"
+                className="text-[11px] font-bold text-amber-700 hover:text-amber-900 flex items-center space-x-1 cursor-pointer"
               >
-                <RotateCcw className="w-2.5 h-2.5" />
+                <RotateCcw className="w-3 h-3" />
                 <span>Reset All</span>
               </button>
             )}
@@ -368,13 +368,13 @@ export default function FleetCatalogScreen({
                   key={tab.id}
                   type="button"
                   onClick={() => handleViewModeChange(tab.id)}
-                  className={`py-1.5 px-1 rounded-xl font-extrabold uppercase flex items-center justify-center space-x-1 transition-all cursor-pointer h-7 text-[8.5px] tracking-tight ${
+                  className={`py-1.5 px-1.5 rounded-xl font-extrabold uppercase flex items-center justify-center space-x-1 transition-all cursor-pointer h-8 text-[10.5px] tracking-tight ${
                     active 
                       ? 'bg-amber-600 text-white shadow-xs' 
                       : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
-                  <Icon className="w-2.5 h-2.5 flex-shrink-0" />
+                  <Icon className="w-3 h-3 flex-shrink-0" />
                   <span className="truncate">{tab.label}</span>
                 </button>
               );
@@ -390,7 +390,7 @@ export default function FleetCatalogScreen({
         {/* LEFT VERTICAL FILTER RAIL (Pure White Background, Internal Stepped Hierarchy) */}
         {/* ======================================================== */}
         <aside 
-          className="w-[84px] sm:w-32 md:w-44 lg:w-52 shrink-0 h-full bg-white border-r border-slate-200 flex flex-col py-2 pb-24 md:pb-8 space-y-1 overflow-y-auto no-scrollbar overscroll-contain"
+          className="w-[92px] sm:w-32 md:w-44 lg:w-52 shrink-0 h-full bg-white border-r border-slate-200 flex flex-col py-2 pb-24 md:pb-8 space-y-1 overflow-y-auto no-scrollbar overscroll-contain"
           style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
         >
           
@@ -435,8 +435,8 @@ export default function FleetCatalogScreen({
                 }`}>
                   <CarFront className="w-5 h-5" />
                 </div>
-                <span className="text-[9.5px] font-bold text-center leading-tight">All</span>
-                <span className="text-[8px] opacity-70">({allCount})</span>
+                <span className="text-[11px] font-bold text-center leading-tight">All</span>
+                <span className="text-[10px] opacity-70">({allCount})</span>
               </button>
             );
           })()}
@@ -526,10 +526,10 @@ export default function FleetCatalogScreen({
                 )}
 
                 {/* Option Label */}
-                <span className="text-[9px] font-bold text-center leading-tight line-clamp-2 px-0.5">
+                <span className="text-[11px] font-bold text-center leading-tight line-clamp-2 px-0.5">
                   {opt.split(' ')[0]}
                 </span>
-                <span className={`text-[8px] font-semibold ${isSel ? 'text-amber-700' : 'text-slate-400'}`}>
+                <span className={`text-[10px] font-semibold ${isSel ? 'text-amber-700' : 'text-slate-400'}`}>
                   ({count})
                 </span>
               </button>
@@ -546,25 +546,25 @@ export default function FleetCatalogScreen({
         >
           
           {/* SUB-HEADER: CATEGORY TITLE & 1-ON-1 VIDEO TOGGLE */}
-          <div className="bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1.5 flex items-center justify-between shadow-2xs">
+          <div className="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 flex items-center justify-between shadow-2xs">
             <div className="flex items-center space-x-1.5 min-w-0 pr-1">
-              <span className="text-[8.5px] font-black uppercase text-slate-700 tracking-tight truncate">
+              <span className="text-[11px] font-black uppercase text-slate-700 tracking-tight truncate">
                 {breadcrumbParts.length > 0 ? breadcrumbParts.join(' • ') : 'All Inventory'}
               </span>
-              <span className="text-[8.5px] font-bold text-slate-400 shrink-0">({finalFilteredCars.length} items)</span>
+              <span className="text-[11px] font-bold text-slate-400 shrink-0">({finalFilteredCars.length} items)</span>
             </div>
 
             {/* 1-on-1 Toggle Switch (Shortened label) */}
             <button
               type="button"
               onClick={() => setOnlyVideoCallable(!onlyVideoCallable)}
-              className={`px-2 py-0.5 rounded-full text-[8.5px] font-bold flex items-center space-x-1 cursor-pointer transition-all border shrink-0 ${
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center space-x-1 cursor-pointer transition-all border shrink-0 ${
                 onlyVideoCallable 
                   ? 'bg-amber-500 text-white border-amber-600 shadow-2xs' 
                   : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
               }`}
             >
-              <Video className="w-2.5 h-2.5" />
+              <Video className="w-3 h-3" />
               <span>1-on-1</span>
             </button>
           </div>
@@ -575,12 +575,12 @@ export default function FleetCatalogScreen({
           {finalFilteredCars.length === 0 ? (
             <div className="text-center py-12 bg-white rounded-2xl border border-slate-200 p-4 space-y-2 shadow-2xs">
               <CarFront className="w-8 h-8 text-slate-400 mx-auto" />
-              <h4 className="text-xs font-bold text-slate-800">No Vehicles Match Criteria</h4>
-              <p className="text-[10px] text-slate-500">Try resetting filters to explore all luxury models.</p>
+              <h4 className="text-sm font-bold text-slate-800">No Vehicles Match Criteria</h4>
+              <p className="text-xs text-slate-500">Try resetting filters to explore all luxury models.</p>
               <button
                 type="button"
                 onClick={handleResetAllFilters}
-                className="mt-1 px-3 py-1 bg-amber-600 text-white text-[10px] font-bold rounded-lg cursor-pointer shadow-xs"
+                className="mt-1 px-3.5 py-1.5 bg-amber-600 text-white text-xs font-bold rounded-lg cursor-pointer shadow-xs"
               >
                 Reset Filters
               </button>
@@ -606,8 +606,8 @@ export default function FleetCatalogScreen({
 
                       {/* Top Badges */}
                       <div className="absolute top-1.5 left-1.5 flex items-center space-x-1">
-                        <span className="px-1.5 py-0.2 rounded bg-white/95 backdrop-blur-md text-[8px] font-bold text-emerald-800 border border-emerald-200 flex items-center space-x-0.5 shadow-2xs">
-                          <ShieldCheck className="w-2.5 h-2.5 text-emerald-600" />
+                        <span className="px-1.5 py-0.5 rounded bg-white/95 backdrop-blur-md text-[10px] font-bold text-emerald-800 border border-emerald-200 flex items-center space-x-0.5 shadow-2xs">
+                          <ShieldCheck className="w-3 h-3 text-emerald-600" />
                           <span>{car.inspectionScore || 99}</span>
                         </span>
 
@@ -618,10 +618,10 @@ export default function FleetCatalogScreen({
                               e.stopPropagation();
                               onStartLiveTour(car);
                             }}
-                            className="p-0.5 px-1 rounded bg-amber-500 hover:bg-amber-600 text-white text-[8px] font-bold flex items-center space-x-0.5 shadow-2xs cursor-pointer" 
+                            className="px-1.5 py-0.5 rounded bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold flex items-center space-x-0.5 shadow-2xs cursor-pointer" 
                             title="1-on-1 Call Ready"
                           >
-                            <Video className="w-2 h-2" />
+                            <Video className="w-2.5 h-2.5" />
                             <span>Live</span>
                           </button>
                         )}
@@ -633,43 +633,43 @@ export default function FleetCatalogScreen({
                           e.stopPropagation();
                           onToggleSave(car.id);
                         }}
-                        className="absolute top-1.5 right-1.5 p-1 rounded-full bg-white/90 backdrop-blur-md text-slate-800 border border-slate-200 shadow-2xs cursor-pointer hover:scale-105 transition-transform"
+                        className="absolute top-1.5 right-1.5 p-1.5 rounded-full bg-white/90 backdrop-blur-md text-slate-800 border border-slate-200 shadow-2xs cursor-pointer hover:scale-105 transition-transform"
                       >
                         <Bookmark
-                          className={`w-2.5 h-2.5 ${isSaved ? 'fill-amber-600 text-amber-600' : 'text-slate-500'}`}
+                          className={`w-3 h-3 ${isSaved ? 'fill-amber-600 text-amber-600' : 'text-slate-500'}`}
                         />
                       </button>
 
                       {/* Mileage / Spec overlay */}
-                      <div className="absolute bottom-1 right-1 px-1 py-0.2 rounded bg-black/60 backdrop-blur-xs text-[7.5px] font-mono text-white font-medium">
+                      <div className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-xs text-[9.5px] font-mono text-white font-medium">
                         {car.mileage?.toLocaleString()} {car.mileageUnit || 'km'}
                       </div>
                     </div>
 
                     {/* Card Content (NO Explore button - clean, compact and clickable) */}
-                    <div className="p-2 flex-1 flex flex-col justify-between space-y-1.5">
+                    <div className="p-2.5 flex-1 flex flex-col justify-between space-y-1.5">
                       <div>
                         {/* Body Style & Fuel Tags */}
                         <div className="flex items-center space-x-1">
-                          <span className="text-[7.5px] font-black uppercase tracking-wider px-1 py-0.2 rounded bg-slate-100 text-slate-700 truncate">
+                          <span className="text-[9.5px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 truncate">
                             {getCarBodyType(car)}
                           </span>
-                          <span className="text-[7.5px] font-black uppercase tracking-wider px-1 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200 truncate">
+                          <span className="text-[9.5px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 truncate">
                             {getCarFuelType(car)}
                           </span>
                         </div>
 
                         {/* Car Name - Full Title */}
-                        <h3 className="text-[10px] font-extrabold text-slate-900 font-cinzel leading-tight mt-1">
+                        <h3 className="text-[11px] font-extrabold text-slate-900 font-cinzel leading-tight mt-1.5">
                           {car.year} {car.make}
                         </h3>
-                        <p className="text-[10px] font-black text-slate-800 leading-snug mt-0.5">
+                        <p className="text-xs font-black text-slate-800 leading-snug mt-0.5">
                           {car.model}
                         </p>
                       </div>
 
                       <div className="pt-1 border-t border-slate-100">
-                        <p className="text-[11px] font-black text-amber-700">
+                        <p className="text-sm font-black text-amber-700">
                           {formatINR(car.price)}
                         </p>
                       </div>

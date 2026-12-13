@@ -1035,10 +1035,10 @@ export default function TradeRequestsManagement({ socket }) {
         </div>
       )}
 
-      {/* Media Inspection Modal */}
+      {/* Media Inspection Full Page */}
       {selectedMedia && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 animate-fadeIn">
-          <div className="relative max-w-4xl max-h-[90vh] bg-slate-950 rounded-3xl p-4 border border-slate-800 shadow-2xl space-y-3">
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-950 p-2 sm:p-6 animate-fadeIn">
+          <div className="relative w-full h-full flex flex-col items-center justify-center p-2 space-y-3">
             <button
               type="button"
               onClick={() => setSelectedMedia(null)}

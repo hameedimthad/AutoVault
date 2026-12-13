@@ -403,7 +403,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC] text-slate-900 overflow-x-hidden">
+    <div className="flex h-[100dvh] bg-[#F8FAFC] text-slate-900 overflow-hidden">
       {/* Sidebar (Sticky Desktop + Slide-over Mobile/Tablet Drawer) */}
       <Sidebar
         currentTab={currentTab}
@@ -425,7 +425,7 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         <Header
           onOpenCallDesk={() => setCurrentTab('video-desk')}
           notificationCount={notifications.length}
@@ -442,7 +442,7 @@ export default function App() {
           onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
         />
 
-        <main className={`flex-1 ${currentTab === 'concierge-chat' ? 'overflow-hidden flex flex-col' : 'pb-16'}`}>
+        <main className={`flex-1 overflow-x-hidden ${currentTab === 'concierge-chat' ? 'overflow-hidden flex flex-col' : 'overflow-y-auto pb-16'}`}>
           {currentTab === 'dashboard' && (
             <DashboardOverview
               stats={stats}

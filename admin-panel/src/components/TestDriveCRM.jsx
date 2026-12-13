@@ -615,10 +615,10 @@ const [filterStatus, setFilterStatus] = useState('all');
         </div>
       )}
 
-      {/* DEFINE DAILY TIME SLOTS MODAL (SPLIT TIME BUILDER WITH CHECKBOXES) */}
+      {/* DEFINE DAILY TIME SLOTS FULL PAGE */}
       {isSlotModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-2xl bg-white rounded-3xl p-6 border border-slate-200 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto no-scrollbar">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+          <div className="w-full h-full max-w-4xl mx-auto bg-white p-4 sm:p-6 space-y-4 overflow-y-auto no-scrollbar flex-1">
             {/* Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div className="flex items-center space-x-2.5">

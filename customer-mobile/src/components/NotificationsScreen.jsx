@@ -68,7 +68,7 @@ export default function NotificationsScreen({
                   }`}>
                     {isNewArrival ? 'Showroom Fleet' : 'Concierge Service'}
                   </span>
-                  <span className="text-[9px] text-slate-400 font-semibold">
+                  <span className="text-[10px] text-slate-400 font-semibold">
                     {new Date(n.sentAt).toLocaleDateString()}
                   </span>
                 </div>

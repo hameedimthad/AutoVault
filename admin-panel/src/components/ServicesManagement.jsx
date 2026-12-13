@@ -1582,8 +1582,8 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
 
       {/* MODAL: CAPTURE CUSTOMER SERVICE (Customer Name, Phone, Service Opted, Vehicle, Completed Status) */}
       {isCaptureModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-xl bg-white rounded-3xl p-6 border border-slate-200 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto no-scrollbar">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+          <div className="w-full h-full max-w-3xl mx-auto bg-white p-4 sm:p-6 space-y-5 overflow-y-auto no-scrollbar flex-1">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div>
                 <h3 className="text-base font-extrabold text-slate-900 font-cinzel">
@@ -1945,8 +1945,8 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
         </div>
       )}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-2xl bg-white rounded-3xl p-6 border border-slate-200 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto no-scrollbar">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+          <div className="w-full h-full max-w-4xl mx-auto bg-white p-4 sm:p-6 space-y-5 overflow-y-auto no-scrollbar flex-1">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div>
                 <h3 className="text-base font-extrabold text-slate-900 font-cinzel">
@@ -2361,8 +2361,8 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
 
       {/* DELETE CONFIRMATION MODAL */}
       {deleteConfirmId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-sm bg-white rounded-3xl p-6 border border-slate-200 shadow-2xl space-y-4 text-center">
+        <div className="fixed inset-0 z-50 bg-white flex items-center justify-center p-4 sm:p-6 animate-fadeIn">
+          <div className="w-full max-w-sm bg-white p-4 space-y-4 text-center">
             <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
               <AlertCircle className="w-6 h-6" />
             </div>
@@ -2394,8 +2394,8 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
 
       {/* VIDEO PREVIEW MODAL */}
       {activeVideoModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-lg bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-800 space-y-3 p-4">
+        <div className="fixed inset-0 z-50 flex flex-col justify-center p-2 sm:p-6 bg-slate-950 animate-fadeIn">
+          <div className="w-full max-w-5xl mx-auto bg-slate-950 space-y-3 p-2 sm:p-4">
             <div className="flex items-center justify-between text-white pb-2 border-b border-slate-800">
               <h4 className="text-xs font-bold font-cinzel">{activeVideoModal.title}</h4>
               <button
@@ -2420,8 +2420,8 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
 
       {/* CATEGORY HEADINGS EDIT MODAL */}
       {isCategoryModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+          <div className="w-full h-full bg-white overflow-hidden flex flex-col">
             <div className="p-6 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-bold text-slate-900 font-cinzel">Customize Category Headings & Subtitles</h3>
@@ -2515,8 +2515,8 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
 
       {/* CONFIGURE SLOT DURATIONS MODAL */}
       {isSlotConfigModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-xl bg-white rounded-3xl p-6 border border-slate-200 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto no-scrollbar">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+          <div className="w-full h-full max-w-3xl mx-auto bg-white p-4 sm:p-6 space-y-4 overflow-y-auto no-scrollbar flex-1">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div className="flex items-center space-x-2.5">
                 <SlidersHorizontal className="w-5 h-5 text-amber-600" />
@@ -2685,8 +2685,8 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
 
       {/* ADD FACILITY BAY MODAL */}
       {isAddBayModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-md bg-white rounded-3xl p-6 border border-slate-200 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+          <div className="w-full h-full max-w-2xl mx-auto bg-white p-4 sm:p-6 space-y-4 overflow-y-auto flex-1">
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <h3 className="text-base font-extrabold text-slate-900 font-cinzel">
                 Add New Facility Bay

@@ -321,10 +321,10 @@ const fetchVideoSlots = async () => {
   if (!isOpen || !car) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-      <div className="w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-2xl max-h-[90vh] overflow-y-auto no-scrollbar">
+    <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+      <div className="w-full h-full bg-white overflow-y-auto no-scrollbar max-w-2xl mx-auto">
         {/* Header */}
-        <div className="sticky top-0 z-10 bg-white rounded-t-3xl sm:rounded-t-3xl px-6 pt-6 pb-3 border-b border-slate-100">
+        <div className="sticky top-0 z-10 bg-white px-6 pt-6 pb-3 border-b border-slate-100">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-extrabold text-slate-900">
               Schedule 1-on-1 Video Tour

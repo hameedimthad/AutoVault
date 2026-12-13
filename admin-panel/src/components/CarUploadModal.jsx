@@ -614,8 +614,8 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-4xl bg-white border border-slate-200 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden my-2 sm:my-6 max-h-[94dvh] flex flex-col">
+    <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden">
+      <div className="relative w-full h-full bg-white flex flex-col overflow-hidden">
         {/* Modal Header */}
         <div className="px-4 sm:px-8 py-4 sm:py-5 border-b border-slate-100 flex items-start sm:items-center justify-between gap-3 bg-gradient-to-r from-amber-50/70 to-white shrink-0">
           <div className="flex items-start sm:items-center space-x-3 min-w-0">

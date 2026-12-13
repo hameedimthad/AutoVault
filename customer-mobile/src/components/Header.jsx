@@ -134,31 +134,31 @@ export default function Header({
           )}
 
           {/* Quick Actions (Call, WhatsApp, Search & Notifications) */}
-          <div className="flex items-center space-x-1.5 shrink-0">
+          <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
             <a
               href={`tel:${(settings?.conciergePhone || '+91 98201 44820').replace(/[^\d+]/g, '')}`}
-              className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer flex items-center justify-center transition-colors shadow-2xs"
+              className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer flex items-center justify-center transition-colors shadow-2xs"
               title="Call Concierge"
             >
-              <Phone className="w-3.5 h-3.5 text-amber-600" />
+              <Phone className="w-4.5 h-4.5 md:w-5 md:h-5 text-amber-600" />
             </a>
             <a
               href={`https://wa.me/${(settings?.conciergeWhatsApp || '+91 98201 44820').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${settings?.brandName || 'AutoVault'}, I am interested in inquiring about your luxury cars.`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-600 cursor-pointer flex items-center justify-center transition-colors shadow-2xs"
+              className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-600 cursor-pointer flex items-center justify-center transition-colors shadow-2xs"
               title="WhatsApp Concierge"
             >
-              <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+              <MessageCircle className="w-4.5 h-4.5 md:w-5 md:h-5 text-emerald-600" />
             </a>
             <button
               onClick={onOpenNotifications}
-              className="relative w-7 h-7 md:w-8 md:h-8 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center transition-colors shadow-2xs"
+              className="relative w-9 h-9 md:w-10 md:h-10 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center transition-colors shadow-2xs"
               title="Notifications"
             >
-              <Bell className="w-3.5 h-3.5" />
+              <Bell className="w-4.5 h-4.5 md:w-5 md:h-5" />
               {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500 animate-pulse border border-white"></span>
+                <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse border border-white"></span>
               )}
             </button>
 
@@ -166,12 +166,12 @@ export default function Header({
             <button
               type="button"
               onClick={onOpenProfile}
-              className="relative w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-br from-amber-50 to-amber-100/80 border border-amber-300 text-amber-800 hover:text-amber-950 hover:bg-amber-100 cursor-pointer flex items-center justify-center transition-all shadow-2xs active:scale-95"
+              className="relative w-9 h-9 md:w-10 md:h-10 rounded-full bg-gradient-to-br from-amber-50 to-amber-100/80 border border-amber-300 text-amber-800 hover:text-amber-950 hover:bg-amber-100 cursor-pointer flex items-center justify-center transition-all shadow-2xs active:scale-95"
               title={currentUser ? `VIP Account: ${currentUser.name || 'Member'}` : 'Sign In / VIP Account'}
             >
-              <User className="w-3.5 h-3.5 text-amber-700" />
+              <User className="w-4.5 h-4.5 md:w-5 md:h-5 text-amber-700" />
               {currentUser && (
-                <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 border border-white"></span>
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border border-white"></span>
               )}
             </button>
           </div>
@@ -182,11 +182,11 @@ export default function Header({
       {isDropdownOpen && (
         <div 
           onClick={() => setIsDropdownOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3.5 sm:p-4 animate-fadeIn"
+          className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn"
         >
           <div 
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white rounded-[28px] sm:rounded-3xl border border-slate-200 shadow-2xl max-h-[80vh] sm:max-h-[84vh] flex flex-col overflow-hidden my-auto"
+            className="w-full h-full bg-white flex flex-col overflow-hidden max-w-2xl mx-auto"
           >
             {/* Fixed Sticky Header & State Filters */}
             <div className="p-5 pb-3.5 border-b border-slate-100 bg-white shrink-0 space-y-3 z-10">

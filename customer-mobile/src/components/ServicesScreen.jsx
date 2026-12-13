@@ -526,23 +526,23 @@ const fetchSlotAvailability = async () => {
       </div>
 
       {/* Category Overview Banner */}
-      <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-400/5 to-transparent border border-amber-200 flex items-center justify-between">
-        <div className="flex items-center space-x-2.5 min-w-0 flex-1 mr-3">
-          <div className="w-7 h-7 rounded-lg bg-amber-600 text-white flex items-center justify-center shadow-xs flex-shrink-0">
-            {activeCategory === 'car-wash' ? <Droplets className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
+      <div className="p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-400/5 to-transparent border border-amber-200 flex items-center justify-between">
+        <div className="flex items-center space-x-3 min-w-0 flex-1 mr-3">
+          <div className="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center shadow-xs flex-shrink-0">
+            {activeCategory === 'car-wash' ? <Droplets className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="text-xs font-extrabold text-slate-900 font-cinzel leading-snug">
+            <h3 className="text-sm font-extrabold text-slate-900 font-cinzel leading-snug">
               {categoryConfig[activeCategory]?.title || (activeCategory === 'car-wash' ? 'Touchless Foam & Pressure Washes' : '9H Ceramic, PPF & Leather Spas')}
             </h3>
-            <p className="text-[10px] text-slate-500 font-medium truncate">
+            <p className="text-xs text-slate-500 font-medium truncate">
               {categoryConfig[activeCategory]?.subtitle || (activeCategory === 'car-wash' 
                 ? 'pH-neutral chemicals, deionized pure water & scratch-free drying'
                 : 'Paint correction, infrared curing & certified laboratory clean bays')}
             </p>
           </div>
         </div>
-        <span className="text-[11px] font-bold text-amber-700 font-mono whitespace-nowrap flex-shrink-0">
+        <span className="text-xs font-bold text-amber-700 font-mono whitespace-nowrap flex-shrink-0">
           {currentServices.length} Packages
         </span>
       </div>
@@ -566,20 +566,20 @@ const fetchSlotAvailability = async () => {
               
               {/* Duration badge */}
               <div className="absolute top-2 left-2">
-                <span className="px-1.5 py-0.5 rounded-md bg-black/60 backdrop-blur-md text-[8px] font-bold text-white uppercase flex items-center space-x-1 border border-white/20">
-                  <Clock className="w-2.5 h-2.5 text-amber-400" />
+                <span className="px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-md text-[10px] font-bold text-white uppercase flex items-center space-x-1 border border-white/20">
+                  <Clock className="w-3 h-3 text-amber-400" />
                   <span>{service.duration}</span>
                 </span>
               </div>
             </div>
 
             {/* 2. Service Name & 3. Book Appointment Button */}
-            <div className="p-2.5 flex-1 flex flex-col justify-between space-y-2">
+            <div className="p-3 flex-1 flex flex-col justify-between space-y-2.5">
               <div>
-                <h4 className="text-[10px] font-extrabold text-slate-900 font-cinzel leading-snug">
+                <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 font-cinzel leading-snug">
                   {service.title}
                 </h4>
-                <p className="text-[10px] font-black text-amber-700 mt-1">
+                <p className="text-sm font-black text-amber-700 mt-1">
                   {formatINR(service.price)}
                 </p>
               </div>
@@ -591,9 +591,9 @@ const fetchSlotAvailability = async () => {
                   e.stopPropagation();
                   handleOpenBooking(service);
                 }}
-                className="w-full bg-amber-600 hover:bg-amber-700 active:scale-95 text-white py-1.5 px-2 rounded-xl text-[9px] font-bold uppercase tracking-wider flex items-center justify-center space-x-1 shadow-xs transition-all cursor-pointer"
+                className="w-full bg-amber-600 hover:bg-amber-700 active:scale-95 text-white py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider flex items-center justify-center space-x-1 shadow-xs transition-all cursor-pointer"
               >
-                <Calendar className="w-3 h-3" />
+                <Calendar className="w-3.5 h-3.5" />
                 <span>Book Appointment</span>
               </button>
             </div>
@@ -602,12 +602,12 @@ const fetchSlotAvailability = async () => {
       </div>
 
       {/* Facility Clean-Bay Assurance Strip */}
-      <div className="p-3 bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
+      <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-2.5">
         <div className="flex items-center space-x-2">
           <ShieldCheck className="w-4 h-4 text-amber-600" />
-          <h4 className="text-xs font-bold text-slate-900 font-cinzel">AutoVault Studio Guarantee</h4>
+          <h4 className="text-sm font-bold text-slate-900 font-cinzel">AutoVault Studio Guarantee</h4>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[10px] sm:text-xs text-slate-600 font-medium">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-xs text-slate-600 font-medium">
           <div className="flex items-center space-x-1.5">
             <Check className="w-3 h-3 text-emerald-600 flex-shrink-0" />
             <span>0-TDS Spotless Pure Water</span>
@@ -629,10 +629,10 @@ const fetchSlotAvailability = async () => {
 
       {/* SERVICE DETAIL MODAL (Photo, Video & Text Only) */}
       {detailService && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-lg bg-white rounded-t-[32px] sm:rounded-[32px] border border-slate-200 shadow-2xl max-h-[90vh] overflow-y-auto no-scrollbar">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+          <div className="w-full h-full bg-white overflow-y-auto no-scrollbar max-w-2xl mx-auto">
             {/* Header */}
-            <div className="sticky top-0 z-10 bg-white rounded-t-[32px] sm:rounded-t-[32px] px-5 pt-5 pb-3 border-b border-slate-200">
+            <div className="sticky top-0 z-10 bg-white px-5 pt-5 pb-3 border-b border-slate-200">
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">
@@ -730,8 +730,8 @@ const fetchSlotAvailability = async () => {
 
       {/* VIDEO MODAL */}
       {activeVideoModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-md bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-800 space-y-3 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900 animate-fadeIn">
+          <div className="w-full max-w-2xl bg-slate-900 overflow-hidden space-y-3 p-4">
             <div className="flex items-center justify-between text-white pb-2 border-b border-slate-800">
               <h4 className="text-xs font-bold font-cinzel">{activeVideoModal.title}</h4>
               <button
@@ -759,10 +759,10 @@ const fetchSlotAvailability = async () => {
 
       {/* BOOKING APPOINTMENT MODAL (Dedicated Booking Window with Calendar) */}
       {bookingService && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-lg bg-white rounded-t-[32px] sm:rounded-[32px] border border-slate-200 shadow-2xl max-h-[90vh] overflow-y-auto no-scrollbar">
+        <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+          <div className="w-full h-full bg-white overflow-y-auto no-scrollbar max-w-2xl mx-auto">
             {/* Header */}
-            <div className="sticky top-0 z-10 bg-white rounded-t-[32px] sm:rounded-t-[32px] px-5 pt-5 pb-3 border-b border-slate-200">
+            <div className="sticky top-0 z-10 bg-white px-5 pt-5 pb-3 border-b border-slate-200">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-extrabold text-slate-900 leading-tight">
                   {bookingService.category === 'car-wash' ? 'Car Wash Appointment' : 'Detailing Studio Appointment'}

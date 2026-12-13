@@ -345,7 +345,7 @@ export default function OnlineMarketScreen({
           <div className="grid grid-cols-2 gap-2 pt-1 animate-fadeIn">
             {/* Year Dropdown */}
             <div className="relative">
-              <label className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
                 Year
               </label>
               <div className="relative">
@@ -369,7 +369,7 @@ export default function OnlineMarketScreen({
 
             {/* Kilometers (KM) Dropdown */}
             <div className="relative">
-              <label className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
                 Kilometers
               </label>
               <div className="relative">
@@ -391,7 +391,7 @@ export default function OnlineMarketScreen({
 
             {/* Price Dropdown */}
             <div className="relative">
-              <label className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
                 Price Range
               </label>
               <div className="relative">
@@ -414,7 +414,7 @@ export default function OnlineMarketScreen({
 
             {/* Number of Owners Dropdown */}
             <div className="relative">
-              <label className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
                 No. of Owners
               </label>
               <div className="relative">

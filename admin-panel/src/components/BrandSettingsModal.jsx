@@ -543,16 +543,8 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
   };
 
   return (
-    <div className={`fixed inset-0 z-50 animate-fadeIn flex items-center justify-center ${
-      isFullscreen 
-        ? 'p-2 sm:py-4 sm:px-5 md:py-6 md:px-8 bg-slate-900/60 backdrop-blur-xs' 
-        : 'p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs'
-    }`}>
-      <div className={`bg-white flex flex-col overflow-hidden transition-all duration-200 ${
-        isFullscreen
-          ? 'w-full h-full max-w-[98vw] max-h-[96vh] rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xl'
-          : 'relative w-full max-w-5xl rounded-3xl border border-slate-200 shadow-2xl max-h-[92vh]'
-      }`}>
+    <div className="fixed inset-0 z-50 animate-fadeIn bg-white flex flex-col overflow-hidden">
+      <div className="w-full h-full bg-white flex flex-col overflow-hidden">
         {/* Modal Header */}
         <div className="px-6 py-4.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between flex-shrink-0">
           <div className="flex items-center space-x-3">

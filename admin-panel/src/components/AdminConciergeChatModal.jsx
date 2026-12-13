@@ -119,8 +119,8 @@ export default function AdminConciergeChatModal({ isOpen, onClose, socket, admin
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-      <div className="w-full max-w-2xl bg-white rounded-3xl border border-slate-200 shadow-2xl flex flex-col h-[650px] overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+      <div className="w-full h-full bg-white flex flex-col overflow-hidden">
         
         {/* Header */}
         <div className="p-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800 shrink-0">

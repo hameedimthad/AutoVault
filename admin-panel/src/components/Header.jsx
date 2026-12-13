@@ -14,7 +14,7 @@ export default function Header({
   onOpenMobileMenu
 }) {
   return (
-    <header className="h-14 sm:h-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-2.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sticky top-0 z-20 shadow-xs">
+    <header className="h-14 sm:h-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-2.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 shrink-0 sticky top-0 z-30 shadow-xs">
       {/* Mobile Menu Trigger + Brand / Portal Indicator */}
       <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
         {onOpenMobileMenu && (

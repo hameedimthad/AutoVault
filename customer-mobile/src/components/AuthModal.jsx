@@ -518,8 +518,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, settings, de
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-      <div className="relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+      <div className="relative w-full h-full bg-white p-6 sm:p-8 space-y-5 overflow-y-auto max-w-xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center space-x-2.5">
@@ -1062,8 +1062,8 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess, settings, de
 
         {/* Apple Face ID Scanning Overlay HUD */}
         {isFaceIdScanning && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md animate-fadeIn p-4">
-            <div className="w-full max-w-xs bg-slate-900 text-white rounded-3xl p-7 border border-slate-700/80 shadow-2xl flex flex-col items-center text-center space-y-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 animate-fadeIn p-6">
+            <div className="w-full max-w-sm bg-slate-900 text-white p-7 flex flex-col items-center text-center space-y-4">
               <div className="relative w-24 h-24 flex items-center justify-center">
                 <div className={`w-20 h-20 rounded-2xl border-2 transition-all flex items-center justify-center ${
                   faceIdSuccess 
