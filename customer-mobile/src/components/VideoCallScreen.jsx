@@ -6,7 +6,8 @@ import {
   MicOff, 
   PhoneOff, 
   SwitchCamera, 
-  Sparkles 
+  Sparkles,
+  Volume2
 } from 'lucide-react';
 import { formatINR } from '../utils/format';
 
@@ -15,6 +16,7 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [isFrontCamera, setIsFrontCamera] = useState(true);
   const [remoteConnected, setRemoteConnected] = useState(false);
+  const [needsAudioUnlock, setNeedsAudioUnlock] = useState(false);
   const [callDuration, setCallDuration] = useState(0);
 
   const localVideoRef = useRef(null);
@@ -46,14 +48,20 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
     const remoteStream = new MediaStream();
     remoteStreamRef.current = remoteStream;
 
-    const attachAndPlay = (videoEl, stream) => {
+    const attachAndPlay = (videoEl, stream, isRemote = false) => {
       if (!videoEl || !stream) return;
       if (videoEl.srcObject !== stream) {
         videoEl.srcObject = stream;
       }
       const p = videoEl.play?.();
       if (p && typeof p.catch === 'function') {
-        p.catch(() => {});
+        p.catch(() => {
+          if (isRemote) {
+            videoEl.muted = true;
+            videoEl.play?.().catch(() => {});
+            setNeedsAudioUnlock(true);
+          }
+        });
       }
     };
 
@@ -209,14 +217,14 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
             remoteStream.addTrack(track);
           }
           const incomingStream = event.streams?.[0] || remoteStream;
-          attachAndPlay(remoteVideoRef.current, incomingStream);
+          attachAndPlay(remoteVideoRef.current, incomingStream, true);
           setRemoteConnected(true);
         };
 
         pc.onconnectionstatechange = () => {
           if (pc.connectionState === 'connected') {
             setRemoteConnected(true);
-            attachAndPlay(remoteVideoRef.current, remoteVideoRef.current?.srcObject || remoteStream);
+            attachAndPlay(remoteVideoRef.current, remoteVideoRef.current?.srcObject || remoteStream, true);
           } else if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
             setRemoteConnected(false);
           }
@@ -416,6 +424,22 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
       </div>
 
       {/* Pure High-Definition In-Call Controls Toolbar (No Chat) */}
+      {needsAudioUnlock && (
+        <button
+          type="button"
+          onClick={() => {
+            if (remoteVideoRef.current) {
+              remoteVideoRef.current.muted = false;
+              remoteVideoRef.current.play?.().catch(() => {});
+            }
+            setNeedsAudioUnlock(false);
+          }}
+          className="absolute bottom-28 left-1/2 -translate-x-1/2 z-30 flex items-center space-x-2 px-4 py-2 rounded-full bg-amber-500 text-slate-950 font-bold text-xs shadow-2xl animate-bounce cursor-pointer"
+        >
+          <Volume2 className="w-4 h-4" />
+          <span>Tap to Unmute Audio</span>
+        </button>
+      )}
       <div className="absolute bottom-8 left-4 right-4 z-20 flex items-center justify-center space-x-4 bg-white/90 backdrop-blur-xl border border-slate-200 py-3.5 px-6 rounded-3xl shadow-2xl max-w-xs mx-auto">
         <button
           onClick={toggleMic}

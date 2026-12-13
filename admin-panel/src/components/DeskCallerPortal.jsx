@@ -19,7 +19,9 @@ import {
   Phone,
   Mail,
   Check,
-  AlertCircle
+  AlertCircle,
+  SwitchCamera,
+  Volume2
 } from 'lucide-react';
 import { formatINR, API_BASE_URL } from '../utils/format';
 
@@ -36,7 +38,9 @@ export default function DeskCallerPortal({
   const [incomingLiveCall, setIncomingLiveCall] = useState(null);
   const [micEnabled, setMicEnabled] = useState(true);
   const [videoEnabled, setVideoEnabled] = useState(true);
+  const [isFrontCamera, setIsFrontCamera] = useState(true);
   const [remoteConnected, setRemoteConnected] = useState(false);
+  const [needsAudioUnlock, setNeedsAudioUnlock] = useState(false);
 
   const localVideoRef = useRef(null);
   const remoteVideoRef = useRef(null);
@@ -108,14 +112,20 @@ export default function DeskCallerPortal({
     };
   }, []);
 
-  const attachAndPlay = (videoEl, stream) => {
+  const attachAndPlay = (videoEl, stream, isRemote = false) => {
     if (!videoEl || !stream) return;
     if (videoEl.srcObject !== stream) {
       videoEl.srcObject = stream;
     }
     const p = videoEl.play?.();
     if (p && typeof p.catch === 'function') {
-      p.catch(() => {});
+      p.catch(() => {
+        if (isRemote) {
+          videoEl.muted = true;
+          videoEl.play?.().catch(() => {});
+          setNeedsAudioUnlock(true);
+        }
+      });
     }
   };
 
@@ -124,6 +134,7 @@ export default function DeskCallerPortal({
     setIncomingLiveCall(null);
     setActiveAppointment(appointment);
     setRemoteConnected(false);
+    setNeedsAudioUnlock(false);
     setInCall(true);
 
     const callRoomId = appointment.roomId || `call-${appointment.id}`;
@@ -205,14 +216,14 @@ export default function DeskCallerPortal({
           remoteStream.addTrack(track);
         }
         const incomingStream = event.streams?.[0] || remoteStream;
-        attachAndPlay(remoteVideoRef.current, incomingStream);
+        attachAndPlay(remoteVideoRef.current, incomingStream, true);
         setRemoteConnected(true);
       };
 
       pc.onconnectionstatechange = () => {
         if (pc.connectionState === 'connected') {
           setRemoteConnected(true);
-          attachAndPlay(remoteVideoRef.current, remoteVideoRef.current?.srcObject || remoteStream);
+          attachAndPlay(remoteVideoRef.current, remoteVideoRef.current?.srcObject || remoteStream, true);
         } else if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
           setRemoteConnected(false);
         }
@@ -318,6 +329,7 @@ export default function DeskCallerPortal({
     cleanupMediaAndListeners();
     setInCall(false);
     setRemoteConnected(false);
+    setNeedsAudioUnlock(false);
     setActiveAppointment(null);
   };
 
@@ -328,6 +340,8 @@ export default function DeskCallerPortal({
         track.enabled = !track.enabled;
         setMicEnabled(track.enabled);
       }
+    } else {
+      setMicEnabled(!micEnabled);
     }
   };
 
@@ -338,6 +352,40 @@ export default function DeskCallerPortal({
         track.enabled = !track.enabled;
         setVideoEnabled(track.enabled);
       }
+    } else {
+      setVideoEnabled(!videoEnabled);
+    }
+  };
+
+  const flipCamera = async () => {
+    const nextIsFront = !isFrontCamera;
+    setIsFrontCamera(nextIsFront);
+    try {
+      const newStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: nextIsFront ? 'user' : 'environment' }
+      });
+      const newTrack = newStream.getVideoTracks()[0];
+      if (!newTrack) return;
+
+      if (localStreamRef.current) {
+        const oldTrack = localStreamRef.current.getVideoTracks()[0];
+        if (oldTrack) {
+          localStreamRef.current.removeTrack(oldTrack);
+          oldTrack.stop();
+        }
+        localStreamRef.current.addTrack(newTrack);
+        attachAndPlay(localVideoRef.current, localStreamRef.current);
+      }
+      if (peerConnectionRef.current) {
+        const videoSender = peerConnectionRef.current
+          .getSenders()
+          .find(s => s.track && s.track.kind === 'video');
+        if (videoSender) {
+          await videoSender.replaceTrack(newTrack);
+        }
+      }
+    } catch (err) {
+      console.warn('Switch camera warning:', err);
     }
   };
 
@@ -422,30 +470,11 @@ export default function DeskCallerPortal({
           </div>
         )}
 
-        {/* IN-CALL LIVE BROADCAST VIEWPORT (Shown when taking an assigned call) */}
+        {/* FULL-SCREEN IN-CALL LIVE BROADCAST VIEWPORT */}
         {inCall && activeAppointment && (
-          <div className="space-y-4 animate-fadeIn">
-            <div className="flex items-center justify-between bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700">
-              <div className="flex items-center space-x-2.5">
-                <span className="w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
-                <span className="text-xs font-bold text-amber-300 uppercase tracking-wider">
-                  Live 1-on-1 VIP Session with {activeAppointment.customerName}
-                </span>
-                <span className="text-xs text-slate-400">({activeAppointment.preferredTime})</span>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleEndCall(false)}
-                className="px-4 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase tracking-wider flex items-center space-x-1.5 shadow-md cursor-pointer"
-              >
-                <PhoneOff className="w-3.5 h-3.5" />
-                <span>End Call</span>
-              </button>
-            </div>
-
-            {/* Video Viewport */}
-            <div className="relative aspect-video rounded-3xl overflow-hidden bg-black border-2 border-slate-800 shadow-2xl flex items-center justify-center">
+          <div className="fixed inset-0 z-50 bg-slate-950 flex flex-col overflow-hidden select-none animate-fadeIn">
+            {/* Remote Fullscreen Video Stage */}
+            <div className="relative flex-1 w-full h-full flex items-center justify-center bg-black overflow-hidden">
               <video
                 ref={remoteVideoRef}
                 autoPlay
@@ -456,21 +485,49 @@ export default function DeskCallerPortal({
               />
 
               {!remoteConnected && (
-                <div className="relative z-10 text-center p-8 space-y-3">
-                  <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto">
+                <div className="relative z-10 text-center p-6 space-y-3 max-w-sm">
+                  <div className="w-20 h-20 rounded-full bg-slate-900 border border-amber-500/40 flex items-center justify-center mx-auto shadow-2xl">
                     <Video className="w-8 h-8 text-amber-400 animate-pulse" />
                   </div>
-                  <h3 className="text-base font-bold text-white font-cinzel">
-                    Broadcasting Live on {roomId}
+                  <h3 className="text-lg font-bold text-white font-cinzel">
+                    Broadcasting Live ({desk.id.toUpperCase()})
                   </h3>
-                  <p className="text-xs text-slate-400 max-w-sm">
-                    Client ({activeAppointment.customerName}) has been notified on mobile web app. Video connects automatically.
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    {activeAppointment.customerName || 'VIP Client'} has been notified on the app. Video connects automatically.
                   </p>
+                  <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-[11px] text-amber-300 font-bold">
+                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                    <span>Waiting for Client...</span>
+                  </div>
                 </div>
               )}
 
-              {/* Self Preview PIP */}
-              <div className="absolute top-4 right-4 w-44 aspect-video rounded-xl overflow-hidden border-2 border-amber-500/80 bg-slate-900 shadow-2xl z-20">
+              {/* Top Floating HUD (Client & Car Details) */}
+              <div
+                className="absolute left-3 sm:left-5 z-20 max-w-[60%] sm:max-w-xs"
+                style={{ top: 'max(0.75rem, env(safe-area-inset-top, 0px))' }}
+              >
+                <div className="p-3 rounded-2xl bg-slate-900/90 backdrop-blur-md border border-slate-700/80 text-white shadow-xl space-y-1">
+                  <div className="flex items-center space-x-1.5 text-xs font-bold font-cinzel">
+                    <span className={`w-2 h-2 rounded-full shrink-0 ${remoteConnected ? 'bg-emerald-400 animate-ping' : 'bg-red-500 animate-pulse'}`}></span>
+                    <span className="truncate">{activeAppointment.customerName || 'VIP Client'}</span>
+                  </div>
+                  <p className="text-[11px] text-amber-300 font-bold truncate">
+                    {activeAppointment.carTitle || `${activeCar.year || ''} ${activeCar.make || ''} ${activeCar.model || ''}`.trim() || 'VIP Showcase'}
+                  </p>
+                  <div className="flex items-center space-x-1.5 text-[10px] text-slate-300 font-mono">
+                    <span>{remoteConnected ? 'HD Video Active' : 'Waiting for Client'}</span>
+                    <span>•</span>
+                    <span className="text-amber-400 font-bold">{desk.id.toUpperCase()}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Self Preview PIP (Top Right) */}
+              <div
+                className="absolute right-3 sm:right-5 z-20 w-28 sm:w-44 aspect-[3/4] sm:aspect-video rounded-2xl overflow-hidden border-2 border-amber-400/80 bg-slate-900 shadow-2xl"
+                style={{ top: 'max(0.75rem, env(safe-area-inset-top, 0px))' }}
+              >
                 <video
                   ref={localVideoRef}
                   autoPlay
@@ -478,54 +535,76 @@ export default function DeskCallerPortal({
                   muted
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute bottom-1 left-2 text-[9px] bg-black/80 text-amber-400 px-1.5 py-0.5 rounded font-bold">
+                <div className="absolute bottom-1 left-1.5 text-[9px] bg-black/80 text-amber-300 px-1.5 py-0.5 rounded font-bold">
                   You ({desk.name.split(' ')[0]})
                 </div>
               </div>
 
-              {/* Status Pill */}
-              <div className="absolute bottom-4 left-4 z-20 flex items-center space-x-2 bg-black/80 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/10 text-white text-[11px] font-mono">
-                <span className={`w-2 h-2 rounded-full ${remoteConnected ? 'bg-emerald-400 animate-ping' : 'bg-amber-400'}`}></span>
-                <span>{remoteConnected ? 'HD Video Active' : 'Waiting for Client...'}</span>
-                <span>•</span>
-                <span className="text-amber-400 font-bold">{desk.id.toUpperCase()}</span>
-              </div>
-            </div>
-
-            {/* Media Controls Toolbar */}
-            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-800 border border-slate-700">
-              <div className="flex items-center space-x-2">
-                <CarFront className="w-4 h-4 text-amber-400" />
-                <span className="text-xs font-bold text-white font-cinzel">
-                  {activeCar.year} {activeCar.make} {activeCar.model}
-                </span>
-                <span className="text-xs text-amber-400 font-bold">
-                  {activeCar.price ? formatINR(activeCar.price) : ''}
-                </span>
-              </div>
-
-              <div className="flex items-center space-x-2">
+              {/* iOS Safari Unmute Fallback Pill */}
+              {needsAudioUnlock && (
                 <button
                   type="button"
-                  onClick={toggleMic}
-                  className={`p-2.5 rounded-xl border cursor-pointer ${
-                    micEnabled ? 'bg-slate-700 border-slate-600 text-white' : 'bg-red-950 border-red-500 text-red-400'
-                  }`}
-                  title={micEnabled ? 'Mute Mic' : 'Unmute Mic'}
+                  onClick={() => {
+                    if (remoteVideoRef.current) {
+                      remoteVideoRef.current.muted = false;
+                      remoteVideoRef.current.play?.().catch(() => {});
+                    }
+                    setNeedsAudioUnlock(false);
+                  }}
+                  className="absolute bottom-24 left-1/2 -translate-x-1/2 z-30 flex items-center space-x-2 px-4 py-2 rounded-full bg-amber-500 text-slate-950 font-bold text-xs shadow-2xl animate-bounce cursor-pointer"
                 >
-                  {micEnabled ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
+                  <Volume2 className="w-4 h-4" />
+                  <span>Tap to Unmute Audio</span>
                 </button>
+              )}
 
-                <button
-                  type="button"
-                  onClick={toggleVideo}
-                  className={`p-2.5 rounded-xl border cursor-pointer ${
-                    videoEnabled ? 'bg-slate-700 border-slate-600 text-white' : 'bg-red-950 border-red-500 text-red-400'
-                  }`}
-                  title={videoEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
-                >
-                  {videoEnabled ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
-                </button>
+              {/* Bottom Floating Controls Toolbar */}
+              <div
+                className="absolute left-4 right-4 z-20 flex items-center justify-center"
+                style={{ bottom: 'max(1.5rem, env(safe-area-inset-bottom, 0px))' }}
+              >
+                <div className="flex items-center space-x-2.5 sm:space-x-3.5 bg-slate-900/90 backdrop-blur-xl border border-slate-700/80 py-2.5 sm:py-3 px-3.5 sm:px-5 rounded-3xl shadow-2xl">
+                  <button
+                    type="button"
+                    onClick={toggleMic}
+                    className={`p-3 sm:p-3.5 rounded-full border transition-all cursor-pointer ${
+                      micEnabled ? 'bg-slate-800 border-slate-600 text-white' : 'bg-red-950 border-red-500 text-red-400'
+                    }`}
+                    title={micEnabled ? 'Mute Mic' : 'Unmute Mic'}
+                  >
+                    {micEnabled ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={toggleVideo}
+                    className={`p-3 sm:p-3.5 rounded-full border transition-all cursor-pointer ${
+                      videoEnabled ? 'bg-slate-800 border-slate-600 text-white' : 'bg-red-950 border-red-500 text-red-400'
+                    }`}
+                    title={videoEnabled ? 'Turn Off Camera' : 'Turn On Camera'}
+                  >
+                    {videoEnabled ? <Video className="w-5 h-5" /> : <VideoOff className="w-5 h-5" />}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={flipCamera}
+                    className="p-3 sm:p-3.5 rounded-full bg-slate-800 border border-slate-600 text-white hover:bg-slate-700 transition-all cursor-pointer"
+                    title="Switch Camera"
+                  >
+                    <SwitchCamera className="w-5 h-5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleEndCall(false)}
+                    className="px-4 sm:px-5 py-3 sm:py-3.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider flex items-center space-x-1.5 sm:space-x-2 shadow-xl shadow-red-600/30 transition-all cursor-pointer active:scale-95 whitespace-nowrap"
+                    title="End Call"
+                  >
+                    <PhoneOff className="w-5 h-5" />
+                    <span>End Call</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
