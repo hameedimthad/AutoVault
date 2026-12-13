@@ -1599,7 +1599,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
               <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                   <label className="text-sm font-extrabold text-slate-800 uppercase tracking-wider flex items-center space-x-2 font-cinzel">
-                    <Video className="w-4.5 h-4.5 text-amber-600 shrink-0" />
+                    <Video className="w-5 h-5 text-amber-600 shrink-0" />
                     <span>HD Walkaround Video</span>
                   </label>
                   <span className="text-xs text-amber-800 font-bold bg-amber-100 px-2.5 py-1 rounded-full self-start sm:self-auto">
@@ -1633,7 +1633,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                     disabled={isRecordingVideo}
                     className="w-full py-3.5 px-4 rounded-xl bg-white border border-slate-300 hover:border-amber-400 flex items-center justify-center space-x-2.5 text-sm font-bold text-slate-800 shadow-2xs transition-all cursor-pointer hover:bg-amber-50 disabled:opacity-50"
                   >
-                    <Camera className="w-4.5 h-4.5 text-red-600 shrink-0" />
+                    <Camera className="w-5 h-5 text-red-600 shrink-0" />
                     <span className="whitespace-nowrap">Record with Camera</span>
                   </button>
 
@@ -1647,7 +1647,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                     }}
                     className="w-full py-3.5 px-4 rounded-xl bg-white border border-slate-300 hover:border-amber-400 flex items-center justify-center space-x-2.5 text-sm font-bold text-slate-800 shadow-2xs transition-all cursor-pointer hover:bg-amber-50"
                   >
-                    <Upload className="w-4.5 h-4.5 text-blue-600 shrink-0" />
+                    <Upload className="w-5 h-5 text-blue-600 shrink-0" />
                     <span className="whitespace-nowrap">Upload Video from Device</span>
                   </button>
 
@@ -1659,7 +1659,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                     }}
                     className="w-full py-3.5 px-4 rounded-xl bg-white border border-slate-300 hover:border-amber-400 flex items-center justify-center space-x-2.5 text-sm font-bold text-amber-800 shadow-2xs transition-all cursor-pointer hover:bg-amber-50"
                   >
-                    <Film className="w-4.5 h-4.5 text-amber-600 shrink-0" />
+                    <Film className="w-5 h-5 text-amber-600 shrink-0" />
                     <span className="whitespace-nowrap">AutoVault Sample Clip</span>
                   </button>
                 </div>
@@ -1760,7 +1760,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                     }}
                     className="w-full py-3.5 px-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-bold text-sm flex items-center justify-center space-x-2.5 shadow-2xs hover:bg-amber-100 cursor-pointer"
                   >
-                    <Camera className="w-4.5 h-4.5 text-amber-700 shrink-0" />
+                    <Camera className="w-5 h-5 text-amber-700 shrink-0" />
                     <span className="whitespace-nowrap">Take Photo with Camera</span>
                   </button>
 
@@ -1773,7 +1773,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                     }}
                     className="w-full py-3.5 px-4 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 font-bold text-sm flex items-center justify-center space-x-2.5 shadow-2xs hover:bg-slate-200 cursor-pointer"
                   >
-                    <Upload className="w-4.5 h-4.5 text-blue-600 shrink-0" />
+                    <Upload className="w-5 h-5 text-blue-600 shrink-0" />
                     <span className="whitespace-nowrap">Upload Photos from Device</span>
                   </button>
                 </div>
@@ -1782,7 +1782,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                 <div className="pt-1 space-y-2">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/90">
                     <div className="flex items-start sm:items-center space-x-2.5">
-                      <Sparkles className="w-4.5 h-4.5 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
+                      <Sparkles className="w-5 h-5 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
                       <div>
                         <p className="text-sm font-bold text-amber-950">Vault Curated HD Asset Gallery</p>
                         <p className="text-xs text-amber-800 leading-relaxed">Add studio-grade luxury vehicle photos directly from the Vault</p>

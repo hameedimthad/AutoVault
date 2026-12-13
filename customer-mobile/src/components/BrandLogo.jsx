@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function BrandLogo({ settings, className = "h-5 sm:h-5.5 w-auto" }) {
+export default function BrandLogo({ settings, className = "h-5 sm:h-6 w-auto" }) {
   if (settings?.headerLogoUrl) {
     return (
       <img

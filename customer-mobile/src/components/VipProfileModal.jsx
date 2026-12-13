@@ -320,7 +320,7 @@ export default function VipProfileModal({
             className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
             title="Close window"
           >
-            <X className="w-4.5 h-4.5" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
@@ -334,7 +334,7 @@ export default function VipProfileModal({
                 <div className="relative shrink-0 mt-0.5">
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 via-amber-600 to-amber-700 p-0.5 shadow-md shadow-amber-500/20">
                     <div className="w-full h-full rounded-[10px] bg-slate-950 flex items-center justify-center text-amber-400">
-                      <User className="w-4.5 h-4.5 stroke-[2]" />
+                      <User className="w-5 h-5 stroke-[2]" />
                     </div>
                   </div>
                   <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center border-2 border-white shadow-xs">
@@ -532,7 +532,7 @@ export default function VipProfileModal({
                     ? 'bg-emerald-50 text-emerald-600 border-emerald-300/90 shadow-xs'
                     : 'bg-slate-100 text-slate-500 border-slate-200'
                 }`}>
-                  <ScanFace className="w-6.5 h-6.5 stroke-[2.2]" />
+                  <ScanFace className="w-7 h-7 stroke-[2.2]" />
                 </div>
 
                 <div className="min-w-0 flex-1">

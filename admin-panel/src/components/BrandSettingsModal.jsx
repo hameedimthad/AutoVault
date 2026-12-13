@@ -546,109 +546,100 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
     <div className="fixed inset-0 z-50 animate-fadeIn bg-white flex flex-col overflow-hidden">
       <div className="w-full h-full bg-white flex flex-col overflow-hidden">
         {/* Modal Header */}
-        <div className="px-6 py-4.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between flex-shrink-0">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-amber-700 text-white flex items-center justify-center shadow-md shadow-amber-500/20">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 flex-shrink-0">
+          <div className="flex items-center space-x-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-amber-700 text-white flex items-center justify-center shadow-md shadow-amber-500/20 shrink-0">
               <Sparkles className="w-5 h-5" />
             </div>
-            <div>
-              <h3 className="text-lg font-bold text-slate-900 font-cinzel">
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 font-cinzel leading-tight">
                 Dropdowns & Brand Master Suite
               </h3>
-              <p className="text-xs text-slate-500">
-                Define and customize Brands, Logos, Body Styles & all Dropdown options mapped to cars
+              <p className="text-[11px] sm:text-xs text-slate-500 leading-snug">
+                Brands, logos, body styles & app settings
               </p>
             </div>
           </div>
-          <div className="flex items-center space-x-1.5">
-            <button
-              type="button"
-              onClick={() => setIsFullscreen(!isFullscreen)}
-              className="text-slate-400 hover:text-slate-700 font-bold p-2 rounded-xl hover:bg-slate-200/60 cursor-pointer transition-colors"
-              title={isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
-            >
-              {isFullscreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
-            </button>
-            <button
-              onClick={onClose}
-              className="text-slate-400 hover:text-slate-700 font-bold p-2 rounded-xl hover:bg-slate-200/60 cursor-pointer transition-colors"
-              title="Close"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100 flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+            title="Close"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="flex items-center space-x-2 px-6 pt-3 border-b border-slate-200 bg-white overflow-x-auto no-scrollbar flex-shrink-0">
+        {/* Navigation Tabs (Wrapped clean pill bar for full mobile visibility) */}
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-2.5 border-b border-slate-200 bg-slate-50/70 flex-shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab('brands')}
-            className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-t-xl transition-all border-b-2 cursor-pointer flex items-center space-x-2 ${
+            className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wide rounded-xl transition-all border cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               activeTab === 'brands'
-                ? 'border-amber-600 text-amber-800 bg-amber-50/50'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+                ? 'bg-amber-600 border-amber-600 text-white shadow-sm'
+                : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:border-amber-300'
             }`}
           >
-            <Car className="w-3.5 h-3.5" />
-            <span>Brands & Logos ({brands.length})</span>
+            <Car className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span>Brands ({brands.length})</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('bodyTypes')}
-            className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-t-xl transition-all border-b-2 cursor-pointer flex items-center space-x-2 ${
+            className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wide rounded-xl transition-all border cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               activeTab === 'bodyTypes'
-                ? 'border-amber-600 text-amber-800 bg-amber-50/50'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+                ? 'bg-amber-600 border-amber-600 text-white shadow-sm'
+                : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:border-amber-300'
             }`}
           >
-            <Layers className="w-3.5 h-3.5" />
-            <span>Body Styles & Images ({fleetAttributes.bodyTypes?.length || 0})</span>
+            <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span>Body Styles ({fleetAttributes.bodyTypes?.length || 0})</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('powertrain')}
-            className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-t-xl transition-all border-b-2 cursor-pointer flex items-center space-x-2 ${
+            className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wide rounded-xl transition-all border cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               activeTab === 'powertrain'
-                ? 'border-amber-600 text-amber-800 bg-amber-50/50'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+                ? 'bg-amber-600 border-amber-600 text-white shadow-sm'
+                : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:border-amber-300'
             }`}
           >
-            <Cpu className="w-3.5 h-3.5" />
-            <span>Transmissions & Drivetrains</span>
+            <Cpu className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span>Drivetrains</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('registration')}
-            className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-t-xl transition-all border-b-2 cursor-pointer flex items-center space-x-2 ${
+            className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wide rounded-xl transition-all border cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               activeTab === 'registration'
-                ? 'border-amber-600 text-amber-800 bg-amber-50/50'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+                ? 'bg-amber-600 border-amber-600 text-white shadow-sm'
+                : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:border-amber-300'
             }`}
           >
-            <UserCheck className="w-3.5 h-3.5" />
+            <UserCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
             <span>Owners & States</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('appBrand')}
-            className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-t-xl transition-all border-b-2 cursor-pointer flex items-center space-x-2 ${
+            className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wide rounded-xl transition-all border cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               activeTab === 'appBrand'
-                ? 'border-amber-600 text-amber-800 bg-amber-50/50'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
+                ? 'bg-amber-600 border-amber-600 text-white shadow-sm'
+                : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:border-amber-300'
             }`}
           >
-            <Smartphone className="w-3.5 h-3.5" />
+            <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
             <span>App Branding</span>
           </button>
         </div>
 
         {/* Tab Body */}
-        <div className="px-6 md:px-8 py-5 md:py-6 overflow-y-auto space-y-6 flex-1 w-full">
+        <div className="px-3.5 sm:px-6 md:px-8 py-4 sm:py-6 overflow-y-auto space-y-4 sm:space-y-6 flex-1 w-full">
           {/* TAB 1: BRANDS & LOGOS */}
           {activeTab === 'brands' && (
             <div className="space-y-6">
@@ -782,9 +773,9 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm cursor-pointer flex items-center space-x-1.5"
+                    className="w-full sm:w-auto justify-center bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm cursor-pointer flex items-center space-x-1.5"
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus className="w-3.5 h-3.5 shrink-0" />
                     <span>Add Brand to Directory</span>
                   </button>
                 </div>
@@ -2684,14 +2675,14 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 px-6 md:px-8 bg-slate-50 border-t border-slate-200 flex items-center justify-between flex-shrink-0">
-          <span className="text-[11px] text-slate-500 font-medium">
-            All dropdown options and brand logos sync live to Admin Car Upload and Customer Mobile App.
+        <div className="px-4 sm:px-6 md:px-8 py-3 sm:py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3 flex-shrink-0">
+          <span className="text-[11px] text-slate-500 font-medium leading-snug">
+            Dropdown options & brand logos sync live.
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
+            className="px-4 sm:px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold uppercase tracking-wider cursor-pointer whitespace-nowrap shrink-0"
           >
             Close Master
           </button>

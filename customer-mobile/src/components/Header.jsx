@@ -63,7 +63,7 @@ export default function Header({
             <div className="flex flex-col justify-center min-w-0">
               {/* Brand Logo replacing plain text */}
               <div className="flex items-center space-x-1.5 py-0.5">
-                <BrandLogo settings={settings} className="h-5 sm:h-5.5 w-auto" />
+                <BrandLogo settings={settings} className="h-5 sm:h-6 w-auto" />
               </div>
 
               {/* Tagline appearing below the logo */}
@@ -137,26 +137,26 @@ export default function Header({
           <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
             <a
               href={`tel:${(settings?.conciergePhone || '+91 98201 44820').replace(/[^\d+]/g, '')}`}
-              className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer flex items-center justify-center transition-colors shadow-2xs"
+              className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer flex items-center justify-center transition-colors shadow-sm"
               title="Call Concierge"
             >
-              <Phone className="w-4.5 h-4.5 md:w-5 md:h-5 text-amber-600" />
+              <Phone className="w-5 h-5 text-amber-600 shrink-0" />
             </a>
             <a
               href={`https://wa.me/${(settings?.conciergeWhatsApp || '+91 98201 44820').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${settings?.brandName || 'AutoVault'}, I am interested in inquiring about your luxury cars.`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-600 cursor-pointer flex items-center justify-center transition-colors shadow-2xs"
+              className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-600 cursor-pointer flex items-center justify-center transition-colors shadow-sm"
               title="WhatsApp Concierge"
             >
-              <MessageCircle className="w-4.5 h-4.5 md:w-5 md:h-5 text-emerald-600" />
+              <MessageCircle className="w-5 h-5 text-emerald-600 shrink-0" />
             </a>
             <button
               onClick={onOpenNotifications}
-              className="relative w-9 h-9 md:w-10 md:h-10 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center transition-colors shadow-2xs"
+              className="relative w-9 h-9 md:w-10 md:h-10 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center transition-colors shadow-sm"
               title="Notifications"
             >
-              <Bell className="w-4.5 h-4.5 md:w-5 md:h-5" />
+              <Bell className="w-5 h-5 shrink-0" />
               {unreadCount > 0 && (
                 <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse border border-white"></span>
               )}
@@ -166,10 +166,10 @@ export default function Header({
             <button
               type="button"
               onClick={onOpenProfile}
-              className="relative w-9 h-9 md:w-10 md:h-10 rounded-full bg-gradient-to-br from-amber-50 to-amber-100/80 border border-amber-300 text-amber-800 hover:text-amber-950 hover:bg-amber-100 cursor-pointer flex items-center justify-center transition-all shadow-2xs active:scale-95"
+              className="relative w-9 h-9 md:w-10 md:h-10 rounded-full bg-gradient-to-br from-amber-50 to-amber-100/80 border border-amber-300 text-amber-800 hover:text-amber-950 hover:bg-amber-100 cursor-pointer flex items-center justify-center transition-all shadow-sm active:scale-95"
               title={currentUser ? `VIP Account: ${currentUser.name || 'Member'}` : 'Sign In / VIP Account'}
             >
-              <User className="w-4.5 h-4.5 md:w-5 md:h-5 text-amber-700" />
+              <User className="w-5 h-5 text-amber-700 shrink-0" />
               {currentUser && (
                 <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border border-white"></span>
               )}

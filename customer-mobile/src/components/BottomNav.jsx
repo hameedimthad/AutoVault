@@ -29,7 +29,7 @@ export default function BottomNav({ activeTab, setActiveTab, savedCount, enableO
             }`}
           >
             <div className="relative">
-              <Icon className={`w-5.5 h-5.5 ${isActive ? 'stroke-[2.4]' : 'stroke-[1.8]'}`} />
+              <Icon className={`w-[22px] h-[22px] ${isActive ? 'stroke-[2.4]' : 'stroke-[1.8]'}`} />
               {tab.badge && (
                 <span className="absolute -top-1.5 -right-2 w-4 h-4 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center">
                   {tab.badge}
