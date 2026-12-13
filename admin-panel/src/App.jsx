@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
@@ -21,6 +21,7 @@ import ConciergeChatDesk from './components/ConciergeChatDesk';
 import CustomerManagement from './components/CustomerManagement';
 import NotificationGatewaysManager from './components/NotificationGatewaysManager';
 import { API_BASE_URL, getSocketUrl, applyDocumentMeta } from './utils/format';
+import { initAudioUnlock, playMessageSound } from './utils/sound';
 
 export default function App() {
   const [adminUser, setAdminUser] = useState(() => {
@@ -45,6 +46,8 @@ export default function App() {
   const [isBrandSettingsOpen, setIsBrandSettingsOpen] = useState(false);
   const [isChatModalOpen, setIsChatModalOpen] = useState(false);
   const [chatClientPhone, setChatClientPhone] = useState(null);
+  const [unreadChatPhones, setUnreadChatPhones] = useState([]);
+  const seenChatMsgIdsRef = useRef(new Set());
   const [carToEdit, setCarToEdit] = useState(null);
   const [socket, setSocket] = useState(null);
   const [deskCallerId, setDeskCallerId] = useState(() => {
@@ -82,6 +85,7 @@ export default function App() {
   }, [settings?.brandName, settings?.adminSiteTitle, settings?.siteDescription, settings?.faviconUrl]);
 
   useEffect(() => {
+    initAudioUnlock();
     const newSocket = io(getSocketUrl(), {
       transports: ['polling', 'websocket']
     });
@@ -157,6 +161,24 @@ export default function App() {
       }
     });
 
+    // Listen for live customer concierge messages across all tabs (sound + live green dot)
+    newSocket.on('concierge-vip-chat-msg', (msg) => {
+      if (!msg || (!msg.text && !msg.message)) return;
+      const isCustomerMsg = msg.sender !== 'concierge' && msg.role !== 'concierge';
+      if (!isCustomerMsg) return;
+      if (msg.id && seenChatMsgIdsRef.current.has(msg.id)) return;
+      if (msg.id) seenChatMsgIdsRef.current.add(msg.id);
+
+      playMessageSound();
+      if (msg.clientPhone) {
+        setUnreadChatPhones(prev => (prev.includes(msg.clientPhone) ? prev : [...prev, msg.clientPhone]));
+      }
+    });
+
+    newSocket.on('concierge-chat-cleared', () => {
+      setUnreadChatPhones([]);
+    });
+
     fetchAllData();
 
     return () => {
@@ -167,7 +189,7 @@ export default function App() {
   const fetchAllData = async () => {
     try {
       const noStore = { cache: 'no-store' };
-      const [carsRes, inqRes, notifRes, statsRes, showroomsRes, settingsRes, srvRes, desksRes, tradeRes] = await Promise.all([
+      const [carsRes, inqRes, notifRes, statsRes, showroomsRes, settingsRes, srvRes, desksRes, tradeRes, chatRes] = await Promise.all([
         fetch(`${API_BASE_URL}/api/cars`, noStore).then(r => r.json()),
         fetch(`${API_BASE_URL}/api/inquiries`, noStore).then(r => r.json()),
         fetch(`${API_BASE_URL}/api/notifications`, noStore).then(r => r.json()),
@@ -176,7 +198,8 @@ export default function App() {
         fetch(`${API_BASE_URL}/api/settings`, noStore).then(r => r.json()).catch(() => ({ success: false })),
         fetch(`${API_BASE_URL}/api/service-bookings`, noStore).then(r => r.json()).catch(() => ({ success: false })),
         fetch(`${API_BASE_URL}/api/desks`, noStore).then(r => r.json()).catch(() => ({ success: false })),
-        fetch(`${API_BASE_URL}/api/trade-requests`, noStore).then(r => r.json()).catch(() => ({ success: false }))
+        fetch(`${API_BASE_URL}/api/trade-requests`, noStore).then(r => r.json()).catch(() => ({ success: false })),
+        fetch(`${API_BASE_URL}/api/concierge-chat/messages`, noStore).then(r => r.json()).catch(() => ({ success: false }))
       ]);
 
       if (carsRes.success) setCars(carsRes.data);
@@ -188,6 +211,19 @@ export default function App() {
       if (srvRes.success) setServiceBookings(srvRes.data);
       if (desksRes.success) setDeskList(desksRes.data);
       if (tradeRes.success && Array.isArray(tradeRes.data)) setTradeRequests(tradeRes.data);
+      if (chatRes.success && Array.isArray(chatRes.data)) {
+        const latestByPhone = new Map();
+        chatRes.data.forEach(m => {
+          if (m.clientPhone) latestByPhone.set(m.clientPhone, m);
+        });
+        const pendingPhones = [];
+        latestByPhone.forEach((m, phone) => {
+          if (m.sender !== 'concierge' && m.role !== 'concierge') {
+            pendingPhones.push(phone);
+          }
+        });
+        setUnreadChatPhones(pendingPhones);
+      }
     } catch (err) {
       console.error('Error fetching data from AutoVault API:', err);
     }
@@ -415,6 +451,7 @@ export default function App() {
         openTestDrivesCount={openTestDrivesCount}
         openServiceBookingsCount={openServiceBookingsCount}
         openTradeRequestsCount={openTradeRequestsCount}
+        hasLiveChatMessages={unreadChatPhones.length > 0}
         onOpenBrandSettings={() => {
           setIsMobileMenuOpen(false);
           setIsBrandSettingsOpen(true);
@@ -541,6 +578,9 @@ export default function App() {
               socket={socket}
               adminUser={adminUser}
               initialClientPhone={chatClientPhone}
+              unreadPhones={unreadChatPhones}
+              onMarkPhoneRead={(phone) => setUnreadChatPhones(prev => prev.filter(p => p !== phone))}
+              onClearUnread={() => setUnreadChatPhones([])}
             />
           )}
 

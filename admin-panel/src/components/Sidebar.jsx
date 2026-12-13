@@ -25,6 +25,7 @@ export default function Sidebar({
   openTestDrivesCount = 0,
   openServiceBookingsCount = 0,
   openTradeRequestsCount = 0,
+  hasLiveChatMessages = false,
   onOpenBrandSettings,
   settings,
   isOpen = false,
@@ -46,7 +47,7 @@ export default function Sidebar({
       id: 'concierge-chat', 
       label: 'VIP Concierge Chat Desk', 
       icon: MessageSquare, 
-      isLiveDot: true 
+      isLiveDot: hasLiveChatMessages 
     },
     { 
       id: 'customers', 

@@ -23,11 +23,19 @@ const QUICK_REPLIES = [
   "Our appraisal team is evaluating your trade-in submission."
 ];
 
-export default function ConciergeChatDesk({ socket, adminUser, initialClientPhone }) {
+export default function ConciergeChatDesk({
+  socket,
+  adminUser,
+  initialClientPhone,
+  unreadPhones = [],
+  onMarkPhoneRead,
+  onClearUnread
+}) {
   const [messages, setMessages] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [activeClientPhone, setActiveClientPhone] = useState(initialClientPhone || '');
   const [mobileShowThread, setMobileShowThread] = useState(Boolean(initialClientPhone));
+  const [readMsgIdByPhone, setReadMsgIdByPhone] = useState({});
   const [clientSearch, setClientSearch] = useState('');
   const [inputText, setInputText] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -146,6 +154,8 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
       const name = m.clientName || 'VIP Client';
       const text = m.text || m.message || '';
       const time = m.timestamp || m.time || '';
+      const isFromCustomer = m.sender !== 'concierge' && m.role !== 'concierge';
+      const msgKey = m.id || `${time}-${text}`;
 
       const existing = map.get(phone) || {
         name,
@@ -153,21 +163,30 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
         tier: 'VIP Black Card Tier',
         location: 'Mumbai - BKC Flagship',
         avatar: name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase(),
-        status: 'Online Now'
+        status: 'VIP Client'
       };
 
       existing.lastMessage = text;
       existing.lastTime = time;
+      existing.lastMessageKey = msgKey;
+      existing.isLastFromCustomer = isFromCustomer;
       map.set(phone, existing);
     });
 
-    let list = Array.from(map.values());
+    let list = Array.from(map.values()).map((c) => {
+      const hasUnreadSocket = unreadPhones.includes(c.phone);
+      const isPendingCustomer = Boolean(c.isLastFromCustomer && c.lastMessageKey && readMsgIdByPhone[c.phone] !== c.lastMessageKey);
+      return {
+        ...c,
+        hasLiveMessage: hasUnreadSocket || isPendingCustomer
+      };
+    });
     if (clientSearch.trim()) {
       const q = clientSearch.toLowerCase();
       list = list.filter(c => c.name.toLowerCase().includes(q) || c.phone.includes(q));
     }
     return list;
-  }, [customers, messages, clientSearch]);
+  }, [customers, messages, clientSearch, unreadPhones, readMsgIdByPhone]);
 
   const activeClient = useMemo(() => {
     if (clientsList.length === 0) return null;
@@ -205,6 +224,12 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
       const data = await res.json();
       if (data.success) {
         setInputText('');
+        if (activeClient?.phone) {
+          if (activeClient.lastMessageKey) {
+            setReadMsgIdByPhone(prev => ({ ...prev, [activeClient.phone]: activeClient.lastMessageKey }));
+          }
+          if (onMarkPhoneRead) onMarkPhoneRead(activeClient.phone);
+        }
       }
     } catch (err) {
       console.error('Failed to send message:', err);
@@ -218,6 +243,8 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
     try {
       await fetch(`${API_BASE_URL}/api/concierge-chat/clear`, { method: 'DELETE' });
       setMessages([]);
+      setReadMsgIdByPhone({});
+      if (onClearUnread) onClearUnread();
     } catch (err) {
       console.error('Failed to clear chat:', err);
     }
@@ -289,6 +316,10 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
                     onClick={() => {
                       setActiveClientPhone(client.phone);
                       setMobileShowThread(true);
+                      if (client.lastMessageKey) {
+                        setReadMsgIdByPhone(prev => ({ ...prev, [client.phone]: client.lastMessageKey }));
+                      }
+                      if (onMarkPhoneRead) onMarkPhoneRead(client.phone);
                     }}
                     className={`w-full p-3.5 rounded-2xl text-left transition-all flex items-center justify-between cursor-pointer ${
                       isSelected
@@ -309,7 +340,12 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
                           <h4 className="text-xs font-bold text-slate-900 truncate">
                             {client.name}
                           </h4>
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                          {client.hasLiveMessage && (
+                            <span
+                              className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"
+                              title="New message from customer"
+                            ></span>
+                          )}
                         </div>
                         <p className="text-[11px] text-slate-500 font-mono truncate">
                           {client.phone}
@@ -323,7 +359,13 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
                     </div>
 
                     <div className="flex flex-col items-end flex-shrink-0 ml-2">
-                      <span className="text-[9px] text-slate-400 font-medium">{client.lastTime || 'Live'}</span>
+                      {client.hasLiveMessage ? (
+                        <span className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
+                          {client.lastTime || 'Live'}
+                        </span>
+                      ) : client.lastTime ? (
+                        <span className="text-[10px] text-slate-400 font-medium">{client.lastTime}</span>
+                      ) : null}
                     </div>
                   </button>
                 );

@@ -25,6 +25,7 @@ import VipProfileModal from './components/VipProfileModal';
 import AppSplashScreen from './components/AppSplashScreen';
 import { Smartphone, Monitor, Video, Radio, MessageSquare, X } from 'lucide-react';
 import { API_BASE_URL, getSocketUrl, applyDocumentMeta } from './utils/format';
+import { initAudioUnlock, playMessageSound } from './utils/sound';
 
 export default function App() {
   const mainScrollRef = useRef(null);
@@ -82,6 +83,10 @@ export default function App() {
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authDefaultChannel, setAuthDefaultChannel] = useState('whatsapp');
   const [isConciergeChatOpen, setIsConciergeChatOpen] = useState(false);
+  const [hasUnreadConciergeMsg, setHasUnreadConciergeMsg] = useState(false);
+  const isConciergeChatOpenRef = useRef(false);
+  const currentUserPhoneRef = useRef('');
+  const seenChatMsgIdsRef = useRef(new Set());
   const [openProfileModalTrigger, setOpenProfileModalTrigger] = useState(0);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isSellExchangeOpen, setIsSellExchangeOpen] = useState(false);
@@ -127,8 +132,20 @@ export default function App() {
     }
   });
 
+  useEffect(() => {
+    isConciergeChatOpenRef.current = isConciergeChatOpen;
+    if (isConciergeChatOpen) {
+      setHasUnreadConciergeMsg(false);
+    }
+  }, [isConciergeChatOpen]);
+
+  useEffect(() => {
+    currentUserPhoneRef.current = currentUser?.phone || '';
+  }, [currentUser?.phone]);
+
   // Connect to backend and listen for push notifications, WebRTC & branding events
   useEffect(() => {
+    initAudioUnlock();
     const newSocket = io(getSocketUrl(), {
       transports: ['polling', 'websocket']
     });
@@ -206,6 +223,29 @@ export default function App() {
     newSocket.on('notifications-cleared', () => {
       setNotifications([]);
       setLatestPush(null);
+    });
+
+    // Listen for live replies from AutoVault Concierge (sound + unread green dot)
+    newSocket.on('concierge-vip-chat-msg', (msg) => {
+      if (!msg || (!msg.text && !msg.message)) return;
+      const isFromConcierge = msg.sender === 'concierge' || msg.role === 'concierge';
+      if (!isFromConcierge) return;
+
+      const userDigits = String(currentUserPhoneRef.current || '').replace(/\D/g, '').slice(-10);
+      const msgDigits = String(msg.clientPhone || '').replace(/\D/g, '').slice(-10);
+      if (userDigits && msgDigits && userDigits !== msgDigits) return;
+
+      if (msg.id && seenChatMsgIdsRef.current.has(msg.id)) return;
+      if (msg.id) seenChatMsgIdsRef.current.add(msg.id);
+
+      playMessageSound();
+      if (!isConciergeChatOpenRef.current) {
+        setHasUnreadConciergeMsg(true);
+      }
+    });
+
+    newSocket.on('concierge-chat-cleared', () => {
+      setHasUnreadConciergeMsg(false);
     });
 
     fetchCars();
@@ -761,12 +801,17 @@ export default function App() {
         {!selectedCar && !activeVideoCallCar && !isProfileModalOpen && !isSellExchangeOpen && !isAuthOpen && (
           <button
             type="button"
-            onClick={() => setIsConciergeChatOpen(true)}
+            onClick={() => {
+              setHasUnreadConciergeMsg(false);
+              setIsConciergeChatOpen(true);
+            }}
             className="fixed right-5 md:right-7 bottom-[84px] md:bottom-6 z-40 bg-gradient-to-r from-slate-900 to-black text-amber-400 p-3.5 rounded-full shadow-2xl border-2 border-amber-500/80 hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center justify-center group"
             title="Chat with AutoVault Concierge"
           >
             <MessageSquare className="w-5 h-5 text-amber-400" />
-            <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white"></span>
+            {hasUnreadConciergeMsg && (
+              <span className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white animate-pulse"></span>
+            )}
           </button>
         )}
 
