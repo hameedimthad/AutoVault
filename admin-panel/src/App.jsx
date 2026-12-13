@@ -155,6 +155,15 @@ export default function App() {
       setSettings(newSettings);
     });
 
+    newSocket.on('car-deleted', ({ id }) => {
+      setCars(prev => prev.filter(c => c.id !== id));
+    });
+    newSocket.on('cars-updated', (updatedCars) => {
+      if (Array.isArray(updatedCars)) {
+        setCars(updatedCars);
+      }
+    });
+
     fetchAllData();
 
     return () => {
@@ -164,16 +173,17 @@ export default function App() {
 
   const fetchAllData = async () => {
     try {
+      const noStore = { cache: 'no-store' };
       const [carsRes, inqRes, notifRes, statsRes, showroomsRes, settingsRes, srvRes, desksRes, tradeRes] = await Promise.all([
-        fetch(`${API_BASE_URL}/api/cars`).then(r => r.json()),
-        fetch(`${API_BASE_URL}/api/inquiries`).then(r => r.json()),
-        fetch(`${API_BASE_URL}/api/notifications`).then(r => r.json()),
-        fetch(`${API_BASE_URL}/api/stats`).then(r => r.json()),
-        fetch(`${API_BASE_URL}/api/showrooms`).then(r => r.json()).catch(() => ({ success: false })),
-        fetch(`${API_BASE_URL}/api/settings`).then(r => r.json()).catch(() => ({ success: false })),
-        fetch(`${API_BASE_URL}/api/service-bookings`).then(r => r.json()).catch(() => ({ success: false })),
-        fetch(`${API_BASE_URL}/api/desks`).then(r => r.json()).catch(() => ({ success: false })),
-        fetch(`${API_BASE_URL}/api/trade-requests`).then(r => r.json()).catch(() => ({ success: false }))
+        fetch(`${API_BASE_URL}/api/cars`, noStore).then(r => r.json()),
+        fetch(`${API_BASE_URL}/api/inquiries`, noStore).then(r => r.json()),
+        fetch(`${API_BASE_URL}/api/notifications`, noStore).then(r => r.json()),
+        fetch(`${API_BASE_URL}/api/stats`, noStore).then(r => r.json()),
+        fetch(`${API_BASE_URL}/api/showrooms`, noStore).then(r => r.json()).catch(() => ({ success: false })),
+        fetch(`${API_BASE_URL}/api/settings`, noStore).then(r => r.json()).catch(() => ({ success: false })),
+        fetch(`${API_BASE_URL}/api/service-bookings`, noStore).then(r => r.json()).catch(() => ({ success: false })),
+        fetch(`${API_BASE_URL}/api/desks`, noStore).then(r => r.json()).catch(() => ({ success: false })),
+        fetch(`${API_BASE_URL}/api/trade-requests`, noStore).then(r => r.json()).catch(() => ({ success: false }))
       ]);
 
       if (carsRes.success) setCars(carsRes.data);
@@ -224,13 +234,21 @@ export default function App() {
   const handleDeleteCar = async (id) => {
     if (!confirm('Are you sure you want to remove this vehicle from inventory?')) return;
     try {
-      const res = await fetch(`${API_BASE_URL}/api/cars/${id}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (data.success) {
+      const res = await fetch(`${API_BASE_URL}/api/cars/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        cache: 'no-store'
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         setCars(prev => prev.filter(c => c.id !== id));
+        fetchAllData();
+      } else {
+        alert(data.message || `Failed to delete vehicle from server (HTTP ${res.status}).`);
+        fetchAllData();
       }
     } catch (err) {
-      console.error(err);
+      console.error('Error deleting car:', err);
+      alert('Failed to delete vehicle: ' + (err.message || 'Network error'));
     }
   };
 

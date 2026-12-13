@@ -92,6 +92,7 @@ if (BetterSqlite3) {
       VALUES (?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET data = excluded.data, updatedAt = excluded.updatedAt
     `),
+    deleteShowroom: db.prepare('DELETE FROM showrooms WHERE id = ?'),
 
     getAllServices: db.prepare('SELECT data FROM services ORDER BY rowid ASC'),
     upsertService: db.prepare(`
@@ -99,6 +100,7 @@ if (BetterSqlite3) {
       VALUES (?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET data = excluded.data, updatedAt = excluded.updatedAt
     `),
+    deleteService: db.prepare('DELETE FROM services WHERE id = ?'),
 
     getAllInquiries: db.prepare('SELECT data FROM inquiries ORDER BY rowid DESC'),
     upsertInquiry: db.prepare(`
@@ -173,6 +175,9 @@ if (BetterSqlite3) {
     saveShowroom: (s) => {
       statements.upsertShowroom.run(s.id, JSON.stringify(s), new Date().toISOString());
     },
+    deleteShowroom: (id) => {
+      statements.deleteShowroom.run(id);
+    },
     saveAllShowrooms: (showroomsList) => {
       const insertMany = db.transaction((items) => {
         for (const s of items) {
@@ -185,6 +190,9 @@ if (BetterSqlite3) {
     getServices: () => statements.getAllServices.all().map(r => JSON.parse(r.data)),
     saveService: (s) => {
       statements.upsertService.run(s.id, JSON.stringify(s), new Date().toISOString());
+    },
+    deleteService: (id) => {
+      statements.deleteService.run(id);
     },
     saveAllServices: (servicesList) => {
       const insertMany = db.transaction((items) => {
@@ -282,14 +290,21 @@ if (BetterSqlite3) {
   };
 
   let store = { ...defaultStore };
-  try {
-    if (fs.existsSync(storePath)) {
-      const parsed = JSON.parse(fs.readFileSync(storePath, 'utf8'));
-      store = { ...defaultStore, ...parsed };
+  let lastStoreMtimeMs = 0;
+  const syncStoreFromDisk = () => {
+    try {
+      if (!fs.existsSync(storePath)) return;
+      const stat = fs.statSync(storePath);
+      if (stat.mtimeMs !== lastStoreMtimeMs) {
+        const parsed = JSON.parse(fs.readFileSync(storePath, 'utf8'));
+        store = { ...defaultStore, ...parsed };
+        lastStoreMtimeMs = stat.mtimeMs;
+      }
+    } catch (err) {
+      console.warn('[DB Store] Failed to read db_store.json:', err.message);
     }
-  } catch (err) {
-    console.warn('[DB Store] Failed to read db_store.json, initializing fresh store:', err.message);
-  }
+  };
+  syncStoreFromDisk();
 
   const clone = (val) => JSON.parse(JSON.stringify(val));
   const persistStore = () => {
@@ -297,12 +312,14 @@ if (BetterSqlite3) {
       const tmpPath = `${storePath}.tmp`;
       fs.writeFileSync(tmpPath, JSON.stringify(store, null, 2));
       fs.renameSync(tmpPath, storePath);
+      lastStoreMtimeMs = fs.statSync(storePath).mtimeMs;
     } catch (err) {
       console.error('[DB Store] Failed to persist db_store.json:', err.message);
     }
   };
 
   const upsertItem = (collectionName, item, prependOnInsert = false) => {
+    syncStoreFromDisk();
     const arr = store[collectionName];
     const idx = arr.findIndex(x => x.id === item.id);
     const copy = clone(item);
@@ -317,6 +334,7 @@ if (BetterSqlite3) {
   };
 
   const deleteItem = (collectionName, id) => {
+    syncStoreFromDisk();
     store[collectionName] = store[collectionName].filter(x => x.id !== id);
     persistStore();
   };
@@ -326,66 +344,77 @@ if (BetterSqlite3) {
   module.exports = {
     db: null,
 
-    getCars: () => clone(store.cars),
+    getCars: () => { syncStoreFromDisk(); return clone(store.cars); },
     saveCar: (car) => upsertItem('cars', car, false),
     deleteCar: (id) => deleteItem('cars', id),
     saveAllCars: (carsList) => {
+      syncStoreFromDisk();
       for (const car of carsList) upsertItem('cars', car, false);
     },
 
-    getShowrooms: () => clone(store.showrooms),
+    getShowrooms: () => { syncStoreFromDisk(); return clone(store.showrooms); },
     saveShowroom: (s) => upsertItem('showrooms', s, false),
+    deleteShowroom: (id) => deleteItem('showrooms', id),
     saveAllShowrooms: (showroomsList) => {
+      syncStoreFromDisk();
       for (const s of showroomsList) upsertItem('showrooms', s, false);
     },
 
-    getServices: () => clone(store.services),
+    getServices: () => { syncStoreFromDisk(); return clone(store.services); },
     saveService: (s) => upsertItem('services', s, false),
+    deleteService: (id) => deleteItem('services', id),
     saveAllServices: (servicesList) => {
+      syncStoreFromDisk();
       for (const s of servicesList) upsertItem('services', s, false);
     },
 
-    getInquiries: () => clone(store.inquiries),
+    getInquiries: () => { syncStoreFromDisk(); return clone(store.inquiries); },
     saveInquiry: (inq) => upsertItem('inquiries', inq, true),
     deleteInquiry: (id) => deleteItem('inquiries', id),
 
-    getServiceBookings: () => clone(store.service_bookings),
+    getServiceBookings: () => { syncStoreFromDisk(); return clone(store.service_bookings); },
     saveServiceBooking: (b) => upsertItem('service_bookings', b, true),
     deleteServiceBooking: (id) => deleteItem('service_bookings', id),
 
-    getTradeRequests: () => clone(store.trade_requests),
+    getTradeRequests: () => { syncStoreFromDisk(); return clone(store.trade_requests); },
     saveTradeRequest: (t) => upsertItem('trade_requests', t, true),
     deleteTradeRequest: (id) => deleteItem('trade_requests', id),
     saveAllTradeRequests: (list) => {
+      syncStoreFromDisk();
       store.trade_requests = clone(list);
       persistStore();
     },
 
-    getChatMessages: () => clone(store.chat_messages),
+    getChatMessages: () => { syncStoreFromDisk(); return clone(store.chat_messages); },
     saveChatMessage: (m) => upsertItem('chat_messages', m, false),
     clearChatMessages: () => {
+      syncStoreFromDisk();
       store.chat_messages = [];
       persistStore();
     },
 
-    getCustomers: () => clone(store.customers),
+    getCustomers: () => { syncStoreFromDisk(); return clone(store.customers); },
     getCustomer: (id) => {
+      syncStoreFromDisk();
       const found = store.customers.find(c => c.id === id);
       return found ? clone(found) : null;
     },
     saveCustomer: (c) => upsertItem('customers', c, true),
     deleteCustomer: (id) => deleteItem('customers', id),
     saveAllCustomers: (list) => {
+      syncStoreFromDisk();
       for (const c of list) upsertItem('customers', c, true);
     },
 
     getSetting: (key, defaultValue = null) => {
+      syncStoreFromDisk();
       if (Object.prototype.hasOwnProperty.call(store.system_settings, key)) {
         return clone(store.system_settings[key]);
       }
       return defaultValue;
     },
     setSetting: (key, value) => {
+      syncStoreFromDisk();
       store.system_settings[key] = clone(value);
       persistStore();
     }

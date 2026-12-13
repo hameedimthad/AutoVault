@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { io } from 'socket.io-client';
 import Header from './components/Header';
 import BottomNav from './components/BottomNav';
@@ -78,7 +79,14 @@ export default function App() {
   const [sellExchangeType, setSellExchangeType] = useState('sell');
   const [sellExchangeOriginTab, setSellExchangeOriginTab] = useState('online-market');
   const [liveAppointment, setLiveAppointment] = useState(null);
-  const [showSplashScreen, setShowSplashScreen] = useState(true);
+  const isNativeMobileApp = (() => {
+    try {
+      return typeof Capacitor !== 'undefined' && typeof Capacitor.isNativePlatform === 'function' && Capacitor.isNativePlatform();
+    } catch {
+      return false;
+    }
+  })();
+  const [showSplashScreen, setShowSplashScreen] = useState(isNativeMobileApp);
   const [isMobileScreen, setIsMobileScreen] = useState(() => {
     if (typeof window === 'undefined') return false;
     return (
@@ -158,6 +166,17 @@ export default function App() {
     // Real-time car inventory updates
     newSocket.on('car-updated', (updatedCar) => {
       setCars(prev => prev.map(c => c.id === updatedCar.id ? updatedCar : c));
+    });
+
+    newSocket.on('car-deleted', ({ id }) => {
+      setCars(prev => prev.filter(c => c.id !== id));
+      setSelectedCar(prev => (prev?.id === id ? null : prev));
+    });
+
+    newSocket.on('cars-updated', (updatedCars) => {
+      if (Array.isArray(updatedCars)) {
+        setCars(updatedCars);
+      }
     });
 
     // Real-time live appointment cancellation / completion sync
@@ -578,8 +597,8 @@ export default function App() {
     <div className="w-full h-[100dvh] max-h-[100dvh] bg-white text-slate-900 flex flex-col relative overflow-hidden">
       {/* Responsive App Shell (Full-width responsive Web + Edgeless Mobile App) */}
       <div className="w-full h-full flex flex-col relative overflow-hidden">
-        {/* Native App Launch / Splash Loading Screen */}
-        {showSplashScreen && (
+        {/* Native App Launch / Splash Loading Screen (Mobile app only; hidden on laptop & phone web browsers) */}
+        {isNativeMobileApp && showSplashScreen && (
           <AppSplashScreen
             onFinish={() => setShowSplashScreen(false)}
             brandName={settings?.brandName}

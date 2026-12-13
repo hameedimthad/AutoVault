@@ -62,6 +62,12 @@ const io = new Server(server, {
 });
 
 app.use(cors());
+app.use('/api', (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  next();
+});
 app.use(express.json({ limit: '100mb' }));
 app.use(express.urlencoded({ limit: '100mb', extended: true }));
 app.use('/uploads', express.static(uploadsDir));
@@ -1093,26 +1099,41 @@ let services = [
   }
 ];
 
-// Initialize & Sync with SQLite Database
+// Initialize & Sync with Database (seed demo data only once so deletions persist across restarts)
 const dbCars = db.getCars();
-if (!dbCars || dbCars.length === 0) {
-  db.saveAllCars(cars);
-} else {
+const carsSeeded = db.getSetting('carsSeeded', false);
+if (dbCars && dbCars.length > 0) {
   cars = dbCars;
+  if (!carsSeeded) db.setSetting('carsSeeded', true);
+} else if (!carsSeeded) {
+  db.saveAllCars(cars);
+  db.setSetting('carsSeeded', true);
+} else {
+  cars = [];
 }
 
 const dbShowrooms = db.getShowrooms();
-if (!dbShowrooms || dbShowrooms.length === 0) {
-  db.saveAllShowrooms(showrooms);
-} else {
+const showroomsSeeded = db.getSetting('showroomsSeeded', false);
+if (dbShowrooms && dbShowrooms.length > 0) {
   showrooms = dbShowrooms;
+  if (!showroomsSeeded) db.setSetting('showroomsSeeded', true);
+} else if (!showroomsSeeded) {
+  db.saveAllShowrooms(showrooms);
+  db.setSetting('showroomsSeeded', true);
+} else {
+  showrooms = [];
 }
 
 const dbServices = db.getServices();
-if (!dbServices || dbServices.length === 0) {
-  db.saveAllServices(services);
-} else {
+const servicesSeeded = db.getSetting('servicesSeeded', false);
+if (dbServices && dbServices.length > 0) {
   services = dbServices;
+  if (!servicesSeeded) db.setSetting('servicesSeeded', true);
+} else if (!servicesSeeded) {
+  db.saveAllServices(services);
+  db.setSetting('servicesSeeded', true);
+} else {
+  services = [];
 }
 
 let serviceBookings = db.getServiceBookings();
@@ -1244,6 +1265,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.get('/api/cars', (req, res) => {
+  cars = db.getCars();
   let result = [...cars];
   const { make, status, search, videoOnly, showroomId } = req.query;
 
@@ -1319,6 +1341,12 @@ app.post('/api/showrooms', (req, res) => {
   };
 
   showrooms.push(newShowroom);
+  try {
+    db.saveShowroom(newShowroom);
+    saveJsonSafe('showrooms.json', showrooms);
+  } catch (err) {
+    console.error('Failed to persist new showroom:', err);
+  }
   io.emit('showroom-created', newShowroom);
 
   // Auto-provision dedicated bays & desk for this newly added state / hub
@@ -1424,6 +1452,7 @@ app.delete('/api/showrooms/:id', (req, res) => {
 
   const deleted = showrooms.splice(idx, 1);
   try {
+    db.deleteShowroom(req.params.id);
     saveJsonSafe('showrooms.json', showrooms);
   } catch (err) {
     console.error('Failed to persist showroom deletion:', err);
@@ -1481,6 +1510,7 @@ app.post('/api/cars', (req, res) => {
   if (!newCar.status) newCar.status = "Available";
   if (!newCar.inspectionScore) newCar.inspectionScore = 98;
 
+  cars = db.getCars();
   cars.unshift(newCar);
   try {
     db.saveCar(newCar);
@@ -1488,6 +1518,7 @@ app.post('/api/cars', (req, res) => {
   } catch (err) {
     console.error('Failed to persist new car:', err);
   }
+  io.emit('cars-updated', cars);
 
   const autoNotif = {
     id: `notif-${Date.now()}`,
@@ -1506,6 +1537,7 @@ app.post('/api/cars', (req, res) => {
 });
 
 app.put('/api/cars/:id', (req, res) => {
+  cars = db.getCars();
   const index = cars.findIndex(c => c.id === req.params.id);
   if (index === -1) {
     return res.status(404).json({ success: false, message: 'Car not found' });
@@ -1539,6 +1571,7 @@ app.put('/api/cars/:id', (req, res) => {
 });
 
 app.delete('/api/cars/:id', (req, res) => {
+  cars = db.getCars();
   const index = cars.findIndex(c => c.id === req.params.id);
   if (index === -1) {
     return res.status(404).json({ success: false, message: 'Car not found' });
@@ -1550,6 +1583,8 @@ app.delete('/api/cars/:id', (req, res) => {
   } catch (err) {
     console.error('Failed to persist car deletion:', err);
   }
+  io.emit('car-deleted', { id: req.params.id });
+  io.emit('cars-updated', cars);
   res.json({ success: true, message: 'Car deleted', data: deleted[0] });
 });
 
@@ -2631,6 +2666,11 @@ app.post('/api/services', (req, res) => {
   };
 
   services.unshift(newService);
+  try {
+    db.saveService(newService);
+  } catch (err) {
+    console.error('Failed to persist new service:', err);
+  }
   io.emit('service-created', newService);
 
   res.status(201).json({ success: true, message: 'Service created successfully', data: newService });
@@ -2649,17 +2689,28 @@ app.put('/api/services/:id', (req, res) => {
     updatedAt: new Date().toISOString()
   };
 
+  try {
+    db.saveService(services[idx]);
+  } catch (err) {
+    console.error('Failed to persist service update:', err);
+  }
   io.emit('service-updated', services[idx]);
   res.json({ success: true, message: 'Service updated', data: services[idx] });
 });
 
 app.delete('/api/services/:id', (req, res) => {
+  services = db.getServices();
   const idx = services.findIndex(s => s.id === req.params.id);
   if (idx === -1) {
     return res.status(404).json({ success: false, message: 'Service not found' });
   }
 
   const deleted = services.splice(idx, 1);
+  try {
+    db.deleteService(req.params.id);
+  } catch (err) {
+    console.error('Failed to persist service deletion:', err);
+  }
   io.emit('service-deleted', { id: req.params.id });
   res.json({ success: true, message: 'Service deleted', data: deleted[0] });
 });
@@ -3501,6 +3552,7 @@ app.post('/api/trade-requests/:id/approve-and-publish', (req, res) => {
 
 // Delete Online Listing (30-day expiration or manual deletion by Admin)
 app.delete('/api/online-listings/:id', (req, res) => {
+  cars = db.getCars();
   const { id } = req.params;
   const index = cars.findIndex(c => c.id === id);
   if (index === -1) {
@@ -3559,14 +3611,25 @@ app.delete('/api/trade-requests/:id', (req, res) => {
   }
 
   const removed = tradeRequests.splice(index, 1)[0];
-  saveJsonSafe('trade_requests.json', tradeRequests);
+  try {
+    db.deleteTradeRequest(id);
+    saveJsonSafe('trade_requests.json', tradeRequests);
+  } catch (err) {
+    console.error('Failed to persist trade request deletion:', err);
+  }
 
   // If this trade request was published live to cars, remove it from active fleet / online marketplace
   if (removed.publishedCarId) {
+    cars = db.getCars();
     const carIdx = cars.findIndex(c => c.id === removed.publishedCarId);
     if (carIdx !== -1) {
       cars.splice(carIdx, 1);
-      saveJsonSafe('cars.json', cars);
+      try {
+        db.deleteCar(removed.publishedCarId);
+        saveJsonSafe('cars.json', cars);
+      } catch (err) {
+        console.error('Failed to persist published car deletion:', err);
+      }
       io.emit('car-deleted', { id: removed.publishedCarId });
       io.emit('cars-updated', cars);
     }
@@ -4146,7 +4209,12 @@ app.post('/api/concierge-chat/send', (req, res) => {
 
 app.delete('/api/concierge-chat/clear', (req, res) => {
   chatMessages = [];
-  saveJsonSafe('chat_messages.json', []);
+  try {
+    db.clearChatMessages();
+    saveJsonSafe('chat_messages.json', []);
+  } catch (err) {
+    console.error('Failed to persist cleared concierge chat:', err);
+  }
   io.emit('concierge-chat-cleared');
   res.json({ success: true, message: 'Chat history cleared' });
 });
