@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Bell, MapPin, Search, ChevronDown, Check, Building2, Sparkles, X, Phone, MessageCircle, Filter, Clock, User } from 'lucide-react';
+import { Bell, MapPin, Search, ChevronDown, Check, Building2, Sparkles, X, Phone, MessageCircle, Filter, Clock, User, Compass, CarFront, Globe, Bookmark } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 
 export default function Header({ 
@@ -12,7 +12,11 @@ export default function Header({
   onOpenLocator,
   settings,
   currentUser,
-  onOpenProfile
+  onOpenProfile,
+  activeTab,
+  setActiveTab,
+  savedCount = 0,
+  enableOnlineSales = true
 }) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [selectedStateFilter, setSelectedStateFilter] = useState('ALL');
@@ -42,12 +46,12 @@ export default function Header({
   return (
     <>
       <header
-        className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-5 pb-2.5 border-b border-slate-100 shadow-2xs shrink-0"
+        className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-4 sm:px-6 pb-2.5 border-b border-slate-100 shadow-2xs shrink-0"
         style={{ paddingTop: 'max(0.875rem, env(safe-area-inset-top, 0px))' }}
       >
-        <div className="flex items-center justify-between">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
           {/* Logo & Brand Name */}
-          <div className="flex items-center space-x-2.5">
+          <div className="flex items-center space-x-2.5 min-w-0">
             {settings?.logoUrl ? (
               <img
                 src={settings.logoUrl}
@@ -92,27 +96,64 @@ export default function Header({
             </div>
           </div>
 
+          {/* Desktop Web Navigation Bar (Hidden on Mobile where BottomNav is shown) */}
+          {setActiveTab && (
+            <nav className="hidden md:flex items-center space-x-1 lg:space-x-2 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/80">
+              {[
+                { id: 'discover', label: 'Discover', icon: Compass },
+                { id: 'fleet', label: 'Fleet', icon: CarFront },
+                ...(enableOnlineSales !== false ? [{ id: 'online-market', label: 'Online', icon: Globe }] : []),
+                { id: 'services', label: 'Service', icon: Sparkles },
+                { id: 'saved', label: 'Saved', icon: Bookmark, badge: savedCount > 0 ? savedCount : null },
+                { id: 'profile', label: 'Concierge', icon: User },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                      isActive
+                        ? 'bg-white text-amber-700 shadow-xs border border-amber-200/70'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-amber-600' : 'text-slate-400'}`} />
+                    <span>{tab.label}</span>
+                    {tab.badge && (
+                      <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[9px] font-black">
+                        {tab.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
+
           {/* Quick Actions (Call, WhatsApp, Search & Notifications) */}
-          <div className="flex items-center space-x-1.5">
+          <div className="flex items-center space-x-1.5 shrink-0">
             <a
               href={`tel:${(settings?.conciergePhone || '+91 98201 44820').replace(/[^\d+]/g, '')}`}
-              className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer flex items-center justify-center transition-colors shadow-2xs"
+              className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer flex items-center justify-center transition-colors shadow-2xs"
               title="Call Concierge"
             >
               <Phone className="w-3.5 h-3.5 text-amber-600" />
             </a>
             <a
-              href={`https://wa.me/${(settings?.conciergeWhatsApp || '+91 98201 44820').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${settings?.brandName || 'Recarz'}, I am interested in inquiring about your luxury cars.`)}`}
+              href={`https://wa.me/${(settings?.conciergeWhatsApp || '+91 98201 44820').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${settings?.brandName || 'AutoVault'}, I am interested in inquiring about your luxury cars.`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-7 h-7 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-600 cursor-pointer flex items-center justify-center transition-colors shadow-2xs"
+              className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-600 cursor-pointer flex items-center justify-center transition-colors shadow-2xs"
               title="WhatsApp Concierge"
             >
               <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
             </a>
             <button
               onClick={onOpenNotifications}
-              className="relative w-7 h-7 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center transition-colors shadow-2xs"
+              className="relative w-7 h-7 md:w-8 md:h-8 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center transition-colors shadow-2xs"
               title="Notifications"
             >
               <Bell className="w-3.5 h-3.5" />
@@ -125,7 +166,7 @@ export default function Header({
             <button
               type="button"
               onClick={onOpenProfile}
-              className="relative w-7 h-7 rounded-full bg-gradient-to-br from-amber-50 to-amber-100/80 border border-amber-300 text-amber-800 hover:text-amber-950 hover:bg-amber-100 cursor-pointer flex items-center justify-center transition-all shadow-2xs active:scale-95"
+              className="relative w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-br from-amber-50 to-amber-100/80 border border-amber-300 text-amber-800 hover:text-amber-950 hover:bg-amber-100 cursor-pointer flex items-center justify-center transition-all shadow-2xs active:scale-95"
               title={currentUser ? `VIP Account: ${currentUser.name || 'Member'}` : 'Sign In / VIP Account'}
             >
               <User className="w-3.5 h-3.5 text-amber-700" />

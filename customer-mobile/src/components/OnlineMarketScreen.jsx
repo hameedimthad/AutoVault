@@ -224,7 +224,7 @@ export default function OnlineMarketScreen({
   };
 
   return (
-    <div className="space-y-3 px-4 pt-2 pb-24 animate-fadeIn">
+    <div className="max-w-7xl mx-auto w-full space-y-3 sm:space-y-4 px-4 sm:px-6 pt-2 pb-24 md:pb-12 animate-fadeIn">
       {/* Integrated Page Filters Section (Amber Theme Focus & Accents) */}
       <div className="space-y-2.5 pt-1">
         {/* Search Input Bar */}
@@ -249,7 +249,7 @@ export default function OnlineMarketScreen({
         </div>
 
         {/* Primary Filter Dropdowns: Brand, Model, State, City */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {/* Brand Dropdown */}
           <div className="relative">
             <select
@@ -484,7 +484,7 @@ export default function OnlineMarketScreen({
           ) : null}
         </div>
       ) : (
-        <div className="space-y-4 pt-1">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5 pt-1">
           {filteredCars.map((car) => {
             const isSaved = savedCarIds.includes(car.id);
             const rawCoverImage = car.images?.[0];

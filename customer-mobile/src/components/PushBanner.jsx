@@ -18,7 +18,7 @@ export default function PushBanner({ notification, onClose, onSelectNotification
   if (!visible || !notification) return null;
 
   return (
-    <div className="fixed top-3 left-4 right-4 z-50 max-w-md mx-auto animate-slideDown">
+    <div className="fixed top-3 left-4 right-4 md:left-auto md:right-6 md:w-96 z-50 max-w-md mx-auto md:mx-0 animate-slideDown">
       <div 
         onClick={() => {
           if (onSelectNotification) onSelectNotification(notification);

@@ -571,7 +571,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-8 space-y-6 max-h-[65vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 lg:p-8 space-y-6 max-h-[65vh] overflow-y-auto">
           {/* STEP 1: Identification & The 4 New Requested Registration Columns */}
           {activeStep === 1 && (
             <div className="space-y-6">

@@ -311,7 +311,7 @@ export default function FleetCatalogScreen({
   }, [activeHierarchy, selectedBrand, selectedBodyType, selectedFuelType, selectedTransmission]);
 
   return (
-    <div className="h-full max-h-full flex-1 min-h-0 bg-white flex flex-col overflow-hidden">
+    <div className="h-full max-h-full flex-1 min-h-0 max-w-7xl mx-auto w-full bg-white flex flex-col overflow-hidden">
       {/* 1. TOP HEADER & SEARCH BAR (Exact same search bar as Discover page) */}
       <div className="px-5 pt-3 pb-2 bg-white border-b border-slate-100 sticky top-0 z-20 shadow-2xs space-y-2.5 shrink-0">
         
@@ -390,7 +390,7 @@ export default function FleetCatalogScreen({
         {/* LEFT VERTICAL FILTER RAIL (Pure White Background, Internal Stepped Hierarchy) */}
         {/* ======================================================== */}
         <aside 
-          className="w-[84px] shrink-0 h-full bg-white border-r border-slate-200 flex flex-col py-2 pb-24 space-y-1 overflow-y-auto no-scrollbar overscroll-contain"
+          className="w-[84px] sm:w-32 md:w-44 lg:w-52 shrink-0 h-full bg-white border-r border-slate-200 flex flex-col py-2 pb-24 md:pb-8 space-y-1 overflow-y-auto no-scrollbar overscroll-contain"
           style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
         >
           
@@ -541,7 +541,7 @@ export default function FleetCatalogScreen({
         {/* RIGHT MAIN AREA: 2-COLUMN PRODUCT GRID (INDEPENDENT SCROLLING) */}
         {/* ======================================================== */}
         <main 
-          className="flex-1 min-w-0 h-full bg-white p-2.5 pb-24 space-y-2.5 overflow-y-auto overscroll-contain no-scrollbar"
+          className="flex-1 min-w-0 h-full bg-white p-2.5 sm:p-4 pb-24 md:pb-8 space-y-2.5 sm:space-y-4 overflow-y-auto overscroll-contain no-scrollbar"
           style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
         >
           
@@ -586,7 +586,7 @@ export default function FleetCatalogScreen({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4">
               {finalFilteredCars.map((car) => {
                 const isSaved = savedCarIds.includes(car.id);
 

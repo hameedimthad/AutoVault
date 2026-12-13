@@ -878,7 +878,7 @@ export default function SellExchangeModal({
 
       <div 
         ref={modalDialogRef}
-        className="w-full max-w-lg mx-auto bg-white flex-1 min-h-0 flex flex-col relative overflow-hidden"
+        className="w-full max-w-lg md:max-w-3xl mx-auto bg-white flex-1 min-h-0 flex flex-col relative overflow-hidden"
       >
         {/* Pinned Fixed Page Header: Back Button, Title, Subtitle, and Mode Switcher */}
         <div className="shrink-0 bg-white/95 backdrop-blur-md p-4 sm:p-5 pb-3 border-b border-slate-100 space-y-2.5 z-20 shadow-2xs">

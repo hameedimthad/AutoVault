@@ -455,7 +455,7 @@ const fetchSlotAvailability = async () => {
   }, [selectedDate, selectedLocation, bookingService, slotAvailability, dynamicTimes]);
 
   return (
-    <div className="pb-24 px-5 pt-3 space-y-3.5 bg-white">
+    <div className="max-w-7xl mx-auto w-full pb-24 md:pb-12 px-5 pt-3 space-y-3.5 sm:space-y-5 bg-white">
       {/* ACTIVE CONFIRMED SERVICE BOOKING CARD (Visible right in the Service tab!) */}
       {currentUserBookings.length > 0 && (
         <div className="p-4 rounded-3xl bg-gradient-to-br from-amber-500/10 via-white to-amber-500/5 border border-amber-300 shadow-xs space-y-3">
@@ -547,8 +547,8 @@ const fetchSlotAvailability = async () => {
         </span>
       </div>
 
-      {/* Services Grid: 2 IN A ROW */}
-      <div className="grid grid-cols-2 gap-3">
+      {/* Services Grid */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
         {currentServices.map((service) => (
           <div
             key={service.id}
@@ -607,7 +607,7 @@ const fetchSlotAvailability = async () => {
           <ShieldCheck className="w-4 h-4 text-amber-600" />
           <h4 className="text-xs font-bold text-slate-900 font-cinzel">AutoVault Studio Guarantee</h4>
         </div>
-        <div className="grid grid-cols-2 gap-2 text-[10px] text-slate-600 font-medium">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[10px] sm:text-xs text-slate-600 font-medium">
           <div className="flex items-center space-x-1.5">
             <Check className="w-3 h-3 text-emerald-600 flex-shrink-0" />
             <span>0-TDS Spotless Pure Water</span>

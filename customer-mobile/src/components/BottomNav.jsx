@@ -13,7 +13,7 @@ export default function BottomNav({ activeTab, setActiveTab, savedCount, enableO
 
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 px-2 sm:px-4 pt-1.5 pb-1 flex items-center justify-between max-w-md mx-auto shadow-lg"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 px-2 sm:px-4 pt-1.5 pb-1 flex items-center justify-between w-full shadow-lg"
       style={{ paddingBottom: 'max(0.35rem, env(safe-area-inset-bottom, 0px))' }}
     >
       {tabs.map((tab) => {

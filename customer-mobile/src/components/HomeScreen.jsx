@@ -40,7 +40,7 @@ export default function HomeScreen({
   const featuredCar = (cars || []).find(c => c.featured) || (cars && cars[0]);
 
   return (
-    <div className="pb-24 space-y-4 bg-white">
+    <div className="pb-24 md:pb-12 max-w-7xl mx-auto w-full space-y-4 sm:space-y-6 bg-white">
       {/* Search Bar & Showroom Locator Quick Strip */}
       <div className="px-5 pt-3 space-y-2">
         <div className="relative">
@@ -50,7 +50,7 @@ export default function HomeScreen({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search luxury inventory (e.g. 911 GT3, F8, V8)..."
-            className="w-full bg-slate-100/80 border border-slate-200 rounded-2xl pl-10 pr-4 py-3 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-amber-500 font-medium"
+            className="w-full bg-slate-100/80 border border-slate-200 rounded-2xl pl-10 pr-4 py-3 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-amber-500 font-medium"
           />
         </div>
       </div>
@@ -60,10 +60,10 @@ export default function HomeScreen({
         <div className="px-5">
           <div 
             onClick={() => onSelectCar(featuredCar)}
-            className="relative rounded-3xl overflow-hidden border border-amber-200/90 bg-white shadow-md cursor-pointer group"
+            className="relative rounded-3xl overflow-hidden border border-amber-200/90 bg-white shadow-md cursor-pointer group grid grid-cols-1 lg:grid-cols-12"
           >
             {/* Background Image with Subtle Gradient */}
-            <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+            <div className="relative aspect-[16/10] lg:aspect-auto lg:min-h-[320px] lg:col-span-7 overflow-hidden bg-slate-100">
               <img
                 src={featuredCar.images[0]}
                 alt={featuredCar.model}
@@ -116,7 +116,7 @@ export default function HomeScreen({
             </div>
 
             {/* Vehicle Specs & Title */}
-            <div className="p-5 space-y-3 bg-white">
+            <div className="p-5 lg:p-7 space-y-3 bg-white lg:col-span-5 flex flex-col justify-between">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-[11px] font-bold text-amber-700 uppercase tracking-widest">
@@ -197,7 +197,7 @@ export default function HomeScreen({
       </div>
 
       {/* Car Inventory Cards */}
-      <div className="px-5 space-y-4">
+      <div className="px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
         {filteredCars.map((car) => {
           const isSaved = savedCarIds.includes(car.id);
           const pillsToDisplay = car.highlightPills && car.highlightPills.length > 0

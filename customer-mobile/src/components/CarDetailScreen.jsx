@@ -125,32 +125,35 @@ export default function CarDetailScreen({
   return (
     <div className="pb-28 bg-white min-h-screen">
       {/* Top Navigation Bar */}
-      <div className="sticky top-0 z-30 bg-white/90 backdrop-blur-md px-5 py-3.5 border-b border-slate-100 flex items-center justify-between shadow-2xs">
-        <button
-          onClick={onBack}
-          className="p-1 -ml-1 text-slate-800 hover:text-slate-900 cursor-pointer transition-colors"
-          title="Back"
-        >
-          <ChevronLeft className="w-6 h-6" />
-        </button>
-
-        <span className="text-xs font-bold text-slate-900 uppercase tracking-wider font-cinzel">
-          {car.make} {car.model}
-        </span>
-
-        <div className="flex items-center space-x-2">
+      <div className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-2xs">
+        <div className="max-w-5xl mx-auto px-5 py-3.5 flex items-center justify-between">
           <button
-            onClick={() => onToggleSave(car.id)}
-            className="p-1 -mr-1 text-slate-700 hover:text-amber-600 cursor-pointer transition-colors"
-            title="Save"
+            onClick={onBack}
+            className="p-1 -ml-1 text-slate-800 hover:text-slate-900 cursor-pointer transition-colors"
+            title="Back"
           >
-            <Bookmark className={`w-5 h-5 ${isSaved ? 'fill-amber-600 text-amber-600' : 'text-slate-600'}`} />
+            <ChevronLeft className="w-6 h-6" />
           </button>
+
+          <span className="text-xs sm:text-sm font-bold text-slate-900 uppercase tracking-wider font-cinzel">
+            {car.make} {car.model}
+          </span>
+
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={() => onToggleSave(car.id)}
+              className="p-1 -mr-1 text-slate-700 hover:text-amber-600 cursor-pointer transition-colors"
+              title="Save"
+            >
+              <Bookmark className={`w-5 h-5 ${isSaved ? 'fill-amber-600 text-amber-600' : 'text-slate-600'}`} />
+            </button>
+          </div>
         </div>
       </div>
 
+      <div className="max-w-5xl mx-auto">
       {/* Media Carousel / Video Walkaround Viewer */}
-      <div className="relative aspect-[16/10] bg-slate-950 overflow-hidden">
+      <div className="relative aspect-[16/10] sm:aspect-[16/9] md:max-h-[520px] md:mx-5 md:mt-4 md:rounded-3xl bg-slate-950 overflow-hidden">
         {isPlayingVideo && car.videoUrl ? (
           <div className="w-full h-full relative group">
             <video
@@ -648,7 +651,7 @@ export default function CarDetailScreen({
 
       {/* STICKY BOTTOM ACTION BAR */}
       <div
-        className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 px-3 py-2 max-w-md mx-auto shadow-xl flex items-center space-x-2"
+        className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 px-3 py-2 max-w-md md:max-w-2xl md:bottom-4 md:rounded-2xl md:border mx-auto shadow-xl flex items-center space-x-2"
         style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom, 0px))' }}
       >
         {isOnlineListing ? (
@@ -848,6 +851,7 @@ export default function CarDetailScreen({
         onClose={() => setIsVideoSchedulerOpen(false)}
         onBookAppointment={onBookAppointment}
       />
+      </div>
     </div>
   );
 }

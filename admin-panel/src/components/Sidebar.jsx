@@ -13,7 +13,8 @@ import {
   Repeat,
   MessageSquare,
   Smartphone,
-  CreditCard
+  CreditCard,
+  X
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 
@@ -26,7 +27,9 @@ export default function Sidebar({
   openServiceBookingsCount = 0,
   openTradeRequestsCount = 0,
   onOpenBrandSettings,
-  settings 
+  settings,
+  isOpen = false,
+  onClose
 }) {
   const menuItems = [
     { id: 'dashboard', label: 'Executive Overview', icon: LayoutDashboard },
@@ -80,11 +83,11 @@ export default function Sidebar({
     }
   ];
 
-  return (
-    <aside className="w-72 bg-white border-r border-slate-200 flex flex-col h-screen sticky top-0 select-none shadow-sm">
+  const sidebarContent = (isDrawer = false) => (
+    <>
       {/* Brand Header with dynamic Logo support */}
-      <div className="p-6 border-b border-slate-100 flex items-center justify-between">
-        <div className="flex items-center space-x-3">
+      <div className="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between">
+        <div className="flex items-center space-x-3 min-w-0">
           {settings?.logoUrl ? (
             <img
               src={settings.logoUrl}
@@ -92,7 +95,7 @@ export default function Sidebar({
               className="h-10 w-auto max-w-[80px] object-contain rounded-xl p-0.5 border border-slate-200"
             />
           ) : null}
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center">
               <BrandLogo settings={settings} className="h-6 w-auto" />
             </div>
@@ -104,6 +107,16 @@ export default function Sidebar({
             <p className="text-[9px] tracking-widest text-slate-400 uppercase font-semibold mt-0.5">Master Admin Suite</p>
           </div>
         </div>
+        {isDrawer && onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0"
+            title="Close Navigation"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        )}
       </div>
 
       {/* Navigation */}
@@ -126,7 +139,7 @@ export default function Sidebar({
             >
               <div className="flex items-center space-x-3 min-w-0">
                 <Icon className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-amber-600' : 'text-slate-400'}`} />
-                <span className="whitespace-nowrap">{item.label}</span>
+                <span className="whitespace-nowrap truncate">{item.label}</span>
               </div>
               {item.isLiveDot ? (
                 <span className="relative flex h-2.5 w-2.5 shrink-0 ml-2" title="Live Active">
@@ -156,6 +169,28 @@ export default function Sidebar({
           <Sparkles className="w-4 h-4 text-amber-600" />
         </div>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* Desktop Sticky Sidebar */}
+      <aside className="hidden lg:flex w-72 bg-white border-r border-slate-200 flex-col h-screen sticky top-0 select-none shadow-sm shrink-0">
+        {sidebarContent(false)}
+      </aside>
+
+      {/* Mobile & Tablet Slide-Over Drawer */}
+      {isOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            onClick={onClose}
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
+          />
+          <aside className="relative w-72 max-w-[85vw] bg-white h-full flex flex-col select-none shadow-2xl z-10 overflow-hidden">
+            {sidebarContent(true)}
+          </aside>
+        </div>
+      )}
+    </>
   );
 }

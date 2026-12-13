@@ -32,6 +32,7 @@ export default function App() {
     }
   });
   const [currentTab, setCurrentTab] = useState('dashboard');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [cars, setCars] = useState([]);
   const [showrooms, setShowrooms] = useState([]);
   const [settings, setSettings] = useState({ brandName: 'AutoVault', logoUrl: null, tagline: 'Curated Luxury Showrooms' });
@@ -427,17 +428,25 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen bg-[#F8FAFC] text-slate-900">
-      {/* Sidebar */}
+      {/* Sidebar (Sticky Desktop + Slide-over Mobile/Tablet Drawer) */}
       <Sidebar
         currentTab={currentTab}
-        setCurrentTab={setCurrentTab}
+        setCurrentTab={(tab) => {
+          setCurrentTab(tab);
+          setIsMobileMenuOpen(false);
+        }}
         activeIncomingCall={activeIncomingCall}
         openVideoCount={openVideoCount}
         openTestDrivesCount={openTestDrivesCount}
         openServiceBookingsCount={openServiceBookingsCount}
         openTradeRequestsCount={openTradeRequestsCount}
-        onOpenBrandSettings={() => setIsBrandSettingsOpen(true)}
+        onOpenBrandSettings={() => {
+          setIsMobileMenuOpen(false);
+          setIsBrandSettingsOpen(true);
+        }}
         settings={settings}
+        isOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
       />
 
       {/* Main Content Area */}
@@ -456,6 +465,7 @@ export default function App() {
           settings={settings}
           adminUser={adminUser}
           onLogout={handleLogout}
+          onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
         />
 
         <main className={`flex-1 ${currentTab === 'concierge-chat' ? 'overflow-hidden flex flex-col' : 'pb-16'}`}>

@@ -575,39 +575,9 @@ export default function App() {
   };
 
   return (
-    <div
-      className={`w-full ${
-        isMobileScreen
-          ? 'h-[100dvh] max-h-[100dvh] bg-white p-0 m-0'
-          : 'h-screen max-h-screen bg-[#F1F5F9] py-2 sm:py-3'
-      } flex flex-col items-center justify-center overflow-hidden`}
-    >
-      {/* Top Desktop Helper Toolbar (Hidden on actual mobile devices) */}
-      {!isMobileScreen && (
-        <div className="hidden sm:flex items-center justify-between w-full max-w-md px-4 mb-1.5 text-xs text-slate-500 shrink-0">
-          <span className="font-bold font-cinzel text-amber-700 tracking-wider">
-            {settings?.brandName || 'AutoVault'} Customer App
-          </span>
-          <button
-            onClick={() => setIsPhoneFrame(!isPhoneFrame)}
-            className="flex items-center space-x-1.5 hover:text-slate-900 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs font-semibold cursor-pointer"
-          >
-            {isPhoneFrame ? <Monitor className="w-3.5 h-3.5" /> : <Smartphone className="w-3.5 h-3.5" />}
-            <span>{isPhoneFrame ? 'Full Width' : 'Phone Frame'}</span>
-          </button>
-        </div>
-      )}
-
-      {/* Mobile Shell / Phone Frame Mockup (Full-bleed edgeless on real mobile screens) */}
-      <div
-        className={`w-full bg-white text-slate-900 flex flex-col relative transition-all ${
-          isMobileScreen
-            ? 'w-full h-full max-w-none max-h-none rounded-none border-0 shadow-none overflow-hidden'
-            : isPhoneFrame
-            ? 'max-w-md h-full max-h-[calc(100vh-2.5rem)] rounded-[36px] sm:rounded-[44px] border-[6px] sm:border-[8px] border-slate-300 shadow-2xl overflow-hidden'
-            : 'max-w-lg h-full max-h-screen shadow-xl overflow-hidden'
-        }`}
-      >
+    <div className="w-full h-[100dvh] max-h-[100dvh] bg-white text-slate-900 flex flex-col relative overflow-hidden">
+      {/* Responsive App Shell (Full-width responsive Web + Edgeless Mobile App) */}
+      <div className="w-full h-full flex flex-col relative overflow-hidden">
         {/* Native App Launch / Splash Loading Screen */}
         {showSplashScreen && (
           <AppSplashScreen
@@ -616,13 +586,6 @@ export default function App() {
             logoUrl={settings?.logoUrl}
             settings={settings}
           />
-        )}
-
-        {/* Dynamic Island / iPhone Speaker notch: ONLY shown on desktop preview, NEVER on actual phone! */}
-        {!isMobileScreen && isPhoneFrame && (
-          <div className="w-28 h-6 bg-slate-900 rounded-full mx-auto mt-2.5 shrink-0 flex items-center justify-center z-40 relative">
-            <div className="w-2.5 h-2.5 rounded-full bg-slate-800 ml-auto mr-3"></div>
-          </div>
         )}
 
         {/* Floating Real-Time Push Notification Banner */}
@@ -701,6 +664,17 @@ export default function App() {
                   setIsProfileModalOpen(true);
                 }
               }}
+              activeTab={
+                isSellExchangeOpen 
+                  ? (sellExchangeOriginTab === 'online-market' && settings?.enableOnlineSales === false ? 'discover' : (sellExchangeOriginTab || 'discover'))
+                  : activeTab
+              }
+              setActiveTab={(tab) => {
+                if (isSellExchangeOpen) setIsSellExchangeOpen(false);
+                setActiveTab(tab);
+              }}
+              savedCount={savedCars.length}
+              enableOnlineSales={settings?.enableOnlineSales !== false}
             />
           </div>
         )}
@@ -719,8 +693,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setIsConciergeChatOpen(true)}
-            className="fixed right-5 z-40 bg-gradient-to-r from-slate-900 to-black text-amber-400 p-3.5 rounded-full shadow-2xl border-2 border-amber-500/80 hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center justify-center group"
-            style={{ bottom: 'max(4rem, calc(3.5rem + env(safe-area-inset-bottom, 0px)))' }}
+            className="fixed right-5 md:right-7 bottom-20 md:bottom-6 z-40 bg-gradient-to-r from-slate-900 to-black text-amber-400 p-3.5 rounded-full shadow-2xl border-2 border-amber-500/80 hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center justify-center group"
             title="Chat with AutoVault Concierge"
           >
             <MessageSquare className="w-5 h-5 text-amber-400" />

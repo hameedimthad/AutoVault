@@ -1492,7 +1492,7 @@ const isDemoMode = settings?.demoAuthMode === true;
   }
 
   return (
-    <div className="px-5 pt-3 space-y-3.5 bg-white">
+    <div className="max-w-4xl mx-auto w-full px-5 pt-3 pb-24 md:pb-12 space-y-3.5 bg-white">
       {/* MANDATORY EMAIL VERIFICATION PROMPT FOR UNVERIFIED LOGGED-IN USERS */}
       {!currentUser.emailVerified && (
         <div className="p-4 rounded-3xl bg-amber-500/10 border border-amber-300 shadow-2xs space-y-2.5 animate-fadeIn">
