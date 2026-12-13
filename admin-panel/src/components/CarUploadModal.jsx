@@ -27,6 +27,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
   const [activeStep, setActiveStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [isRecordingVideo, setIsRecordingVideo] = useState(false);
+  const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const [recordedVideoBlob, setRecordedVideoBlob] = useState(null);
 
   const videoFileInputRef = useRef(null);
@@ -35,6 +36,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
   const photoCameraInputRef = useRef(null);
   const mediaRecorderRef = useRef(null);
   const liveVideoPreviewRef = useRef(null);
+  const liveStreamRef = useRef(null);
   const recordedChunksRef = useRef([]);
 
   // Dynamic Dropdown Lists from Admin Master
@@ -312,6 +314,37 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
     }
   }, [isOpen, carToEdit, showrooms]);
 
+  // Attach live camera stream to <video> after isRecordingVideo mounts the preview element
+  useEffect(() => {
+    if (isRecordingVideo && liveVideoPreviewRef.current && liveStreamRef.current) {
+      const videoEl = liveVideoPreviewRef.current;
+      videoEl.srcObject = liveStreamRef.current;
+      videoEl.muted = true;
+      videoEl.playsInline = true;
+      videoEl.play().catch(() => {});
+    }
+  }, [isRecordingVideo]);
+
+  // Stop active camera stream if modal closes or unmounts
+  useEffect(() => {
+    if (!isOpen && liveStreamRef.current) {
+      try {
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+          mediaRecorderRef.current.stop();
+        }
+      } catch {}
+      liveStreamRef.current.getTracks().forEach(t => t.stop());
+      liveStreamRef.current = null;
+      setIsRecordingVideo(false);
+    }
+    return () => {
+      if (liveStreamRef.current) {
+        liveStreamRef.current.getTracks().forEach(t => t.stop());
+        liveStreamRef.current = null;
+      }
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const handleChange = (field, value) => {
@@ -330,33 +363,36 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
 
   // Upload Video from Phone/Device File Picker
   const handleVideoFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const res = await fetch(`${API_BASE_URL}/api/upload`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              fileName: file.name,
-              fileData: reader.result,
-              fileType: file.type
-            })
-          });
-          const data = await res.json();
-          if (data.success) {
-            setFormData(prev => ({ ...prev, videoUrl: data.url }));
-          } else {
-            // Fallback to local DataURL / ObjectURL
-            setFormData(prev => ({ ...prev, videoUrl: reader.result }));
-          }
-        } catch {
-          setFormData(prev => ({ ...prev, videoUrl: reader.result }));
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const tempUrl = URL.createObjectURL(file);
+    setFormData(prev => ({ ...prev, videoUrl: tempUrl }));
+    setIsUploadingVideo(true);
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/upload`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fileName: file.name,
+            fileData: reader.result,
+            fileType: file.type
+          })
+        });
+        const data = await res.json();
+        if (data.success && data.url) {
+          setFormData(prev => ({ ...prev, videoUrl: data.url }));
+          URL.revokeObjectURL(tempUrl);
         }
-      };
-      reader.readAsDataURL(file);
-    }
+      } catch {
+        // Keep local preview fallback if upload fails
+      } finally {
+        setIsUploadingVideo(false);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   // Upload Photos from Phone/Device
@@ -392,17 +428,32 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
   // Direct Live Camera Video Recording from Phone/Browser
   const startLiveRecording = async () => {
     try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (videoCameraInputRef.current) videoCameraInputRef.current.click();
+        return;
+      }
+
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
+        video: { facingMode: { ideal: 'environment' } },
         audio: true
       });
 
-      if (liveVideoPreviewRef.current) {
-        liveVideoPreviewRef.current.srcObject = stream;
-      }
-
+      liveStreamRef.current = stream;
       recordedChunksRef.current = [];
-      const mediaRecorder = new MediaRecorder(stream);
+
+      const supportedTypes = [
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      const chosenMimeType = supportedTypes.find(
+        (t) => typeof MediaRecorder !== 'undefined' && typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(t)
+      ) || '';
+
+      const mediaRecorder = chosenMimeType
+        ? new MediaRecorder(stream, { mimeType: chosenMimeType })
+        : new MediaRecorder(stream);
       mediaRecorderRef.current = mediaRecorder;
 
       mediaRecorder.ondataavailable = (event) => {
@@ -412,14 +463,49 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
       };
 
       mediaRecorder.onstop = () => {
-        const blob = new Blob(recordedChunksRef.current, { type: 'video/mp4' });
-        const videoBlobUrl = URL.createObjectURL(blob);
-        setFormData(prev => ({ ...prev, videoUrl: videoBlobUrl }));
-        stream.getTracks().forEach(t => t.stop());
+        const finalMime = mediaRecorder.mimeType || chosenMimeType || 'video/mp4';
+        const blob = new Blob(recordedChunksRef.current, { type: finalMime });
+        setRecordedVideoBlob(blob);
+
+        const tempBlobUrl = URL.createObjectURL(blob);
+        setFormData(prev => ({ ...prev, videoUrl: tempBlobUrl }));
+
+        if (liveStreamRef.current) {
+          liveStreamRef.current.getTracks().forEach(t => t.stop());
+          liveStreamRef.current = null;
+        }
         setIsRecordingVideo(false);
+
+        // Upload recorded video to server so it persists across devices & reloads
+        setIsUploadingVideo(true);
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const ext = finalMime.includes('webm') ? 'webm' : 'mp4';
+            const res = await fetch(`${API_BASE_URL}/api/upload`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                fileName: `walkaround-${Date.now()}.${ext}`,
+                fileData: reader.result,
+                fileType: finalMime
+              })
+            });
+            const data = await res.json();
+            if (data.success && data.url) {
+              setFormData(prev => ({ ...prev, videoUrl: data.url }));
+              URL.revokeObjectURL(tempBlobUrl);
+            }
+          } catch (err) {
+            console.warn('Recorded video upload failed, keeping local preview:', err);
+          } finally {
+            setIsUploadingVideo(false);
+          }
+        };
+        reader.readAsDataURL(blob);
       };
 
-      mediaRecorder.start();
+      mediaRecorder.start(250);
       setIsRecordingVideo(true);
     } catch (err) {
       console.warn('Camera recording direct stream not available:', err);
@@ -431,8 +517,17 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
   };
 
   const stopLiveRecording = () => {
-    if (mediaRecorderRef.current && isRecordingVideo) {
-      mediaRecorderRef.current.stop();
+    try {
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+        mediaRecorderRef.current.stop();
+      } else if (liveStreamRef.current) {
+        liveStreamRef.current.getTracks().forEach(t => t.stop());
+        liveStreamRef.current = null;
+        setIsRecordingVideo(false);
+      }
+    } catch (err) {
+      console.warn('Failed stopping live recording:', err);
+      setIsRecordingVideo(false);
     }
   };
 
@@ -512,40 +607,40 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
   };
 
   const steps = [
-    { num: 1, title: 'Identification & Reg.', icon: Car },
-    { num: 2, title: 'Performance Specs', icon: Gauge },
-    { num: 3, title: '150-Point Inspection', icon: ShieldCheck },
-    { num: 4, title: 'Media & Walkaround', icon: Video },
+    { num: 1, title: 'Identification & Reg.', shortTitle: 'Info', icon: Car },
+    { num: 2, title: 'Performance Specs', shortTitle: 'Specs', icon: Gauge },
+    { num: 3, title: '150-Point Inspection', shortTitle: 'Inspect', icon: ShieldCheck },
+    { num: 4, title: 'Media & Walkaround', shortTitle: 'Media', icon: Video },
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-      <div className="relative w-full max-w-4xl bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
+      <div className="relative w-full max-w-4xl bg-white border border-slate-200 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden my-2 sm:my-6 max-h-[94dvh] flex flex-col">
         {/* Modal Header */}
-        <div className="px-8 py-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-amber-50/70 to-white">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center shadow-xs">
+        <div className="px-4 sm:px-8 py-4 sm:py-5 border-b border-slate-100 flex items-start sm:items-center justify-between gap-3 bg-gradient-to-r from-amber-50/70 to-white shrink-0">
+          <div className="flex items-start sm:items-center space-x-3 min-w-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center shadow-xs shrink-0 mt-0.5 sm:mt-0">
               <Sparkles className="w-5 h-5 text-amber-700" />
             </div>
-            <div>
-              <h2 className="text-xl font-extrabold text-slate-900 font-cinzel">
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 font-cinzel leading-snug">
                 {carToEdit ? `Edit: ${formData.year} ${formData.make} ${formData.model}` : 'Upload Premium Vehicle'}
               </h2>
-              <p className="text-xs text-slate-500 font-medium">
+              <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed mt-0.5">
                 {carToEdit ? 'Update all vehicle specs, owners, registration, inspection & media' : 'Add comprehensive showcase details for customer app display'}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Step Indicator */}
-        <div className="grid grid-cols-4 border-b border-slate-200 bg-slate-50/80">
+        <div className="grid grid-cols-4 border-b border-slate-200 bg-slate-50/80 shrink-0">
           {steps.map((s) => {
             const Icon = s.icon;
             const isCompleted = activeStep > s.num;
@@ -555,7 +650,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                 key={s.num}
                 type="button"
                 onClick={() => setActiveStep(s.num)}
-                className={`py-3.5 px-3 flex items-center justify-center space-x-2 text-xs font-bold transition-all border-b-2 ${
+                className={`py-3 px-1.5 sm:px-3 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-xs sm:text-sm font-bold transition-all border-b-2 cursor-pointer ${
                   isCurrent
                     ? 'border-amber-500 text-amber-800 bg-white shadow-xs'
                     : isCompleted
@@ -563,7 +658,8 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                     : 'border-transparent text-slate-500 hover:text-slate-800'
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="sm:hidden text-[11px] leading-tight">{s.shortTitle}</span>
                 <span className="hidden sm:inline">{s.title}</span>
               </button>
             );
@@ -571,7 +667,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-4 sm:p-6 lg:p-8 space-y-6 max-h-[65vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 lg:p-8 space-y-6 flex-1 min-h-0 overflow-y-auto">
           {/* STEP 1: Identification & The 4 New Requested Registration Columns */}
           {activeStep === 1 && (
             <div className="space-y-6">
@@ -1500,13 +1596,13 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
           {activeStep === 4 && (
             <div className="space-y-6">
               {/* VIDEO WALKAROUND: DIRECT RECORDING & DEVICE UPLOAD */}
-              <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center space-x-2 font-cinzel">
-                    <Video className="w-4 h-4 text-amber-600" />
-                    <span>HD Walkaround Video (Direct Device Upload / Camera Record)</span>
+              <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <label className="text-sm font-extrabold text-slate-800 uppercase tracking-wider flex items-center space-x-2 font-cinzel">
+                    <Video className="w-4.5 h-4.5 text-amber-600 shrink-0" />
+                    <span>HD Walkaround Video</span>
                   </label>
-                  <span className="text-[10px] text-amber-800 font-bold bg-amber-100 px-2 py-0.5 rounded-full">
+                  <span className="text-xs text-amber-800 font-bold bg-amber-100 px-2.5 py-1 rounded-full self-start sm:self-auto">
                     Direct Device & Vault
                   </span>
                 </div>
@@ -1534,10 +1630,11 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                   <button
                     type="button"
                     onClick={startLiveRecording}
-                    className="p-3.5 rounded-xl bg-white border border-slate-300 hover:border-amber-400 flex items-center justify-center space-x-2 text-xs font-bold text-slate-800 shadow-2xs transition-all cursor-pointer hover:bg-amber-50"
+                    disabled={isRecordingVideo}
+                    className="w-full py-3.5 px-4 rounded-xl bg-white border border-slate-300 hover:border-amber-400 flex items-center justify-center space-x-2.5 text-sm font-bold text-slate-800 shadow-2xs transition-all cursor-pointer hover:bg-amber-50 disabled:opacity-50"
                   >
-                    <Camera className="w-4 h-4 text-red-600" />
-                    <span>Record with Camera</span>
+                    <Camera className="w-4.5 h-4.5 text-red-600 shrink-0" />
+                    <span className="whitespace-nowrap">Record with Camera</span>
                   </button>
 
                   {/* Option B: Upload from Device/Phone Storage */}
@@ -1548,10 +1645,10 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                         videoFileInputRef.current.click();
                       }
                     }}
-                    className="p-3.5 rounded-xl bg-white border border-slate-300 hover:border-amber-400 flex items-center justify-center space-x-2 text-xs font-bold text-slate-800 shadow-2xs transition-all cursor-pointer hover:bg-amber-50"
+                    className="w-full py-3.5 px-4 rounded-xl bg-white border border-slate-300 hover:border-amber-400 flex items-center justify-center space-x-2.5 text-sm font-bold text-slate-800 shadow-2xs transition-all cursor-pointer hover:bg-amber-50"
                   >
-                    <Upload className="w-4 h-4 text-blue-600" />
-                    <span>Upload Video from Device</span>
+                    <Upload className="w-4.5 h-4.5 text-blue-600 shrink-0" />
+                    <span className="whitespace-nowrap">Upload Video from Device</span>
                   </button>
 
                   {/* Option C: Select from Supercar Vault */}
@@ -1560,16 +1657,16 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                     onClick={() => {
                       setFormData(prev => ({ ...prev, videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4' }));
                     }}
-                    className="p-3.5 rounded-xl bg-white border border-slate-300 hover:border-amber-400 flex items-center justify-center space-x-2 text-xs font-bold text-amber-800 shadow-2xs transition-all cursor-pointer hover:bg-amber-50"
+                    className="w-full py-3.5 px-4 rounded-xl bg-white border border-slate-300 hover:border-amber-400 flex items-center justify-center space-x-2.5 text-sm font-bold text-amber-800 shadow-2xs transition-all cursor-pointer hover:bg-amber-50"
                   >
-                    <Film className="w-4 h-4 text-amber-600" />
-                    <span>AutoVault Sample Clip</span>
+                    <Film className="w-4.5 h-4.5 text-amber-600 shrink-0" />
+                    <span className="whitespace-nowrap">AutoVault Sample Clip</span>
                   </button>
                 </div>
 
                 {/* Live Camera Recording Preview */}
                 {isRecordingVideo && (
-                  <div className="relative rounded-2xl overflow-hidden bg-black aspect-video border-2 border-red-500 shadow-lg animate-pulse">
+                  <div className="relative rounded-2xl overflow-hidden bg-slate-950 aspect-[4/3] sm:aspect-video min-h-[240px] border-2 border-red-500 shadow-lg">
                     <video
                       ref={liveVideoPreviewRef}
                       autoPlay
@@ -1577,40 +1674,48 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                       playsInline
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute top-3 left-3 flex items-center space-x-2">
-                      <span className="w-3 h-3 rounded-full bg-red-600 animate-pulse" />
-                      <span className="text-xs font-bold text-white bg-black/60 px-2 py-0.5 rounded">RECORDING...</span>
+                    <div className="absolute top-3 left-3 flex items-center space-x-2 bg-black/75 backdrop-blur-xs px-3 py-1 rounded-full">
+                      <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
+                      <span className="text-xs sm:text-sm font-bold text-white tracking-wide">RECORDING...</span>
                     </div>
                     <button
                       type="button"
                       onClick={stopLiveRecording}
-                      className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold flex items-center space-x-2 shadow-lg transition-colors cursor-pointer"
+                      className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-red-600 hover:bg-red-700 text-white px-6 py-2.5 rounded-xl text-sm font-bold flex items-center space-x-2 shadow-xl transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      <span className="w-3 h-3 rounded-sm bg-white" />
+                      <span className="w-3 h-3 rounded-xs bg-white shrink-0" />
                       <span>Stop Recording</span>
                     </button>
                   </div>
                 )}
 
+                {isUploadingVideo && (
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-center text-sm font-bold text-amber-800">
+                    Uploading recorded video to AutoVault Vault...
+                  </div>
+                )}
+
                 {/* Video Preview Player */}
                 {formData.videoUrl ? (
-                  <div className="relative rounded-2xl overflow-hidden bg-black aspect-video border border-slate-300 shadow-md">
+                  <div className="relative rounded-2xl overflow-hidden bg-black aspect-[4/3] sm:aspect-video border border-slate-300 shadow-md">
                     <video
                       src={formData.videoUrl}
                       controls
+                      playsInline
+                      preload="metadata"
                       className="w-full h-full object-cover"
                     />
                     <button
                       type="button"
                       onClick={() => setFormData(prev => ({ ...prev, videoUrl: '' }))}
-                      className="absolute top-2 right-2 bg-black/70 hover:bg-red-600 text-white p-1.5 rounded-lg text-xs font-bold transition-colors"
+                      className="absolute top-2.5 right-2.5 bg-black/75 hover:bg-red-600 text-white p-2 rounded-xl text-sm font-bold transition-colors cursor-pointer"
                       title="Remove video"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 ) : (
-                  <div className="p-4 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500 font-medium">
+                  <div className="p-5 rounded-xl border border-dashed border-slate-300 text-center text-sm text-slate-600 font-medium leading-relaxed">
                     No video selected yet. Tap above to record directly using your phone camera or upload from files.
                   </div>
                 )}
@@ -1618,11 +1723,11 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
 
               {/* PHOTOS: DIRECT CAMERA CAPTURE & DEVICE UPLOAD */}
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-extrabold text-slate-800 uppercase tracking-wider font-cinzel">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <label className="text-sm font-extrabold text-slate-800 uppercase tracking-wider font-cinzel">
                     Showroom High-Resolution Photos ({formData.images.length})
                   </label>
-                  <span className="text-[10px] text-slate-500 font-semibold">
+                  <span className="text-xs text-slate-500 font-semibold">
                     Direct Camera Capture & Gallery
                   </span>
                 </div>
@@ -1653,10 +1758,10 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                         photoCameraInputRef.current.click();
                       }
                     }}
-                    className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-bold text-xs flex items-center justify-center space-x-2 shadow-2xs hover:bg-amber-100 cursor-pointer"
+                    className="w-full py-3.5 px-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-bold text-sm flex items-center justify-center space-x-2.5 shadow-2xs hover:bg-amber-100 cursor-pointer"
                   >
-                    <Camera className="w-4 h-4 text-amber-700" />
-                    <span>Take Photo with Camera</span>
+                    <Camera className="w-4.5 h-4.5 text-amber-700 shrink-0" />
+                    <span className="whitespace-nowrap">Take Photo with Camera</span>
                   </button>
 
                   <button
@@ -1666,34 +1771,34 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                         photoFileInputRef.current.click();
                       }
                     }}
-                    className="p-3 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 font-bold text-xs flex items-center justify-center space-x-2 shadow-2xs hover:bg-slate-200 cursor-pointer"
+                    className="w-full py-3.5 px-4 rounded-xl bg-slate-100 border border-slate-300 text-slate-800 font-bold text-sm flex items-center justify-center space-x-2.5 shadow-2xs hover:bg-slate-200 cursor-pointer"
                   >
-                    <Upload className="w-4 h-4 text-blue-600" />
-                    <span>Upload Photos from Phone / Device</span>
+                    <Upload className="w-4.5 h-4.5 text-blue-600 shrink-0" />
+                    <span className="whitespace-nowrap">Upload Photos from Device</span>
                   </button>
                 </div>
 
                 {/* Vault Media Gallery Picker */}
                 <div className="pt-1 space-y-2">
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-amber-50/70 border border-amber-200/90">
-                    <div className="flex items-center space-x-2">
-                      <Sparkles className="w-4 h-4 text-amber-700" />
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/90">
+                    <div className="flex items-start sm:items-center space-x-2.5">
+                      <Sparkles className="w-4.5 h-4.5 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
                       <div>
-                        <p className="text-xs font-bold text-amber-950">Vault Curated HD Asset Gallery</p>
-                        <p className="text-[10px] text-amber-800">Add studio-grade luxury vehicle photos directly from the Vault</p>
+                        <p className="text-sm font-bold text-amber-950">Vault Curated HD Asset Gallery</p>
+                        <p className="text-xs text-amber-800 leading-relaxed">Add studio-grade luxury vehicle photos directly from the Vault</p>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setIsVaultGalleryOpen(!isVaultGalleryOpen)}
-                      className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold uppercase tracking-wider cursor-pointer shadow-xs transition-colors"
+                      className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold uppercase tracking-wider cursor-pointer shadow-xs transition-colors whitespace-nowrap"
                     >
                       {isVaultGalleryOpen ? 'Hide Vault' : 'Open Vault Gallery'}
                     </button>
                   </div>
 
                   {isVaultGalleryOpen && (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 bg-white rounded-xl border border-slate-200">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-3 bg-white rounded-xl border border-slate-200">
                       {VAULT_VEHICLE_PHOTOS.map((vp) => (
                         <button
                           key={vp.label}
@@ -1710,9 +1815,9 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                           }`}
                         >
                           <img src={vp.url} alt={vp.label} className="w-full h-full object-cover" />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-1.5">
-                            <span className="text-[10px] font-bold text-white truncate w-full text-left">
-                              {formData.images.includes(vp.url) ? '✓ Added to Showcase' : `+ ${vp.label}`}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-2">
+                            <span className="text-xs font-bold text-white truncate w-full text-left">
+                              {formData.images.includes(vp.url) ? '✓ Added' : `+ ${vp.label}`}
                             </span>
                           </div>
                         </button>
@@ -1729,9 +1834,10 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                       <button
                         type="button"
                         onClick={() => removeImage(idx)}
-                        className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/70 text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute top-2 right-2 p-2 rounded-lg bg-black/75 text-red-400 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
+                        title="Remove photo"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   ))}
@@ -1740,21 +1846,21 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
 
               {/* Bespoke Features & Packages */}
               <div className="space-y-3 pt-2 border-t border-slate-100">
-                <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
+                <label className="block text-sm font-bold text-slate-800 uppercase tracking-wider">
                   Key Luxury Options & Packages
                 </label>
-                <div className="flex space-x-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
                     value={newFeatureText}
                     onChange={(e) => setNewFeatureText(e.target.value)}
                     placeholder="e.g. Carbon Ceramic Brakes, Burmester 3D Sound"
-                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500"
+                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-base sm:text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500"
                   />
                   <button
                     type="button"
                     onClick={addFeature}
-                    className="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold"
+                    className="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-white px-5 py-3 rounded-xl text-sm font-bold whitespace-nowrap cursor-pointer"
                   >
                     Add Tag
                   </button>
@@ -1764,9 +1870,9 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                   {formData.features.map((feat, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs text-slate-700 font-medium"
+                      className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-xs sm:text-sm text-slate-700 font-medium"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5 text-amber-600" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                       <span>{feat}</span>
                       <button
                         type="button"
@@ -1783,12 +1889,12 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
           )}
 
           {/* Modal Footer Controls */}
-          <div className="pt-6 border-t border-slate-200 flex items-center justify-between">
+          <div className="pt-5 border-t border-slate-200 flex items-center justify-between gap-3">
             <button
               type="button"
               disabled={activeStep === 1}
               onClick={() => setActiveStep(prev => prev - 1)}
-              className="px-5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100 disabled:opacity-40"
+              className="px-4 sm:px-5 py-3 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
             >
               Back
             </button>
@@ -1798,17 +1904,17 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                 <button
                   type="button"
                   onClick={() => setActiveStep(prev => prev + 1)}
-                  className="bg-amber-500 hover:bg-amber-600 text-white px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm"
+                  className="bg-amber-500 hover:bg-amber-600 text-white px-5 sm:px-6 py-3 rounded-xl text-sm font-bold uppercase tracking-wider transition-all shadow-sm cursor-pointer whitespace-nowrap"
                 >
-                  Continue to Next Step
+                  Continue
                 </button>
               ) : (
                 <button
                   type="submit"
-                  disabled={submitting}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white px-8 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-md shadow-emerald-600/20 disabled:opacity-50 cursor-pointer"
+                  disabled={submitting || isUploadingVideo}
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white px-5 sm:px-8 py-3 rounded-xl text-sm font-bold uppercase tracking-wider transition-all shadow-md shadow-emerald-600/20 disabled:opacity-50 cursor-pointer whitespace-nowrap"
                 >
-                  {submitting ? 'Saving Vehicle...' : (carToEdit ? 'Save Vehicle Updates' : 'Publish to Mobile App')}
+                  {submitting ? 'Saving Vehicle...' : (carToEdit ? 'Save Updates' : 'Publish Vehicle')}
                 </button>
               )}
             </div>
