@@ -7,7 +7,8 @@ import {
   PhoneOff, 
   SwitchCamera, 
   Sparkles,
-  Volume2
+  Volume2,
+  Maximize2
 } from 'lucide-react';
 import { formatINR } from '../utils/format';
 
@@ -15,6 +16,7 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
   const [micEnabled, setMicEnabled] = useState(true);
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [isFrontCamera, setIsFrontCamera] = useState(true);
+  const [isLocalMain, setIsLocalMain] = useState(false);
   const [remoteConnected, setRemoteConnected] = useState(false);
   const [needsAudioUnlock, setNeedsAudioUnlock] = useState(false);
   const [callDuration, setCallDuration] = useState(0);
@@ -326,72 +328,127 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
 
   const flipCamera = async () => {
     const nextIsFront = !isFrontCamera;
-    setIsFrontCamera(nextIsFront);
-    try {
-      const newStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: nextIsFront ? 'user' : 'environment' }
-      });
-      const newTrack = newStream.getVideoTracks()[0];
-      if (!newTrack) return;
+    const targetFacing = nextIsFront ? 'user' : 'environment';
 
-      if (localStreamRef.current) {
-        const oldTrack = localStreamRef.current.getVideoTracks()[0];
-        if (oldTrack) {
-          localStreamRef.current.removeTrack(oldTrack);
-          oldTrack.stop();
-        }
-        localStreamRef.current.addTrack(newTrack);
-        if (localVideoRef.current) {
-          localVideoRef.current.srcObject = localStreamRef.current;
-          localVideoRef.current.play?.().catch(() => {});
-        }
+    const oldTrack = localStreamRef.current?.getVideoTracks?.()[0];
+    const oldDeviceId = oldTrack?.getSettings?.()?.deviceId;
+    if (oldTrack) {
+      localStreamRef.current.removeTrack(oldTrack);
+      oldTrack.stop();
+    }
+
+    let newStream = null;
+    try {
+      newStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { exact: targetFacing } }
+      });
+    } catch {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const cameras = devices.filter(d => d.kind === 'videoinput');
+        const otherCam = cameras.find(d => d.deviceId && d.deviceId !== oldDeviceId);
+        newStream = await navigator.mediaDevices.getUserMedia({
+          video: otherCam ? { deviceId: { exact: otherCam.deviceId } } : { facingMode: targetFacing }
+        });
+      } catch (err) {
+        console.warn('Switch camera warning:', err);
       }
-      if (peerConnectionRef.current) {
-        const videoSender = peerConnectionRef.current
-          .getSenders()
-          .find(s => s.track && s.track.kind === 'video');
-        if (videoSender) {
-          await videoSender.replaceTrack(newTrack);
-        }
+    }
+
+    const newTrack = newStream?.getVideoTracks?.()[0];
+    if (!newTrack) return;
+    newTrack.enabled = videoEnabled;
+    setIsFrontCamera(nextIsFront);
+
+    if (!localStreamRef.current) {
+      localStreamRef.current = new MediaStream();
+    }
+    localStreamRef.current.addTrack(newTrack);
+    if (localVideoRef.current) {
+      localVideoRef.current.srcObject = localStreamRef.current;
+      localVideoRef.current.play?.().catch(() => {});
+    }
+
+    if (peerConnectionRef.current) {
+      const videoSender =
+        peerConnectionRef.current.getSenders().find(s => s.track && s.track.kind === 'video') ||
+        peerConnectionRef.current.getTransceivers().find(t => t.sender && t.receiver?.track?.kind === 'video')?.sender;
+      if (videoSender) {
+        await videoSender.replaceTrack(newTrack);
       }
-    } catch (err) {
-      console.warn('Switch camera warning:', err);
     }
   };
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900 flex flex-col justify-between overflow-hidden select-none animate-fadeIn">
-      {/* Remote Video Stream (Main Fullscreen) */}
+      {/* Remote & Local Video Stage */}
       <div className="relative w-full h-full flex items-center justify-center bg-slate-950">
-        <video
-          ref={remoteVideoRef}
-          autoPlay
-          playsInline
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
-            remoteConnected ? 'opacity-100' : 'opacity-0 pointer-events-none'
-          }`}
-        />
+        {/* Remote Video Stream (Main fullscreen by default, clickable top-right PIP when swapped) */}
+        <div
+          onClick={() => {
+            if (isLocalMain) setIsLocalMain(false);
+          }}
+          className={
+            isLocalMain
+              ? 'absolute top-12 right-4 w-28 aspect-[3/4] rounded-2xl overflow-hidden border-2 border-amber-400/80 bg-slate-900 shadow-2xl z-20 cursor-pointer active:scale-95 transition-all'
+              : 'absolute inset-0 w-full h-full flex items-center justify-center bg-slate-950 z-0'
+          }
+          title={isLocalMain ? 'Tap to view concierge full screen' : undefined}
+        >
+          <video
+            ref={remoteVideoRef}
+            autoPlay
+            playsInline
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
+              remoteConnected ? 'opacity-100' : 'opacity-0 pointer-events-none'
+            }`}
+          />
 
-        {!remoteConnected && (
-          <div className="text-center p-6 space-y-4 max-w-sm">
-            <div className="w-20 h-20 rounded-full bg-slate-900 border border-amber-500/40 flex items-center justify-center mx-auto shadow-2xl animate-pulse">
-              <Video className="w-8 h-8 text-amber-400" />
+          {!remoteConnected && !isLocalMain && (
+            <div className="relative z-10 text-center p-6 space-y-4 max-w-sm">
+              <div className="w-20 h-20 rounded-full bg-slate-900 border border-amber-500/40 flex items-center justify-center mx-auto shadow-2xl animate-pulse">
+                <Video className="w-8 h-8 text-amber-400" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-white font-cinzel">Connecting to Master Concierge...</h3>
+                <p className="text-xs text-slate-300 mt-1">
+                  Connecting you with Alexander Drake to inspect the {car?.year} {car?.make} {car?.model}.
+                </p>
+              </div>
+              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-[11px] text-amber-300 font-bold">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>WebRTC Live Room Active</span>
+              </div>
             </div>
-            <div>
-              <h3 className="text-lg font-bold text-white font-cinzel">Connecting to Master Concierge...</h3>
-              <p className="text-xs text-slate-300 mt-1">
-                Connecting you with Alexander Drake to inspect the {car?.year} {car?.make} {car?.model}.
-              </p>
-            </div>
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-[11px] text-amber-300 font-bold">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-              <span>WebRTC Live Room Active</span>
-            </div>
-          </div>
-        )}
+          )}
 
-        {/* Local Self-View PIP (Top Right) */}
-        <div className="absolute top-12 right-4 w-28 aspect-[3/4] rounded-2xl overflow-hidden border-2 border-amber-400/80 bg-slate-900 shadow-2xl z-20">
+          {isLocalMain && (
+            <>
+              {!remoteConnected && (
+                <div className="absolute inset-0 flex items-center justify-center bg-slate-900">
+                  <Video className="w-6 h-6 text-amber-400 animate-pulse" />
+                </div>
+              )}
+              <div className="absolute bottom-1 left-1.5 right-1.5 flex items-center justify-between text-[8px] bg-black/80 text-amber-300 px-1.5 py-0.5 rounded font-bold">
+                <span className="truncate">Concierge</span>
+                <Maximize2 className="w-2.5 h-2.5 shrink-0" />
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Local Self-View Stream (Top-right PIP by default, fullscreen when clicked) */}
+        <div
+          onClick={() => {
+            if (!isLocalMain) setIsLocalMain(true);
+          }}
+          className={
+            isLocalMain
+              ? 'absolute inset-0 w-full h-full bg-black z-0'
+              : 'absolute top-12 right-4 w-28 aspect-[3/4] rounded-2xl overflow-hidden border-2 border-amber-400/80 bg-slate-900 shadow-2xl z-20 cursor-pointer active:scale-95 transition-all'
+          }
+          title={!isLocalMain ? 'Tap to expand your camera full screen' : undefined}
+        >
           <video
             ref={localVideoRef}
             autoPlay
@@ -399,14 +456,17 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
             muted
             className="w-full h-full object-cover"
           />
-          <div className="absolute bottom-1 left-1.5 text-[8px] bg-black/80 text-amber-300 px-1 rounded font-bold">
-            You ({clientDisplayName.split(' ')[0]})
-          </div>
+          {!isLocalMain && (
+            <div className="absolute bottom-1 left-1.5 right-1.5 flex items-center justify-between text-[8px] bg-black/80 text-amber-300 px-1.5 py-0.5 rounded font-bold">
+              <span className="truncate">You ({clientDisplayName.split(' ')[0]})</span>
+              <Maximize2 className="w-2.5 h-2.5 shrink-0" />
+            </div>
+          )}
         </div>
 
         {/* Top Floating HUD: Car Specs & Session Duration */}
-        <div className="absolute top-12 left-4 z-20 space-y-2">
-          <div className="p-3 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 text-slate-900 max-w-[240px] shadow-xl">
+        <div className="absolute top-12 left-4 z-20 space-y-2 max-w-[58%] sm:max-w-[240px]">
+          <div className="p-3 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 text-slate-900 shadow-xl">
             <div className="flex items-center space-x-1.5 text-xs font-bold font-cinzel">
               <span className="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
               <span className="truncate">{car?.year} {car?.make} {car?.model}</span>

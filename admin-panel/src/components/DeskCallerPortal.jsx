@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { 
   Video, 
   VideoOff, 
@@ -21,7 +21,8 @@ import {
   Check,
   AlertCircle,
   SwitchCamera,
-  Volume2
+  Volume2,
+  Maximize2
 } from 'lucide-react';
 import { formatINR, API_BASE_URL } from '../utils/format';
 
@@ -39,8 +40,10 @@ export default function DeskCallerPortal({
   const [micEnabled, setMicEnabled] = useState(true);
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [isFrontCamera, setIsFrontCamera] = useState(true);
+  const [isLocalMain, setIsLocalMain] = useState(false);
   const [remoteConnected, setRemoteConnected] = useState(false);
   const [needsAudioUnlock, setNeedsAudioUnlock] = useState(false);
+  const [selectedDayFilter, setSelectedDayFilter] = useState('ALL');
 
   const localVideoRef = useRef(null);
   const remoteVideoRef = useRef(null);
@@ -71,10 +74,54 @@ export default function DeskCallerPortal({
   }, [socket, desk.id]);
 
   // Filter ONLY appointments assigned to THIS specific desk
-  const myAssignedAppointments = inquiries.filter(i => 
-    i.assignedDeskId === desk.id && 
-    i.type?.toLowerCase().includes('video')
-  );
+  const myAssignedAppointments = useMemo(() => (
+    inquiries.filter(i =>
+      i.assignedDeskId === desk.id &&
+      i.type?.toLowerCase().includes('video')
+    )
+  ), [inquiries, desk.id]);
+
+  // Extract clean day & time labels from preferredTime (e.g. "Tomorrow, Dec 14 at 10:30 AM")
+  const parseAppointmentSchedule = (app) => {
+    const raw = String(app?.preferredTime || '').trim();
+    if (!raw) {
+      return { dayLabel: 'Scheduled Appointments', timeLabel: 'Scheduled Slot', sortRank: 999 };
+    }
+    const atMatch = raw.match(/^(.*?)\s+at\s+(.+)$/i);
+    if (atMatch) {
+      const dayLabel = atMatch[1].trim();
+      const timeLabel = atMatch[2].trim();
+      const lower = dayLabel.toLowerCase();
+      const sortRank = lower.startsWith('today') ? 0 : lower.startsWith('tomorrow') ? 1 : 2;
+      return { dayLabel, timeLabel, sortRank };
+    }
+    const lower = raw.toLowerCase();
+    const sortRank = lower.startsWith('today') ? 0 : lower.startsWith('tomorrow') ? 1 : 2;
+    return { dayLabel: raw, timeLabel: raw, sortRank };
+  };
+
+  // Group appointments day-by-day for easy daily scanning
+  const dayGroups = useMemo(() => {
+    const groupsMap = new Map();
+    for (const app of myAssignedAppointments) {
+      const { dayLabel, timeLabel, sortRank } = parseAppointmentSchedule(app);
+      const dayKey = dayLabel;
+      if (!groupsMap.has(dayKey)) {
+        groupsMap.set(dayKey, { dayKey, dayLabel, sortRank, items: [] });
+      }
+      groupsMap.get(dayKey).items.push({ ...app, _timeLabel: timeLabel, _dayLabel: dayLabel });
+    }
+    return Array.from(groupsMap.values()).sort((a, b) => {
+      if (a.sortRank !== b.sortRank) return a.sortRank - b.sortRank;
+      return a.dayLabel.localeCompare(b.dayLabel);
+    });
+  }, [myAssignedAppointments]);
+
+  const visibleDayGroups = useMemo(() => {
+    if (selectedDayFilter === 'ALL') return dayGroups;
+    const filtered = dayGroups.filter(g => g.dayKey === selectedDayFilter);
+    return filtered.length > 0 ? filtered : dayGroups;
+  }, [dayGroups, selectedDayFilter]);
 
   const activeCar = cars.find(c => c.id === activeAppointment?.carId) || cars[0] || {};
   const roomId = activeAppointment?.roomId || (activeAppointment ? `call-${activeAppointment.id}` : `call-${desk.id}`);
@@ -135,6 +182,8 @@ export default function DeskCallerPortal({
     setActiveAppointment(appointment);
     setRemoteConnected(false);
     setNeedsAudioUnlock(false);
+    setIsFrontCamera(true);
+    setIsLocalMain(false);
     setInCall(true);
 
     const callRoomId = appointment.roomId || `call-${appointment.id}`;
@@ -168,7 +217,7 @@ export default function DeskCallerPortal({
     // 2. Initialize WebRTC Video Stream
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
+        video: { facingMode: 'user' },
         audio: true
       }).catch(() =>
         navigator.mediaDevices.getUserMedia({ video: true, audio: false }).catch(() =>
@@ -330,6 +379,7 @@ export default function DeskCallerPortal({
     setInCall(false);
     setRemoteConnected(false);
     setNeedsAudioUnlock(false);
+    setIsLocalMain(false);
     setActiveAppointment(null);
   };
 
@@ -359,67 +409,93 @@ export default function DeskCallerPortal({
 
   const flipCamera = async () => {
     const nextIsFront = !isFrontCamera;
-    setIsFrontCamera(nextIsFront);
-    try {
-      const newStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: nextIsFront ? 'user' : 'environment' }
-      });
-      const newTrack = newStream.getVideoTracks()[0];
-      if (!newTrack) return;
+    const targetFacing = nextIsFront ? 'user' : 'environment';
 
-      if (localStreamRef.current) {
-        const oldTrack = localStreamRef.current.getVideoTracks()[0];
-        if (oldTrack) {
-          localStreamRef.current.removeTrack(oldTrack);
-          oldTrack.stop();
-        }
-        localStreamRef.current.addTrack(newTrack);
-        attachAndPlay(localVideoRef.current, localStreamRef.current);
+    const oldTrack = localStreamRef.current?.getVideoTracks?.()[0];
+    const oldDeviceId = oldTrack?.getSettings?.()?.deviceId;
+    if (oldTrack) {
+      localStreamRef.current.removeTrack(oldTrack);
+      oldTrack.stop();
+    }
+
+    let newStream = null;
+    try {
+      newStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { exact: targetFacing } }
+      });
+    } catch {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const cameras = devices.filter(d => d.kind === 'videoinput');
+        const otherCam = cameras.find(d => d.deviceId && d.deviceId !== oldDeviceId);
+        newStream = await navigator.mediaDevices.getUserMedia({
+          video: otherCam ? { deviceId: { exact: otherCam.deviceId } } : { facingMode: targetFacing }
+        });
+      } catch (err) {
+        console.warn('Switch camera warning:', err);
       }
-      if (peerConnectionRef.current) {
-        const videoSender = peerConnectionRef.current
-          .getSenders()
-          .find(s => s.track && s.track.kind === 'video');
-        if (videoSender) {
-          await videoSender.replaceTrack(newTrack);
-        }
+    }
+
+    const newTrack = newStream?.getVideoTracks?.()[0];
+    if (!newTrack) return;
+    newTrack.enabled = videoEnabled;
+    setIsFrontCamera(nextIsFront);
+
+    if (!localStreamRef.current) {
+      localStreamRef.current = new MediaStream();
+    }
+    localStreamRef.current.addTrack(newTrack);
+    attachAndPlay(localVideoRef.current, localStreamRef.current);
+
+    if (peerConnectionRef.current) {
+      const videoSender =
+        peerConnectionRef.current.getSenders().find(s => s.track && s.track.kind === 'video') ||
+        peerConnectionRef.current.getTransceivers().find(t => t.sender && t.receiver?.track?.kind === 'video')?.sender;
+      if (videoSender) {
+        await videoSender.replaceTrack(newTrack);
       }
-    } catch (err) {
-      console.warn('Switch camera warning:', err);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white flex flex-col font-sans">
-      {/* Top Caller Header */}
-      <header className="bg-slate-950/90 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-3 sm:py-4 sticky top-0 z-30 flex items-center justify-between">
-        <div className="flex items-center space-x-3.5">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 font-cinzel font-black text-sm">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
+      {/* Top Caller Header (Light Luxury Theme) */}
+      <header
+        className="bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-6 pb-3 sticky top-0 z-30 flex items-center justify-between gap-2.5 shadow-2xs"
+        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top, 0px))' }}
+      >
+        <div className="flex items-center space-x-3 min-w-0">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-50 to-amber-100 border border-amber-200 flex items-center justify-center text-amber-700 font-cinzel font-black text-sm shrink-0 shadow-2xs">
             {desk.avatar || desk.id.toUpperCase()}
           </div>
-          <div>
-            <div className="flex items-center space-x-2">
-              <h1 className="text-base font-extrabold text-white font-cinzel">
+          <div className="min-w-0">
+            <div className="flex items-center flex-wrap gap-1.5">
+              <h1 className="text-sm sm:text-base font-extrabold text-slate-900 font-cinzel truncate">
                 {desk.name}
               </h1>
-              <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase tracking-wider">
-                {desk.id.toUpperCase()} CALLER DESK
+              <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-50 text-amber-700 border border-amber-200 uppercase tracking-wider whitespace-nowrap shrink-0">
+                {desk.id.toUpperCase()} DESK
               </span>
             </div>
-            <p className="text-xs text-slate-400 font-medium">
-              {desk.role} • <span className="text-emerald-400 font-bold">● Logged In & Ready</span>
+            <p className="text-[11px] sm:text-xs text-slate-500 font-medium flex items-center gap-1.5 truncate">
+              <span className="truncate">{desk.role}</span>
+              <span>•</span>
+              <span className="inline-flex items-center gap-1 text-emerald-600 font-bold shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>Ready</span>
+              </span>
             </p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2.5">
+        <div className="flex items-center space-x-2 shrink-0">
           {onLogout && (
             <button
               type="button"
               onClick={onLogout}
-              className="px-3.5 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/80 text-red-300 text-xs font-bold transition-colors cursor-pointer border border-red-500/30 flex items-center space-x-1.5"
+              className="px-3 sm:px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition-colors cursor-pointer border border-red-200 flex items-center space-x-1.5 whitespace-nowrap"
             >
-              <LogOut className="w-3.5 h-3.5" />
+              <LogOut className="w-3.5 h-3.5 shrink-0" />
               <span>Sign Out</span>
             </button>
           )}
@@ -427,22 +503,24 @@ export default function DeskCallerPortal({
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-6xl w-full mx-auto p-2.5 sm:p-6 space-y-5 sm:space-y-6">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
         {/* INCOMING LIVE CALL ALERT INSIDE DESK PORTAL */}
         {incomingLiveCall && !inCall && (
-          <div className="bg-red-950/80 border border-red-500/60 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xl animate-pulse">
+          <div className="bg-red-50 border border-red-200 rounded-3xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
             <div className="flex items-center space-x-3">
-              <Video className="w-5 h-5 text-red-400 shrink-0" />
+              <div className="w-10 h-10 rounded-2xl bg-red-100 border border-red-200 flex items-center justify-center shrink-0">
+                <Video className="w-5 h-5 text-red-600 animate-pulse" />
+              </div>
               <div>
-                <p className="text-xs font-black uppercase tracking-wider text-red-300">
+                <p className="text-xs font-black uppercase tracking-wider text-red-700">
                   Incoming Live Call: {incomingLiveCall.userName || 'VIP Client'}
                 </p>
-                <p className="text-[11px] text-slate-300">
+                <p className="text-[11px] text-slate-600 font-medium">
                   Room: {incomingLiveCall.roomId}
                 </p>
               </div>
             </div>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-2 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() =>
@@ -455,14 +533,14 @@ export default function DeskCallerPortal({
                     preferredTime: 'Live Now'
                   })
                 }
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black uppercase tracking-wider cursor-pointer"
+                className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider cursor-pointer shadow-sm"
               >
-                Answer in Desk Portal
+                Answer Full Screen
               </button>
               <button
                 type="button"
                 onClick={() => setIncomingLiveCall(null)}
-                className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer"
+                className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold cursor-pointer"
               >
                 Dismiss
               </button>
@@ -473,38 +551,94 @@ export default function DeskCallerPortal({
         {/* FULL-SCREEN IN-CALL LIVE BROADCAST VIEWPORT */}
         {inCall && activeAppointment && (
           <div className="fixed inset-0 z-50 bg-slate-950 flex flex-col overflow-hidden select-none animate-fadeIn">
-            {/* Remote Fullscreen Video Stage */}
-            <div className="relative flex-1 w-full h-full flex items-center justify-center bg-black overflow-hidden">
-              <video
-                ref={remoteVideoRef}
-                autoPlay
-                playsInline
-                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
-                  remoteConnected ? 'opacity-100' : 'opacity-0 pointer-events-none'
-                }`}
-              />
+            {/* Video Stage */}
+            <div className="relative flex-1 w-full h-full bg-black overflow-hidden">
+              {/* Remote Video Stream (Main screen by default, clickable top-right PIP when swapped) */}
+              <div
+                onClick={() => {
+                  if (isLocalMain) setIsLocalMain(false);
+                }}
+                style={isLocalMain ? { top: 'max(0.75rem, env(safe-area-inset-top, 0px))' } : undefined}
+                className={
+                  isLocalMain
+                    ? 'absolute right-3 sm:right-5 z-20 w-28 sm:w-44 aspect-[3/4] sm:aspect-video rounded-2xl overflow-hidden border-2 border-amber-400/80 bg-slate-900 shadow-2xl cursor-pointer active:scale-95 transition-all'
+                    : 'absolute inset-0 w-full h-full flex items-center justify-center bg-black z-0'
+                }
+                title={isLocalMain ? 'Tap to view client full screen' : undefined}
+              >
+                <video
+                  ref={remoteVideoRef}
+                  autoPlay
+                  playsInline
+                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
+                    remoteConnected ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                  }`}
+                />
 
-              {!remoteConnected && (
-                <div className="relative z-10 text-center p-6 space-y-3 max-w-sm">
-                  <div className="w-20 h-20 rounded-full bg-slate-900 border border-amber-500/40 flex items-center justify-center mx-auto shadow-2xl">
-                    <Video className="w-8 h-8 text-amber-400 animate-pulse" />
+                {!remoteConnected && !isLocalMain && (
+                  <div className="relative z-10 text-center p-6 space-y-3 max-w-sm">
+                    <div className="w-20 h-20 rounded-full bg-slate-900 border border-amber-500/40 flex items-center justify-center mx-auto shadow-2xl">
+                      <Video className="w-8 h-8 text-amber-400 animate-pulse" />
+                    </div>
+                    <h3 className="text-lg font-bold text-white font-cinzel">
+                      Broadcasting Live ({desk.id.toUpperCase()})
+                    </h3>
+                    <p className="text-xs text-slate-300 leading-relaxed">
+                      {activeAppointment.customerName || 'VIP Client'} has been notified on the app. Video connects automatically.
+                    </p>
+                    <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-[11px] text-amber-300 font-bold">
+                      <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                      <span>Waiting for Client...</span>
+                    </div>
                   </div>
-                  <h3 className="text-lg font-bold text-white font-cinzel">
-                    Broadcasting Live ({desk.id.toUpperCase()})
-                  </h3>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    {activeAppointment.customerName || 'VIP Client'} has been notified on the app. Video connects automatically.
-                  </p>
-                  <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-[11px] text-amber-300 font-bold">
-                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-                    <span>Waiting for Client...</span>
+                )}
+
+                {isLocalMain && (
+                  <>
+                    {!remoteConnected && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-slate-900">
+                        <Video className="w-6 h-6 text-amber-400 animate-pulse" />
+                      </div>
+                    )}
+                    <div className="absolute bottom-1 left-1.5 right-1.5 flex items-center justify-between text-[9px] bg-black/80 text-amber-300 px-1.5 py-0.5 rounded font-bold">
+                      <span className="truncate">{activeAppointment.customerName?.split(' ')[0] || 'Client'}</span>
+                      <Maximize2 className="w-2.5 h-2.5 shrink-0" />
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* Local Self-View Stream (Top-right PIP by default, full screen when clicked) */}
+              <div
+                onClick={() => {
+                  if (!isLocalMain) setIsLocalMain(true);
+                }}
+                style={!isLocalMain ? { top: 'max(0.75rem, env(safe-area-inset-top, 0px))' } : undefined}
+                className={
+                  isLocalMain
+                    ? 'absolute inset-0 w-full h-full bg-black z-0'
+                    : 'absolute right-3 sm:right-5 z-20 w-28 sm:w-44 aspect-[3/4] sm:aspect-video rounded-2xl overflow-hidden border-2 border-amber-400/80 bg-slate-900 shadow-2xl cursor-pointer active:scale-95 transition-all'
+                }
+                title={!isLocalMain ? 'Tap to expand your camera full screen' : undefined}
+              >
+                <video
+                  ref={localVideoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className="w-full h-full object-cover"
+                />
+                {!isLocalMain && (
+                  <div className="absolute bottom-1 left-1.5 right-1.5 flex items-center justify-between text-[9px] bg-black/80 text-amber-300 px-1.5 py-0.5 rounded font-bold">
+                    <span className="truncate">You ({desk.name.split(' ')[0]})</span>
+                    <Maximize2 className="w-2.5 h-2.5 shrink-0" />
                   </div>
-                </div>
-              )}
+                )}
+              </div>
 
               {/* Top Floating HUD (Client & Car Details) */}
               <div
-                className="absolute left-3 sm:left-5 z-20 max-w-[60%] sm:max-w-xs"
+                className="absolute left-3 sm:left-5 z-20 max-w-[58%] sm:max-w-xs"
                 style={{ top: 'max(0.75rem, env(safe-area-inset-top, 0px))' }}
               >
                 <div className="p-3 rounded-2xl bg-slate-900/90 backdrop-blur-md border border-slate-700/80 text-white shadow-xl space-y-1">
@@ -518,25 +652,8 @@ export default function DeskCallerPortal({
                   <div className="flex items-center space-x-1.5 text-[10px] text-slate-300 font-mono">
                     <span>{remoteConnected ? 'HD Video Active' : 'Waiting for Client'}</span>
                     <span>•</span>
-                    <span className="text-amber-400 font-bold">{desk.id.toUpperCase()}</span>
+                    <span className="text-amber-400 font-bold">{isFrontCamera ? 'Front' : 'Back'} Cam</span>
                   </div>
-                </div>
-              </div>
-
-              {/* Self Preview PIP (Top Right) */}
-              <div
-                className="absolute right-3 sm:right-5 z-20 w-28 sm:w-44 aspect-[3/4] sm:aspect-video rounded-2xl overflow-hidden border-2 border-amber-400/80 bg-slate-900 shadow-2xl"
-                style={{ top: 'max(0.75rem, env(safe-area-inset-top, 0px))' }}
-              >
-                <video
-                  ref={localVideoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute bottom-1 left-1.5 text-[9px] bg-black/80 text-amber-300 px-1.5 py-0.5 rounded font-bold">
-                  You ({desk.name.split(' ')[0]})
                 </div>
               </div>
 
@@ -589,8 +706,12 @@ export default function DeskCallerPortal({
                   <button
                     type="button"
                     onClick={flipCamera}
-                    className="p-3 sm:p-3.5 rounded-full bg-slate-800 border border-slate-600 text-white hover:bg-slate-700 transition-all cursor-pointer"
-                    title="Switch Camera"
+                    className={`p-3 sm:p-3.5 rounded-full border transition-all cursor-pointer ${
+                      !isFrontCamera
+                        ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                        : 'bg-slate-800 border-slate-600 text-white hover:bg-slate-700'
+                    }`}
+                    title={isFrontCamera ? 'Switch to Back Camera' : 'Switch to Front Camera'}
                   >
                     <SwitchCamera className="w-5 h-5" />
                   </button>
@@ -610,96 +731,193 @@ export default function DeskCallerPortal({
           </div>
         )}
 
-        {/* MY ASSIGNED APPOINTMENTS LIST */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-            <div>
-              <h2 className="text-lg font-bold text-white font-cinzel">
-                My Assigned 1-on-1 Video Walkarounds ({myAssignedAppointments.length})
-              </h2>
-              <p className="text-xs text-slate-400">
-                VIP customer appointments dispatched specifically to {desk.name} ({desk.id.toUpperCase()})
-              </p>
+        {/* MY ASSIGNED APPOINTMENTS LIST — DAY BY DAY (LIGHT LUXURY THEME) */}
+        <div className="space-y-5">
+          {/* Header & Day Filter Bar */}
+          <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center space-x-2">
+                  <h2 className="text-base sm:text-lg font-extrabold text-slate-900 font-cinzel">
+                    Daily Video Walkaround Schedule
+                  </h2>
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-800 border border-amber-200">
+                    {myAssignedAppointments.length}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  VIP customer appointments assigned to {desk.name} ({desk.id.toUpperCase()}) grouped by day
+                </p>
+              </div>
+
+              <div className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold whitespace-nowrap self-start sm:self-auto">
+                <Headphones className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span>{desk.id.toUpperCase()} Live Channel</span>
+              </div>
             </div>
 
-            <div className="px-3 py-1 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold flex items-center space-x-1.5">
-              <Headphones className="w-3.5 h-3.5" />
-              <span>Desk Assigned Channel</span>
-            </div>
+            {dayGroups.length > 0 && (
+              <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                <button
+                  type="button"
+                  onClick={() => setSelectedDayFilter('ALL')}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer border ${
+                    selectedDayFilter === 'ALL'
+                      ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  All Days ({myAssignedAppointments.length})
+                </button>
+                {dayGroups.map((group) => (
+                  <button
+                    key={group.dayKey}
+                    type="button"
+                    onClick={() => setSelectedDayFilter(group.dayKey)}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer border flex items-center space-x-1.5 ${
+                      selectedDayFilter === group.dayKey
+                        ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50 hover:border-amber-200'
+                    }`}
+                  >
+                    <Calendar className="w-3.5 h-3.5 shrink-0" />
+                    <span>{group.dayLabel}</span>
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                      selectedDayFilter === group.dayKey ? 'bg-white/20 text-white' : 'bg-white border border-slate-200 text-slate-700'
+                    }`}>
+                      {group.items.length}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {myAssignedAppointments.length === 0 ? (
-            <div className="text-center py-16 bg-slate-950/60 rounded-3xl border border-dashed border-slate-800 p-8 space-y-3">
-              <CheckCircle2 className="w-12 h-12 text-slate-600 mx-auto" />
+            <div className="text-center py-14 bg-white rounded-3xl border border-dashed border-slate-300 p-6 sm:p-8 space-y-3 shadow-2xs">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-6 h-6 text-slate-400" />
+              </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-300 font-cinzel">
-                  No Appointments Currently Assigned to {desk.id.toUpperCase()}
+                <h3 className="text-sm font-bold text-slate-800 font-cinzel">
+                  No Appointments Assigned to {desk.id.toUpperCase()}
                 </h3>
-                <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-                  When the central administrator or sales manager assigns a customer's scheduled walkaround to your desk, it will appear here immediately for you to accept and take live.
+                <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto leading-relaxed">
+                  When the administrator dispatches a customer&apos;s scheduled 1-on-1 walkaround to your desk, each day&apos;s schedule will appear here automatically.
                 </p>
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {myAssignedAppointments.map((app) => {
-                const targetCar = cars.find(c => c.id === app.carId) || {};
-                const isThisLive = inCall && activeAppointment?.id === app.id;
-
-                return (
-                  <div
-                    key={app.id}
-                    className="p-5 rounded-3xl bg-slate-800/80 border border-slate-700 hover:border-amber-500/60 shadow-xl space-y-4 transition-all"
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
-                          {app.type || '1-on-1 Video Walkaround'}
-                        </span>
-                        <div className="flex items-center space-x-1 text-xs font-bold text-emerald-400">
-                          <Clock className="w-3.5 h-3.5" />
-                          <span>{app.preferredTime || 'Scheduled Slot'}</span>
-                        </div>
+            <div className="space-y-6">
+              {visibleDayGroups.map((group) => (
+                <section key={group.dayKey} className="space-y-3">
+                  {/* Day Group Header */}
+                  <div className="flex items-center justify-between px-1">
+                    <div className="flex items-center space-x-2.5">
+                      <div className="w-8 h-8 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0">
+                        <Calendar className="w-4 h-4" />
                       </div>
-
                       <div>
-                        <h4 className="text-base font-extrabold text-white font-cinzel">
-                          {app.customerName || 'VIP Customer'}
-                        </h4>
-                        <p className="text-xs text-amber-400 font-bold mt-0.5">
-                          {app.carTitle || `${targetCar.year || ''} ${targetCar.make || ''} ${targetCar.model || ''}`}
-                        </p>
-                        <p className="text-[11px] text-slate-400 font-mono mt-0.5">
-                          {app.customerPhone} • {app.customerEmail}
-                        </p>
+                        <h3 className="text-sm sm:text-base font-extrabold text-slate-900 font-cinzel leading-tight">
+                          {group.dayLabel}
+                        </h3>
                       </div>
-
-                      {app.message && (
-                        <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-700/60 text-xs text-slate-300">
-                          <span className="text-[10px] font-bold uppercase text-slate-500 block mb-0.5">
-                            Customer Focus Areas / Notes:
-                          </span>
-                          "{app.message}"
-                        </div>
-                      )}
                     </div>
-
-                    {/* TAKE UP CALL BUTTON */}
-                    <button
-                      type="button"
-                      onClick={() => handleStartCall(app)}
-                      className={`w-full py-3 rounded-2xl text-xs font-black uppercase tracking-wider flex items-center justify-center space-x-2 transition-all cursor-pointer shadow-lg ${
-                        isThisLive
-                          ? 'bg-red-600 hover:bg-red-700 text-white animate-pulse'
-                          : 'bg-amber-500 hover:bg-amber-600 text-slate-950 font-black'
-                      }`}
-                    >
-                      <Video className="w-4 h-4" />
-                      <span>{isThisLive ? 'Call in Progress (Live)' : 'Take Up Call as per Scheduled Time'}</span>
-                    </button>
+                    <span className="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-slate-600 shadow-2xs">
+                      {group.items.length} {group.items.length === 1 ? 'Appointment' : 'Appointments'}
+                    </span>
                   </div>
-                );
-              })}
+
+                  {/* Appointments Grid for This Day */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {group.items.map((app) => {
+                      const targetCar = cars.find(c => c.id === app.carId) || {};
+                      const isThisLive = inCall && activeAppointment?.id === app.id;
+                      const carThumb = targetCar.images?.[0];
+
+                      return (
+                        <div
+                          key={app.id}
+                          className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-200 hover:border-amber-300 shadow-xs hover:shadow-md flex flex-col justify-between gap-4 transition-all"
+                        >
+                          <div className="space-y-3">
+                            {/* Top Row: Time & Badge */}
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold whitespace-nowrap">
+                                <Clock className="w-3.5 h-3.5 shrink-0" />
+                                <span>{app._timeLabel || app.preferredTime || 'Scheduled'}</span>
+                              </div>
+                              <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full whitespace-nowrap truncate max-w-[160px]">
+                                {app.type || '1-on-1 Video'}
+                              </span>
+                            </div>
+
+                            {/* Customer + Car Preview Row */}
+                            <div className="flex items-start space-x-3">
+                              {carThumb ? (
+                                <img
+                                  src={carThumb}
+                                  alt={app.carTitle || targetCar.model || 'Vehicle'}
+                                  className="w-16 h-14 rounded-2xl object-cover bg-slate-100 border border-slate-200 shrink-0"
+                                />
+                              ) : (
+                                <div className="w-16 h-14 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
+                                  <CarFront className="w-6 h-6 text-amber-600" />
+                                </div>
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <h4 className="text-sm sm:text-base font-extrabold text-slate-900 font-cinzel truncate">
+                                  {app.customerName || 'VIP Customer'}
+                                </h4>
+                                <p className="text-xs text-amber-700 font-bold truncate mt-0.5">
+                                  {app.carTitle || `${targetCar.year || ''} ${targetCar.make || ''} ${targetCar.model || ''}`.trim() || 'Luxury Vehicle Showcase'}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-500 mt-1">
+                                  {app.customerPhone && (
+                                    <span className="inline-flex items-center gap-1 font-mono">
+                                      <Phone className="w-3 h-3 text-slate-400" />
+                                      <span>{app.customerPhone}</span>
+                                    </span>
+                                  )}
+                                  {app.customerEmail && (
+                                    <span className="inline-flex items-center gap-1 truncate max-w-[190px]">
+                                      <Mail className="w-3 h-3 text-slate-400 shrink-0" />
+                                      <span className="truncate">{app.customerEmail}</span>
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+
+                            {app.message && (
+                              <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+                                <span className="text-[10px] font-bold uppercase text-slate-400 tracking-wider block mb-0.5">
+                                  Customer Focus Areas
+                                </span>
+                                &ldquo;{app.message}&rdquo;
+                              </div>
+                            )}
+                          </div>
+
+                          {/* TAKE UP CALL BUTTON */}
+                          <button
+                            type="button"
+                            onClick={() => handleStartCall(app)}
+                            className={`w-full py-3 rounded-2xl text-xs font-black uppercase tracking-wider flex items-center justify-center space-x-2 transition-all cursor-pointer shadow-sm active:scale-[0.99] ${
+                              isThisLive
+                                ? 'bg-red-600 hover:bg-red-700 text-white animate-pulse'
+                                : 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white'
+                            }`}
+                          >
+                            <Video className="w-4 h-4 shrink-0" />
+                            <span>{isThisLive ? 'Call in Progress (Full Screen)' : 'Take Up Call (Full Screen)'}</span>
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
             </div>
           )}
         </div>
