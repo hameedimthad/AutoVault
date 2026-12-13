@@ -892,15 +892,15 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
       </div>
 
       {/* FACILITY BAY CAPACITY & SIMULTANEOUS SLOTS MANAGER (Requested by User) */}
-      <div className="bg-slate-900 rounded-3xl p-5 border border-slate-800 text-white shadow-xl space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+      <div className="bg-white rounded-3xl p-5 border border-slate-200 text-slate-900 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
           <div className="flex items-center space-x-2.5">
-            <Layers className="w-4 h-4 text-amber-400" />
+            <Layers className="w-4 h-4 text-amber-600" />
             <div>
-              <h3 className="text-xs font-bold tracking-wider text-amber-400 uppercase font-cinzel">
+              <h3 className="text-xs font-bold tracking-wider text-amber-700 uppercase font-cinzel">
                 Facility Bay Capacity & Simultaneous Slot Availability
               </h3>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-500">
                 Define simultaneous cleaning & detailing slots available for each time window • Click power icon to toggle bay availability
               </p>
             </div>
@@ -912,20 +912,20 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
               onClick={handleToggleDoorstepService}
               className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center space-x-1.5 cursor-pointer shadow-2xs transition-all ${
                 isDoorstepEnabled
-                  ? 'bg-emerald-950/60 border-emerald-500/80 text-emerald-300 hover:bg-emerald-900/60'
-                  : 'bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-700 hover:text-white'
+                  ? 'bg-emerald-50 border-emerald-300 text-emerald-700 hover:bg-emerald-100'
+                  : 'bg-slate-100 border-slate-300 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
               }`}
               title="Click to enable or disable VIP Doorstep Mobile Van service across the platform"
             >
-              <Truck className="w-3.5 h-3.5 text-amber-400" />
+              <Truck className="w-3.5 h-3.5 text-amber-600" />
               <span>Doorstep Van: {isDoorstepEnabled ? 'Enabled' : 'Disabled'}</span>
-              <span className={`w-2 h-2 rounded-full ${isDoorstepEnabled ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`}></span>
+              <span className={`w-2 h-2 rounded-full ${isDoorstepEnabled ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`}></span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsSlotConfigModalOpen(true)}
-              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 text-xs font-bold flex items-center space-x-1.5 cursor-pointer shadow-2xs"
+              className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold flex items-center space-x-1.5 cursor-pointer shadow-2xs transition-colors"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>Configure Slot Durations</span>
@@ -934,7 +934,7 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
             <button
               type="button"
               onClick={() => setIsAddBayModalOpen(true)}
-              className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold flex items-center space-x-1.5 cursor-pointer shadow-xs"
+              className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center space-x-1.5 cursor-pointer shadow-xs transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Facility Bay</span>
@@ -944,8 +944,8 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
 
         {/* Location Hub Filter for Bays (Dynamic) */}
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mr-1 flex items-center space-x-1">
-            <Building2 className="w-3 h-3 text-amber-500" />
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mr-1 flex items-center space-x-1">
+            <Building2 className="w-3 h-3 text-amber-600" />
             <span>Facility Hub:</span>
           </span>
           {dynamicHubs.map(hub => {
@@ -961,12 +961,12 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
                 onClick={() => setSelectedBayHubFilter(hub.id)}
                 className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all cursor-pointer flex items-center space-x-1.5 ${
                   isFilterActive
-                    ? 'bg-amber-500 text-slate-950 font-black shadow-xs'
-                    : 'bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700'
+                    ? 'bg-amber-500 text-white shadow-xs'
+                    : 'bg-slate-100 text-slate-600 border border-slate-200 hover:text-slate-900 hover:bg-slate-200'
                 }`}
               >
                 <span>{hub.label}</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[9px] ${isFilterActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-900 text-slate-400'}`}>
+                <span className={`px-1.5 py-0.5 rounded-full text-[9px] ${isFilterActive ? 'bg-white/25 text-white' : 'bg-white text-slate-600 border border-slate-200'}`}>
                   {count}
                 </span>
               </button>
@@ -977,11 +977,11 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
         {/* 2 Capacity Sections: 1. Cleaning / Wash Bays, 2. Detailing Bays */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Cleaning / Wash Bays */}
-          <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-800/60 pb-2">
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-2">
               <div className="flex items-center space-x-2">
-                <Droplets className="w-4 h-4 text-blue-400" />
-                <span className="text-xs font-bold text-white uppercase tracking-wider">
+                <Droplets className="w-4 h-4 text-blue-600" />
+                <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">
                   Car Wash & Cleaning Bays ({bays.filter(b => {
                     if (b.category !== 'car-wash') return false;
                     if (selectedBayHubFilter === 'all') return b.enabled !== false;
@@ -997,7 +997,7 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
                   }).length} Active)
                 </span>
               </div>
-              <span className="text-[10px] font-mono text-blue-300 font-bold bg-blue-950/80 border border-blue-800/50 px-2 py-0.5 rounded-md">
+              <span className="text-[10px] font-mono text-blue-700 font-bold bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">
                 {slotConfig.washSlotDuration} / Slot
               </span>
             </div>
@@ -1016,56 +1016,56 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
                     key={bay.id}
                     className={`p-3 rounded-xl border transition-all flex flex-col justify-between ${
                       isEnabled
-                        ? 'bg-blue-950/30 border-blue-500/40 text-white ring-1 ring-blue-500/20'
-                        : 'bg-slate-900/60 border-slate-800 opacity-60 text-slate-400'
+                        ? 'bg-white border-blue-200 text-slate-900 shadow-xs ring-1 ring-blue-100'
+                        : 'bg-slate-100/80 border-slate-200 opacity-75 text-slate-500'
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[10px] font-black uppercase text-blue-400">
+                        <span className="text-[10px] font-black uppercase text-blue-600">
                           {bay.id.toUpperCase()}
                         </span>
                         <div className="flex items-center space-x-1">
                           <button
                             type="button"
                             onClick={(e) => handleDeleteBay(bay.id, bay.name, e)}
-                            className="p-1 rounded-md bg-slate-800 text-slate-400 hover:text-red-400 hover:bg-red-950/60 border border-slate-700 hover:border-red-500/50 transition-all cursor-pointer"
+                            className="p-1 rounded-md bg-slate-50 text-slate-400 hover:text-red-600 hover:bg-red-50 border border-slate-200 hover:border-red-300 transition-all cursor-pointer"
                             title="Delete Facility Bay"
                           >
-                            <Trash2 className="w-3 h-3 text-red-400" />
+                            <Trash2 className="w-3 h-3 text-red-500" />
                           </button>
                           <button
                             type="button"
                             onClick={(e) => handleToggleBay(bay.id, isEnabled, e)}
                             className={`p-1 rounded-md transition-all cursor-pointer ${
                               isEnabled
-                                ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-500/50 hover:bg-emerald-900'
-                                : 'bg-slate-800 text-slate-500 border border-slate-700 hover:bg-slate-700'
+                                ? 'bg-emerald-50 text-emerald-600 border border-emerald-300 hover:bg-emerald-100'
+                                : 'bg-slate-100 text-slate-400 border border-slate-200 hover:bg-slate-200'
                             }`}
                             title={isEnabled ? 'Bay is Active. Click to turn off.' : 'Bay is Disabled. Click to turn on.'}
                           >
-                            <Power className={`w-3 h-3 ${isEnabled ? 'text-emerald-400' : 'text-slate-500'}`} />
+                            <Power className={`w-3 h-3 ${isEnabled ? 'text-emerald-600' : 'text-slate-400'}`} />
                           </button>
                         </div>
                       </div>
-                      <p className="text-xs font-bold text-white truncate">{bay.name}</p>
+                      <p className="text-xs font-bold text-slate-900 truncate">{bay.name}</p>
                       <div className="mt-1 flex items-center text-[9px] font-bold">
-                        <span className={isEnabled ? 'text-emerald-400' : 'text-slate-500'}>
+                        <span className={isEnabled ? 'text-emerald-600' : 'text-slate-500'}>
                           ● {isEnabled ? 'Operational' : 'Offline'}
                         </span>
                       </div>
                     </div>
 
                     {/* Assigned Service Dropdown */}
-                    <div className="mt-2.5 pt-2 border-t border-slate-800/80 space-y-2">
+                    <div className="mt-2.5 pt-2 border-t border-slate-200 space-y-2">
                       <div>
-                        <label className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                        <label className="text-[9px] font-bold uppercase tracking-wider text-slate-500 block mb-0.5">
                           Assigned Service:
                         </label>
                         <select
                           value={bay.assignedServiceId || 'all'}
                           onChange={(e) => handleUpdateBayService(bay.id, e.target.value)}
-                          className="w-full bg-slate-900 border border-slate-700 hover:border-blue-500/50 rounded-lg px-2 py-1.5 text-xs font-semibold text-blue-300 focus:outline-none cursor-pointer"
+                          className="w-full bg-white border border-slate-300 hover:border-blue-400 rounded-lg px-2 py-1.5 text-xs font-semibold text-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-400 cursor-pointer"
                         >
                           <option value="all">⚡ All Car Wash Services</option>
                           {services
@@ -1080,13 +1080,13 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
 
                       {/* Showroom Location Hub Dropdown */}
                       <div>
-                        <label className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                        <label className="text-[9px] font-bold uppercase tracking-wider text-slate-500 block mb-0.5">
                           Showroom Hub:
                         </label>
                         <select
                           value={bay.showroomId || 'showroom-001'}
                           onChange={(e) => handleUpdateBayShowroom(bay.id, e.target.value)}
-                          className="w-full bg-slate-900 border border-slate-700 hover:border-amber-500/50 rounded-lg px-2 py-1.5 text-xs font-semibold text-amber-300 focus:outline-none cursor-pointer"
+                          className="w-full bg-white border border-slate-300 hover:border-amber-400 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-amber-400 cursor-pointer"
                         >
                           {SHOWROOM_OPTIONS.map(opt => (
                             <option key={opt.id} value={opt.id}>{opt.name}</option>
@@ -1101,11 +1101,11 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
           </div>
 
           {/* Detailing & Ceramic Bays */}
-          <div className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-800/60 pb-2">
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-2">
               <div className="flex items-center space-x-2">
-                <Sparkles className="w-4 h-4 text-amber-400" />
-                <span className="text-xs font-bold text-white uppercase tracking-wider">
+                <Sparkles className="w-4 h-4 text-amber-600" />
+                <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">
                   Detailing & PPF Bays ({bays.filter(b => {
                     if (b.category !== 'detailing') return false;
                     if (selectedBayHubFilter === 'all') return b.enabled !== false;
@@ -1121,7 +1121,7 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
                   }).length} Active)
                 </span>
               </div>
-              <span className="text-[10px] font-mono text-amber-300 font-bold bg-amber-950/80 border border-amber-800/50 px-2 py-0.5 rounded-md">
+              <span className="text-[10px] font-mono text-amber-700 font-bold bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
                 {slotConfig.detailSlotDuration} / Slot
               </span>
             </div>
@@ -1140,56 +1140,56 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
                     key={bay.id}
                     className={`p-3 rounded-xl border transition-all flex flex-col justify-between ${
                       isEnabled
-                        ? 'bg-amber-950/30 border-amber-500/40 text-white ring-1 ring-amber-500/20'
-                        : 'bg-slate-900/60 border-slate-800 opacity-60 text-slate-400'
+                        ? 'bg-white border-amber-200 text-slate-900 shadow-xs ring-1 ring-amber-100'
+                        : 'bg-slate-100/80 border-slate-200 opacity-75 text-slate-500'
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[10px] font-black uppercase text-amber-400">
+                        <span className="text-[10px] font-black uppercase text-amber-600">
                           {bay.id.toUpperCase()}
                         </span>
                         <div className="flex items-center space-x-1">
                           <button
                             type="button"
                             onClick={(e) => handleDeleteBay(bay.id, bay.name, e)}
-                            className="p-1 rounded-md bg-slate-800 text-slate-400 hover:text-red-400 hover:bg-red-950/60 border border-slate-700 hover:border-red-500/50 transition-all cursor-pointer"
+                            className="p-1 rounded-md bg-slate-50 text-slate-400 hover:text-red-600 hover:bg-red-50 border border-slate-200 hover:border-red-300 transition-all cursor-pointer"
                             title="Delete Facility Bay"
                           >
-                            <Trash2 className="w-3 h-3 text-red-400" />
+                            <Trash2 className="w-3 h-3 text-red-500" />
                           </button>
                           <button
                             type="button"
                             onClick={(e) => handleToggleBay(bay.id, isEnabled, e)}
                             className={`p-1 rounded-md transition-all cursor-pointer ${
                               isEnabled
-                                ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-500/50 hover:bg-emerald-900'
-                                : 'bg-slate-800 text-slate-500 border border-slate-700 hover:bg-slate-700'
+                                ? 'bg-emerald-50 text-emerald-600 border border-emerald-300 hover:bg-emerald-100'
+                                : 'bg-slate-100 text-slate-400 border border-slate-200 hover:bg-slate-200'
                             }`}
                             title={isEnabled ? 'Bay is Active. Click to turn off.' : 'Bay is Disabled. Click to turn on.'}
                           >
-                            <Power className={`w-3 h-3 ${isEnabled ? 'text-emerald-400' : 'text-slate-500'}`} />
+                            <Power className={`w-3 h-3 ${isEnabled ? 'text-emerald-600' : 'text-slate-400'}`} />
                           </button>
                         </div>
                       </div>
-                      <p className="text-xs font-bold text-white truncate">{bay.name}</p>
+                      <p className="text-xs font-bold text-slate-900 truncate">{bay.name}</p>
                       <div className="mt-1 flex items-center text-[9px] font-bold">
-                        <span className={isEnabled ? 'text-emerald-400' : 'text-slate-500'}>
+                        <span className={isEnabled ? 'text-emerald-600' : 'text-slate-500'}>
                           ● {isEnabled ? 'Operational' : 'Offline'}
                         </span>
                       </div>
                     </div>
 
                     {/* Assigned Service Dropdown */}
-                    <div className="mt-2.5 pt-2 border-t border-slate-800/80 space-y-2">
+                    <div className="mt-2.5 pt-2 border-t border-slate-200 space-y-2">
                       <div>
-                        <label className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                        <label className="text-[9px] font-bold uppercase tracking-wider text-slate-500 block mb-0.5">
                           Assigned Service:
                         </label>
                         <select
                           value={bay.assignedServiceId || 'all'}
                           onChange={(e) => handleUpdateBayService(bay.id, e.target.value)}
-                          className="w-full bg-slate-900 border border-slate-700 hover:border-amber-500/50 rounded-lg px-2 py-1.5 text-xs font-semibold text-amber-300 focus:outline-none cursor-pointer"
+                          className="w-full bg-white border border-slate-300 hover:border-amber-400 rounded-lg px-2 py-1.5 text-xs font-semibold text-amber-700 focus:outline-none focus:ring-1 focus:ring-amber-400 cursor-pointer"
                         >
                           <option value="all">⚡ All Detailing Services</option>
                           {services
@@ -1204,13 +1204,13 @@ const isDoorstepEnabled = settings?.enableDoorstepService !== false;
 
                       {/* Showroom Location Hub Dropdown */}
                       <div>
-                        <label className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                        <label className="text-[9px] font-bold uppercase tracking-wider text-slate-500 block mb-0.5">
                           Showroom Hub:
                         </label>
                         <select
                           value={bay.showroomId || 'showroom-001'}
                           onChange={(e) => handleUpdateBayShowroom(bay.id, e.target.value)}
-                          className="w-full bg-slate-900 border border-slate-700 hover:border-amber-500/50 rounded-lg px-2 py-1.5 text-xs font-semibold text-amber-300 focus:outline-none cursor-pointer"
+                          className="w-full bg-white border border-slate-300 hover:border-amber-400 rounded-lg px-2 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-amber-400 cursor-pointer"
                         >
                           {SHOWROOM_OPTIONS.map(opt => (
                             <option key={opt.id} value={opt.id}>{opt.name}</option>
