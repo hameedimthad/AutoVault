@@ -270,8 +270,20 @@ if (BetterSqlite3) {
     },
     setSetting: (key, value) => {
       statements.setSetting.run(key, JSON.stringify(value), new Date().toISOString());
+    },
+    checkpoint: () => {
+      try {
+        db.pragma('wal_checkpoint(TRUNCATE)');
+      } catch {}
     }
   };
+
+  const flushWal = () => {
+    try {
+      db.pragma('wal_checkpoint(TRUNCATE)');
+    } catch {}
+  };
+  process.on('exit', flushWal);
 } else {
   // Pure-JavaScript JSON Store Fallback (for cPanel / environments without native C++ build tools)
   const storePath = process.env.DB_STORE_PATH ? path.resolve(process.env.DB_STORE_PATH) : path.join(dataDir, 'db_store.json');
@@ -420,6 +432,7 @@ if (BetterSqlite3) {
       syncStoreFromDisk();
       store.system_settings[key] = clone(value);
       persistStore();
-    }
+    },
+    checkpoint: () => {}
   };
 }

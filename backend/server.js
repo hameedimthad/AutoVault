@@ -895,7 +895,7 @@ const defaultConciergeDesks = [
 let conciergeDesks = loadDesksFromDisk() || defaultConciergeDesks;
 
 // Luxury Brands Directory with Custom Logo Mapping
-let brands = [
+const defaultBrands = [
   { id: "porsche", name: "Porsche", logoUrl: "https://www.carlogos.org/car-logos/porsche-logo.png" },
   { id: "ferrari", name: "Ferrari", logoUrl: "https://www.carlogos.org/car-logos/ferrari-logo.png" },
   { id: "mercedes-amg", name: "Mercedes-AMG", logoUrl: "https://www.carlogos.org/car-logos/mercedes-benz-logo.png" },
@@ -908,8 +908,9 @@ let brands = [
   { id: "bentley", name: "Bentley", logoUrl: "https://www.carlogos.org/car-logos/bentley-logo.png" },
   { id: "rolls-royce", name: "Rolls-Royce", logoUrl: "https://www.carlogos.org/car-logos/rolls-royce-logo.png" }
 ];
+let brands = db.getSetting('brands', defaultBrands);
 
-let fleetAttributes = {
+const defaultFleetAttributes = {
   bodyTypes: [
     { id: "coupe", name: "Coupe", imageUrl: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=200&q=80" },
     { id: "convertible", name: "Convertible", imageUrl: "https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=200&q=80" },
@@ -963,9 +964,10 @@ let fleetAttributes = {
     "Bharat Series (BH Series)"
   ]
 };
+let fleetAttributes = db.getSetting('fleetAttributes', defaultFleetAttributes);
 
 // Services & Detailing Suite (Car Wash & Detailing)
-let serviceCategories = {
+const defaultServiceCategories = {
   "car-wash": {
     name: "Car Wash",
     title: "Touchless Foam & Pressure Washes",
@@ -977,6 +979,7 @@ let serviceCategories = {
     subtitle: "Paint correction, infrared curing & certified laboratory clean bays"
   }
 };
+let serviceCategories = db.getSetting('serviceCategories', defaultServiceCategories);
 
 // Facility Bay Capacity & Slot Scheduling Configuration
 const loadBaysFromDisk = () => {
@@ -1274,12 +1277,13 @@ if (!platformSettings.onlineListingPerks || !Array.isArray(platformSettings.onli
 }
 
 // Stepped Filter Hierarchy Orders (Configurable via Admin Panel)
-let filterHierarchies = {
+const defaultFilterHierarchies = {
   brand: ['brand', 'bodyType', 'fuelType', 'transmission'],
   bodyType: ['bodyType', 'brand', 'fuelType', 'transmission'],
   fuelType: ['fuelType', 'brand', 'bodyType', 'transmission'],
   transmission: ['transmission', 'brand', 'bodyType', 'fuelType']
 };
+let filterHierarchies = db.getSetting('filterHierarchies', defaultFilterHierarchies);
 
 // Helper for Indian Rupees formatting
 function formatINR(val) {
@@ -1332,6 +1336,7 @@ app.get('/api/cars', (req, res) => {
 
 // SHOWROOMS REST APIS (Create, List, Update, Delete & Tag)
 app.get('/api/showrooms', (req, res) => {
+  cars = db.getCars();
   const showroomsWithData = showrooms.map(s => {
     const taggedCars = cars.filter(c => c.showroomId === s.id);
     return {
@@ -1457,12 +1462,24 @@ app.delete('/api/showrooms/:id', (req, res) => {
   }
 
   // Untag cars that belonged to this showroom
+  cars = db.getCars();
+  let untaggedAny = false;
   cars.forEach(c => {
     if (c.showroomId === req.params.id) {
       c.showroomId = null;
       c.showroomName = "Unassigned Showroom";
+      try {
+        db.saveCar(c);
+        untaggedAny = true;
+      } catch (err) {
+        console.error('Failed to persist car untag on showroom deletion:', err);
+      }
     }
   });
+  if (untaggedAny) {
+    saveJsonSafe('cars.json', cars);
+    io.emit('cars-updated', cars);
+  }
 
   // Re-assign desks that belonged to this deleted showroom to 'all' (National Floating)
   conciergeDesks.forEach(d => {
@@ -1497,6 +1514,7 @@ app.delete('/api/showrooms/:id', (req, res) => {
 
 app.post('/api/cars/:id/tag-showroom', (req, res) => {
   const { showroomId } = req.body;
+  cars = db.getCars();
   const car = cars.find(c => c.id === req.params.id);
   if (!car) {
     return res.status(404).json({ success: false, message: 'Car not found' });
@@ -1511,7 +1529,15 @@ app.post('/api/cars/:id/tag-showroom', (req, res) => {
   car.showroomName = showroom.name;
   car.location = `${showroom.name}, ${showroom.city}`;
 
+  try {
+    db.saveCar(car);
+    saveJsonSafe('cars.json', cars);
+  } catch (err) {
+    console.error('Failed to persist showroom tag on car:', err);
+  }
+
   io.emit('car-updated', car);
+  io.emit('cars-updated', cars);
   res.json({ success: true, message: `Vehicle successfully tagged to ${showroom.name}`, data: car });
 });
 
@@ -1599,6 +1625,8 @@ app.put('/api/cars/:id', (req, res) => {
     recordAndEmitNotification(priceDropNotif);
   }
 
+  io.emit('car-updated', cars[index]);
+  io.emit('cars-updated', cars);
   res.json({ success: true, message: 'Car listing updated', data: cars[index] });
 });
 
@@ -2190,6 +2218,7 @@ app.post('/api/desks/login', (req, res) => {
 
   desk.isLoggedIn = true;
   desk.status = 'Ready';
+  saveDesksToDisk(conciergeDesks);
   io.emit('desks-updated', conciergeDesks);
 
   res.json({
@@ -2206,6 +2235,7 @@ app.post('/api/desks/logout', (req, res) => {
   if (desk) {
     desk.isLoggedIn = false;
     desk.status = 'Logged Out';
+    saveDesksToDisk(conciergeDesks);
     io.emit('desks-updated', conciergeDesks);
     return res.json({ success: true, message: `${desk.name} signed out.`, desk });
   }
@@ -2662,6 +2692,7 @@ app.put('/api/services/categories', (req, res) => {
   }
   if (title !== undefined) serviceCategories[category].title = title;
   if (subtitle !== undefined) serviceCategories[category].subtitle = subtitle;
+  db.setSetting('serviceCategories', serviceCategories);
   io.emit('service-categories-updated', serviceCategories);
   res.json({ success: true, message: 'Category text updated successfully', data: serviceCategories });
 });
@@ -3073,6 +3104,7 @@ app.post('/api/brands', (req, res) => {
   const existingIdx = brands.findIndex(b => b.name.toLowerCase() === name.trim().toLowerCase());
   if (existingIdx !== -1) {
     if (logoUrl !== undefined) brands[existingIdx].logoUrl = logoUrl;
+    db.setSetting('brands', brands);
     io.emit('brands-updated', brands);
     return res.json({ success: true, message: 'Brand updated', data: brands[existingIdx] });
   }
@@ -3084,6 +3116,7 @@ app.post('/api/brands', (req, res) => {
   };
 
   brands.push(newBrand);
+  db.setSetting('brands', brands);
   io.emit('brands-updated', brands);
   res.status(201).json({ success: true, message: 'Brand created successfully', data: newBrand });
 });
@@ -3100,15 +3133,28 @@ app.put('/api/brands/:id', (req, res) => {
     // If brand name changed, also update corresponding cars
     const oldName = brand.name;
     brand.name = name.trim();
+    cars = db.getCars();
+    let updatedCars = false;
     cars.forEach(car => {
       if (car.make === oldName) {
         car.make = brand.name;
+        try {
+          db.saveCar(car);
+          updatedCars = true;
+        } catch (err) {
+          console.error('Failed to persist brand rename on car:', err);
+        }
       }
     });
+    if (updatedCars) {
+      saveJsonSafe('cars.json', cars);
+      io.emit('cars-updated', cars);
+    }
     io.emit('inventory-updated', cars);
   }
   if (logoUrl !== undefined) brand.logoUrl = logoUrl;
 
+  db.setSetting('brands', brands);
   io.emit('brands-updated', brands);
   res.json({ success: true, message: 'Brand updated successfully', data: brand });
 });
@@ -3121,6 +3167,7 @@ app.delete('/api/brands/:id', (req, res) => {
   }
 
   const removed = brands.splice(idx, 1)[0];
+  db.setSetting('brands', brands);
   io.emit('brands-updated', brands);
   res.json({ success: true, message: 'Brand deleted successfully', data: removed });
 });
@@ -3139,6 +3186,7 @@ app.put('/api/fleet-attributes', (req, res) => {
   if (ownersList) fleetAttributes.ownersList = ownersList;
   if (registrationStates) fleetAttributes.registrationStates = registrationStates;
 
+  db.setSetting('fleetAttributes', fleetAttributes);
   io.emit('fleet-attributes-updated', fleetAttributes);
   res.json({ success: true, message: 'Fleet attributes updated successfully', data: fleetAttributes });
 });
@@ -3337,6 +3385,7 @@ app.put('/api/filter-hierarchies', (req, res) => {
   if (fuelType && Array.isArray(fuelType)) filterHierarchies.fuelType = fuelType;
   if (transmission && Array.isArray(transmission)) filterHierarchies.transmission = transmission;
 
+  db.setSetting('filterHierarchies', filterHierarchies);
   io.emit('filter-hierarchies-updated', filterHierarchies);
   res.json({ success: true, message: 'Filter hierarchy sequence updated successfully', data: filterHierarchies });
 });
