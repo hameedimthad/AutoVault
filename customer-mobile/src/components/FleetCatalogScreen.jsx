@@ -606,10 +606,12 @@ export default function FleetCatalogScreen({
 
                       {/* Top Badges */}
                       <div className="absolute top-1.5 left-1.5 flex items-center space-x-1">
-                        <span className="px-1.5 py-0.5 rounded bg-white/95 backdrop-blur-md text-[10px] font-bold text-emerald-800 border border-emerald-200 flex items-center space-x-0.5 shadow-2xs">
-                          <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                          <span>{car.inspectionScore || 99}</span>
-                        </span>
+                        {settings?.enableInspectionReport !== false && (
+                          <span className="px-1.5 py-0.5 rounded bg-white/95 backdrop-blur-md text-[10px] font-bold text-emerald-800 border border-emerald-200 flex items-center space-x-0.5 shadow-2xs">
+                            <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                            <span>{car.inspectionScore || 99}</span>
+                          </span>
+                        )}
 
                         {car.enableVideoCalling && (
                           <button

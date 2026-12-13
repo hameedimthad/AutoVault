@@ -126,13 +126,16 @@ export default function CarDetailScreen({
       : loanAmount / numPayments
   );
 
-  const pillsToDisplay = car.highlightPills && car.highlightPills.length > 0
+  const rawPillsToDisplay = car.highlightPills && car.highlightPills.length > 0
     ? car.highlightPills
     : [
         { label: 'POWER', value: `${car.horsepower || 500} HP` },
         { label: '0-100', value: car.acceleration || '3.2s' },
         { label: 'SCORE', value: `${car.inspectionScore || 98}/100` }
       ];
+  const pillsToDisplay = showInspectionReport
+    ? rawPillsToDisplay
+    : rawPillsToDisplay.filter(p => !/score/i.test(p.label || ''));
 
   return (
     <div className="pb-28 bg-white min-h-screen">
@@ -332,7 +335,7 @@ export default function CarDetailScreen({
         </div>
 
         {/* DYNAMIC TELEMETRY PILLS (Not fixed, configured per car!) */}
-        <div className="grid grid-cols-3 gap-2 pt-2">
+        <div className={`grid ${pillsToDisplay.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-2 pt-2`}>
           {pillsToDisplay.map((pill, idx) => (
             <div key={idx} className="p-2.5 rounded-xl bg-slate-50 text-center">
               <p className="text-[9px] font-bold text-slate-400 uppercase">{pill.label}</p>

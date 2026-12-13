@@ -21,10 +21,12 @@ export default function HomeScreen({
   onToggleSave, 
   activeShowroom,
   onExploreFleet,
-  onOpenLocator 
+  onOpenLocator,
+  settings
 }) {
   const [selectedBrand, setSelectedBrand] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const showScore = settings?.enableInspectionReport !== false;
 
   const brands = ['All', ...new Set((cars || []).map(c => c.make))];
 
@@ -135,21 +137,26 @@ export default function HomeScreen({
               </div>
 
               {/* DYNAMIC TELEMETRY PILLS (Not fixed, customizable for each car!) */}
-              <div className="grid grid-cols-3 gap-2">
-                {(featuredCar.highlightPills && featuredCar.highlightPills.length > 0
+              {(() => {
+                const rawPills = featuredCar.highlightPills && featuredCar.highlightPills.length > 0
                   ? featuredCar.highlightPills.slice(0, 3)
                   : [
                       { label: 'POWER', value: `${featuredCar.horsepower || 500} HP` },
                       { label: '0-100', value: featuredCar.acceleration || '3.2s' },
                       { label: 'SCORE', value: `${featuredCar.inspectionScore || 98}/100` }
-                    ]
-                ).map((pill, idx) => (
-                  <div key={idx} className="p-2 sm:p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-center">
-                    <p className="text-[10px] text-slate-400 font-bold uppercase">{pill.label}</p>
-                    <p className="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5">{pill.value}</p>
+                    ];
+                const visiblePills = showScore ? rawPills : rawPills.filter(p => !/score/i.test(p.label || ''));
+                return (
+                  <div className={`grid ${visiblePills.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-2`}>
+                    {visiblePills.map((pill, idx) => (
+                      <div key={idx} className="p-2 sm:p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-center">
+                        <p className="text-[10px] text-slate-400 font-bold uppercase">{pill.label}</p>
+                        <p className="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5">{pill.value}</p>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                );
+              })()}
 
               {/* Structured Key Vehicle Data */}
               <div className="grid grid-cols-2 gap-2">
@@ -255,13 +262,14 @@ export default function HomeScreen({
       <div className="px-2.5 sm:px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5">
         {filteredCars.map((car) => {
           const isSaved = savedCarIds.includes(car.id);
-          const pillsToDisplay = car.highlightPills && car.highlightPills.length > 0
+          const rawPills = car.highlightPills && car.highlightPills.length > 0
             ? car.highlightPills.slice(0, 3)
             : [
                 { label: 'POWER', value: `${car.horsepower} HP` },
                 { label: '0-100', value: car.acceleration },
                 { label: 'SCORE', value: `${car.inspectionScore}/100` }
               ];
+          const pillsToDisplay = showScore ? rawPills : rawPills.filter(p => !/score/i.test(p.label || ''));
 
           return (
             <div
@@ -278,10 +286,12 @@ export default function HomeScreen({
 
                 {/* Badges on image */}
                 <div className="absolute top-3 left-3 flex items-center space-x-2">
-                  <span className="px-2.5 py-0.5 rounded-md bg-white/90 backdrop-blur-md text-[10px] font-bold text-emerald-800 border border-emerald-200 flex items-center space-x-1 shadow-xs">
-                    <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                    <span>{car.inspectionScore}/100 Certified</span>
-                  </span>
+                  {showScore && (
+                    <span className="px-2.5 py-0.5 rounded-md bg-white/90 backdrop-blur-md text-[10px] font-bold text-emerald-800 border border-emerald-200 flex items-center space-x-1 shadow-xs">
+                      <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                      <span>{car.inspectionScore}/100 Certified</span>
+                    </span>
+                  )}
                   {car.enableVideoCalling !== false && (
                     <button
                       type="button"
@@ -341,7 +351,7 @@ export default function HomeScreen({
                 </div>
 
                 {/* DYNAMIC HIGHLIGHT PILLS (Not fixed!) */}
-                <div className="grid grid-cols-3 gap-1.5 pt-2">
+                <div className={`grid ${pillsToDisplay.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5 pt-2`}>
                   {pillsToDisplay.map((pill, idx) => (
                     <div key={idx} className="p-1.5 rounded-lg bg-slate-50 text-center">
                       <p className="text-[10px] text-slate-400 font-bold uppercase">{pill.label}</p>

@@ -606,6 +606,7 @@ export default function App() {
             activeShowroom={activeShowroom}
             onExploreFleet={() => setActiveTab('fleet')}
             onOpenLocator={() => setIsLocatorOpen(true)}
+            settings={settings}
           />
         );
       case 'fleet':
@@ -662,6 +663,7 @@ export default function App() {
             savedCars={savedCars}
             onSelectCar={(car) => setSelectedCar(car)}
             onToggleSave={toggleSaveCar}
+            settings={settings}
           />
         );
       case 'profile':
@@ -727,6 +729,7 @@ export default function App() {
             activeShowroom={activeShowroom}
             onExploreFleet={() => setActiveTab('fleet')}
             onOpenLocator={() => setIsLocatorOpen(true)}
+            settings={settings}
           />
         );
     }
@@ -898,6 +901,8 @@ export default function App() {
           <VideoCallScreen
             car={activeVideoCallCar}
             socket={socket}
+            settings={settings}
+            currentUser={currentUser}
             onEndCall={() => {
               setActiveVideoCallCar(null);
               setLiveAppointment(null);

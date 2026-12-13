@@ -2,7 +2,8 @@ import React from 'react';
 import { Bookmark, ShieldCheck, Video, CarFront } from 'lucide-react';
 import { formatINR } from '../utils/format';
 
-export default function SavedScreen({ savedCars = [], onSelectCar, onToggleSave }) {
+export default function SavedScreen({ savedCars = [], onSelectCar, onToggleSave, settings }) {
+  const showScore = settings?.enableInspectionReport !== false;
   return (
     <div className="max-w-7xl mx-auto w-full pb-24 md:pb-12 px-2.5 sm:px-5 pt-2.5 sm:pt-3 space-y-4 bg-white">
       {savedCars.length === 0 ? (
@@ -34,10 +35,12 @@ export default function SavedScreen({ savedCars = [], onSelectCar, onToggleSave 
 
                 {/* Score & Video Badges */}
                 <div className="absolute top-2 left-2 flex items-center space-x-1">
-                  <span className="px-1.5 py-0.5 rounded-md bg-white/95 backdrop-blur-md text-[10px] font-bold text-emerald-800 border border-emerald-200 flex items-center space-x-0.5 shadow-2xs">
-                    <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                    <span>{car.inspectionScore || 99}</span>
-                  </span>
+                  {showScore && (
+                    <span className="px-1.5 py-0.5 rounded-md bg-white/95 backdrop-blur-md text-[10px] font-bold text-emerald-800 border border-emerald-200 flex items-center space-x-0.5 shadow-2xs">
+                      <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                      <span>{car.inspectionScore || 99}</span>
+                    </span>
+                  )}
 
                   {car.enableVideoCalling && (
                     <span className="px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold flex items-center space-x-0.5 shadow-2xs">

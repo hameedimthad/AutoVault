@@ -499,13 +499,16 @@ export default function OnlineMarketScreen({
             const maskedOwnerName = maskName(rawOwnerName);
 
             // Dynamic highlight pills for 3-box telemetry
-            const pillsToDisplay = car.highlightPills && car.highlightPills.length > 0
+            const rawPillsToDisplay = car.highlightPills && car.highlightPills.length > 0
               ? car.highlightPills.slice(0, 3)
               : [
                   { label: 'POWER', value: car.horsepower ? `${car.horsepower} HP` : (typeof car.mileage === 'number' ? `${car.mileage.toLocaleString()} km` : `${car.mileage || 'Low km'}`) },
                   { label: '0-100', value: car.acceleration || (car.fuelType || 'Petrol') },
                   { label: 'SCORE', value: `${car.inspectionScore || 98}/100` }
                 ];
+            const pillsToDisplay = settings?.enableInspectionReport === false
+              ? rawPillsToDisplay.filter(p => !/score/i.test(p.label || ''))
+              : rawPillsToDisplay;
 
             return (
               <div
@@ -566,7 +569,7 @@ export default function OnlineMarketScreen({
                   </div>
 
                   {/* 3-Column Specification Telemetry Pills (Matching user's screenshot exactly!) */}
-                  <div className="grid grid-cols-3 gap-2 pt-1">
+                  <div className={`grid ${pillsToDisplay.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-2 pt-1`}>
                     {pillsToDisplay.map((pill, idx) => (
                       <div key={idx} className="p-2 rounded-xl bg-slate-50 text-center">
                         <p className="text-[10px] text-slate-400 font-bold uppercase">{pill.label}</p>

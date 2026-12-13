@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { formatINR } from '../utils/format';
 
-export default function VideoCallScreen({ car, socket, onEndCall, currentUser }) {
+export default function VideoCallScreen({ car, socket, onEndCall, currentUser, settings }) {
   const [micEnabled, setMicEnabled] = useState(true);
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [isFrontCamera, setIsFrontCamera] = useState(true);
@@ -535,8 +535,12 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
             </p>
             <div className="flex items-center space-x-2 text-[9px] text-slate-500 mt-1 font-semibold">
               <span className="font-mono">{formatDuration(callDuration)}</span>
-              <span>•</span>
-              <span className="text-emerald-700 font-bold">Score: {car?.inspectionScore || 99}/100</span>
+              {settings?.enableInspectionReport !== false && (
+                <>
+                  <span>•</span>
+                  <span className="text-emerald-700 font-bold">Score: {car?.inspectionScore || 99}/100</span>
+                </>
+              )}
             </div>
           </div>
         </div>
