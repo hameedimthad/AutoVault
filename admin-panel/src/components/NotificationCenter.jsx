@@ -124,18 +124,26 @@ export default function NotificationCenter({
   const showroomCars = cars.filter(c => !isOnlineCar(c));
 
   // Batch Composer inputs
-  const [carFilter, setCarFilter] = useState('online'); // 'all' | 'online' | 'showroom'
-  const filteredCarsForBatch = carFilter === 'online' 
-    ? (onlineCars.length > 0 ? onlineCars : cars) 
-    : carFilter === 'showroom' 
-      ? (showroomCars.length > 0 ? showroomCars : cars) 
+  const [carFilter, setCarFilter] = useState('all'); // 'all' | 'showroom' | 'online'
+  const filteredCarsForBatch = carFilter === 'online'
+    ? onlineCars
+    : carFilter === 'showroom'
+      ? showroomCars
       : cars;
 
   const [selectedBatchCarId, setSelectedBatchCarId] = useState(() => {
-    return (onlineCars[0] || cars[0])?.id || '';
+    return cars[0]?.id || '';
   });
 
-  const selectedBatchCar = cars.find(c => c.id === selectedBatchCarId) || (onlineCars[0] || cars[0]);
+  const selectedBatchCar = filteredCarsForBatch.find(c => c.id === selectedBatchCarId) || filteredCarsForBatch[0] || null;
+
+  useEffect(() => {
+    if (filteredCarsForBatch.length === 0) {
+      if (selectedBatchCarId !== '') setSelectedBatchCarId('');
+    } else if (!filteredCarsForBatch.some(c => c.id === selectedBatchCarId)) {
+      setSelectedBatchCarId(filteredCarsForBatch[0].id);
+    }
+  }, [carFilter, cars.length]);
 
   const [batchCampaignName, setBatchCampaignName] = useState('');
   const [batchDurationDays, setBatchDurationDays] = useState(7);
@@ -290,7 +298,7 @@ export default function NotificationCenter({
   // Submit batch campaign
   const handleLaunchBatch = async (e) => {
     e.preventDefault();
-    if (!selectedBatchCarId) return;
+    if (!selectedBatchCar?.id) return;
 
     setLaunchingBatch(true);
     setBatchLaunchSuccess(false);
@@ -298,7 +306,7 @@ export default function NotificationCenter({
     try {
       const payload = {
         campaignName: batchCampaignName,
-        targetCarId: selectedBatchCarId,
+        targetCarId: selectedBatchCar.id,
         durationDays: Number(batchDurationDays),
         frequencyCount: Number(batchFrequencyCount),
         sendFirstImmediately,
@@ -554,14 +562,14 @@ export default function NotificationCenter({
                   <div className="flex items-center space-x-1 p-0.5 bg-slate-100 rounded-lg">
                     <button
                       type="button"
-                      onClick={() => setCarFilter('online')}
+                      onClick={() => setCarFilter('all')}
                       className={`px-2.5 py-1 rounded-md text-[10px] font-black uppercase transition-all cursor-pointer ${
-                        carFilter === 'online' 
+                        carFilter === 'all' 
                           ? 'bg-amber-600 text-white shadow-2xs' 
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      🌟 Online Cars ({onlineCars.length})
+                      All ({cars.length})
                     </button>
                     <button
                       type="button"
@@ -576,14 +584,14 @@ export default function NotificationCenter({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setCarFilter('all')}
+                      onClick={() => setCarFilter('online')}
                       className={`px-2.5 py-1 rounded-md text-[10px] font-black uppercase transition-all cursor-pointer ${
-                        carFilter === 'all' 
+                        carFilter === 'online' 
                           ? 'bg-amber-600 text-white shadow-2xs' 
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
-                      All ({cars.length})
+                      🌟 Online ({onlineCars.length})
                     </button>
                   </div>
                 </div>
@@ -605,53 +613,69 @@ export default function NotificationCenter({
                     Step 1: Choose Target Vehicle ({filteredCarsForBatch.length} available)
                   </label>
                   
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-56 overflow-y-auto p-1 border border-slate-200 rounded-2xl bg-slate-50/50">
-                    {filteredCarsForBatch.map((car) => {
-                      const isSelected = car.id === selectedBatchCarId;
-                      const isOnline = isOnlineCar(car);
-                      const img = (car.images && car.images[0]) || car.imageUrl || 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=80';
+                  {filteredCarsForBatch.length === 0 ? (
+                    <div className="py-8 px-4 border border-dashed border-slate-300 rounded-2xl bg-slate-50/60 text-center space-y-1.5">
+                      <Car className="w-6 h-6 text-slate-400 mx-auto" />
+                      <p className="text-xs font-bold text-slate-700">
+                        {carFilter === 'online'
+                          ? 'No Online Cars Available'
+                          : carFilter === 'showroom'
+                            ? 'No Showroom Cars Available'
+                            : 'No Car Available'}
+                      </p>
+                      <p className="text-[11px] text-slate-400">
+                        Switch Target Filter to view vehicles in other categories or publish a listing first.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-56 overflow-y-auto p-1 border border-slate-200 rounded-2xl bg-slate-50/50">
+                      {filteredCarsForBatch.map((car) => {
+                        const isSelected = car.id === selectedBatchCarId;
+                        const isOnline = isOnlineCar(car);
+                        const img = (car.images && car.images[0]) || car.imageUrl || 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=600&q=80';
 
-                      return (
-                        <div
-                          key={car.id}
-                          onClick={() => setSelectedBatchCarId(car.id)}
-                          className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-center space-x-3 ${
-                            isSelected 
-                              ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-500/30 shadow-xs' 
-                              : 'bg-white border-slate-200 hover:border-slate-300 shadow-2xs'
-                          }`}
-                        >
-                          <div className="w-16 h-12 rounded-lg overflow-hidden bg-slate-900 shrink-0 border border-slate-200 relative">
-                            <img src={img} alt={car.model} className="w-full h-full object-cover" />
-                            {isOnline && (
-                              <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-amber-500" title="Online Direct Car" />
+                        return (
+                          <div
+                            key={car.id}
+                            onClick={() => setSelectedBatchCarId(car.id)}
+                            className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-center space-x-3 ${
+                              isSelected 
+                                ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-500/30 shadow-xs' 
+                                : 'bg-white border-slate-200 hover:border-slate-300 shadow-2xs'
+                            }`}
+                          >
+                            <div className="w-16 h-12 rounded-lg overflow-hidden bg-slate-900 shrink-0 border border-slate-200 relative">
+                              <img src={img} alt={car.model} className="w-full h-full object-cover" />
+                              {isOnline && (
+                                <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-amber-500" title="Online Direct Car" />
+                              )}
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center space-x-1">
+                                <span className={`text-[8.5px] font-black uppercase px-1.5 py-0.5 rounded ${
+                                  isOnline ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-100 text-slate-600'
+                                }`}>
+                                  {isOnline ? 'Online Direct' : 'Showroom'}
+                                </span>
+                                <span className="text-[10px] text-slate-400 font-bold">{car.year}</span>
+                              </div>
+                              <p className="text-xs font-bold text-slate-900 font-cinzel truncate mt-0.5">
+                                {car.make} {car.model}
+                              </p>
+                              <p className="text-[11px] font-extrabold text-amber-700">
+                                {formatINR(car.price)}
+                              </p>
+                            </div>
+
+                            {isSelected && (
+                              <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0 mr-1" />
                             )}
                           </div>
-
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center space-x-1">
-                              <span className={`text-[8.5px] font-black uppercase px-1.5 py-0.2 rounded ${
-                                isOnline ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-100 text-slate-600'
-                              }`}>
-                                {isOnline ? 'Online Direct' : 'Showroom'}
-                              </span>
-                              <span className="text-[10px] text-slate-400 font-bold">{car.year}</span>
-                            </div>
-                            <p className="text-xs font-bold text-slate-900 font-cinzel truncate mt-0.5">
-                              {car.make} {car.model}
-                            </p>
-                            <p className="text-[11px] font-extrabold text-amber-700">
-                              {formatINR(car.price)}
-                            </p>
-                          </div>
-
-                          {isSelected && (
-                            <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0 mr-1" />
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 {/* STEP 2: CAMPAIGN CONFIGURATION (DURATION & FREQUENCY) */}
@@ -959,7 +983,7 @@ export default function NotificationCenter({
 
                   <button
                     type="submit"
-                    disabled={launchingBatch || batchMessages.length === 0}
+                    disabled={launchingBatch || !selectedBatchCar || batchMessages.length === 0}
                     className="px-8 py-3 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-amber-600/20 hover:from-amber-600 hover:to-amber-800 transition-all cursor-pointer flex items-center space-x-2 active:scale-95 border border-amber-400/40 disabled:opacity-50"
                   >
                     <Flame className="w-4 h-4 text-amber-200" />
