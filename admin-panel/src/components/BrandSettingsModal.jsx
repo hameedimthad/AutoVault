@@ -1024,7 +1024,7 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                       setNewBodyName('');
                       setNewBodyImage('');
                     }}
-                    className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm cursor-pointer flex items-center space-x-1.5"
+                    className="w-full sm:w-auto justify-center bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm cursor-pointer flex items-center space-x-1.5"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Save Body Style</span>
@@ -1642,7 +1642,7 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="bg-amber-600 hover:bg-amber-700 active:scale-98 text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md hover:shadow-lg cursor-pointer flex items-center justify-center space-x-2 transition-all shrink-0 disabled:opacity-50"
+                  className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 active:scale-98 text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md hover:shadow-lg cursor-pointer flex items-center justify-center space-x-2 transition-all shrink-0 disabled:opacity-50"
                 >
                   <Sparkles className="w-4 h-4 text-amber-200" />
                   <span>{isSaving ? 'Publishing Changes...' : 'Save & Publish Platform Brand'}</span>
@@ -1656,11 +1656,11 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                 </div>
               )}
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-start">
                 {/* Column 1: Platform Brand Identity & Concierge Services */}
-                <div className="space-y-4">
+                <div className="space-y-4 min-w-0">
                   {/* Card 1: Brand Identity & Emblems */}
-                  <div className="space-y-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+                  <div className="space-y-4 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs min-w-0">
                     <div className="flex items-center space-x-2 pb-2 border-b border-slate-100">
                       <Smartphone className="w-4 h-4 text-amber-600" />
                       <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider font-cinzel">
@@ -1718,7 +1718,7 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                         )}
                       </div>
 
-                      <div className="flex items-center space-x-3.5">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-3.5">
                         <div className="w-16 h-16 min-w-[4rem] max-w-[4rem] min-h-[4rem] max-h-[4rem] rounded-xl bg-white border-2 border-slate-200 shadow-xs flex items-center justify-center p-1.5 overflow-hidden shrink-0">
                           {logoUrl ? (
                             <img src={resolveMediaUrl(logoUrl)} alt="Platform Logo" className="max-w-full max-h-full w-auto h-auto object-contain" />
@@ -1854,13 +1854,13 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                     </div>
 
                     {/* Header Brand Logo: Replaces the text in customer & admin headers */}
-                    <div className="space-y-2.5 p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200">
-                      <div className="flex items-center justify-between">
-                        <div>
+                    <div className="space-y-3 p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                        <div className="min-w-0">
                           <label className="block text-[11px] font-bold text-slate-800 uppercase tracking-wider">
                             Header Brand Logo
                           </label>
-                          <span className="text-[10px] text-amber-700 font-semibold block">
+                          <span className="text-[10px] text-amber-700 font-semibold block leading-snug">
                             Replaces plain brand text above Showroom selector in mobile & admin headers
                           </span>
                         </div>
@@ -1868,15 +1868,15 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                           <button
                             type="button"
                             onClick={() => setHeaderLogoUrl('')}
-                            className="text-[10px] font-bold text-amber-600 hover:text-amber-700 cursor-pointer"
+                            className="text-[10px] font-bold text-amber-600 hover:text-amber-700 cursor-pointer self-start sm:self-auto shrink-0 whitespace-nowrap"
                           >
                             Reset to Vector Logo
                           </button>
                         )}
                       </div>
 
-                      <div className="flex items-center space-x-3.5">
-                        <div className="h-14 px-3 rounded-xl bg-white border-2 border-slate-200 shadow-xs flex items-center justify-center overflow-hidden shrink-0 min-w-[120px]">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-3.5">
+                        <div className="h-14 px-3 rounded-xl bg-white border-2 border-slate-200 shadow-xs flex items-center justify-center overflow-hidden shrink-0 w-full sm:w-auto sm:min-w-[140px]">
                           {headerLogoUrl ? (
                             <img src={headerLogoUrl} alt="Header Logo" className="max-h-8 w-auto object-contain" />
                           ) : (
@@ -2009,7 +2009,7 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                   </div>
 
                   {/* Card: Website Browser Title, Favicon & SEO Description */}
-                  <div className="space-y-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+                  <div className="space-y-4 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs min-w-0">
                     <div className="flex items-center space-x-2 pb-2 border-b border-slate-100">
                       <Globe className="w-4 h-4 text-amber-600" />
                       <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider font-cinzel">
@@ -2059,13 +2059,13 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                     </div>
 
                     {/* Browser Favicon Uploader */}
-                    <div className="space-y-2.5 p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200">
-                      <div className="flex items-center justify-between">
-                        <div>
+                    <div className="space-y-3 p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                        <div className="min-w-0">
                           <label className="block text-[11px] font-bold text-slate-800 uppercase tracking-wider">
                             Website & Admin Favicon
                           </label>
-                          <span className="text-[10px] text-slate-500 font-medium block">
+                          <span className="text-[10px] text-slate-500 font-medium block leading-snug">
                             Shown in browser tabs & bookmarks (PNG, ICO, SVG — square 64×64+ recommended)
                           </span>
                         </div>
@@ -2073,14 +2073,14 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                           <button
                             type="button"
                             onClick={() => setFaviconUrl('')}
-                            className="text-[10px] font-bold text-red-600 hover:text-red-700 cursor-pointer"
+                            className="text-[10px] font-bold text-red-600 hover:text-red-700 cursor-pointer self-start sm:self-auto shrink-0 whitespace-nowrap"
                           >
                             Reset Favicon
                           </button>
                         )}
                       </div>
 
-                      <div className="flex items-center space-x-3.5">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-3.5">
                         <div className="w-12 h-12 rounded-xl bg-white border-2 border-slate-200 shadow-xs flex items-center justify-center p-1.5 overflow-hidden shrink-0">
                           {faviconUrl ? (
                             <img src={resolveMediaUrl(faviconUrl)} alt="Favicon" className="max-w-full max-h-full w-auto h-auto object-contain" />
@@ -2170,7 +2170,7 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                   </div>
 
                   {/* Card 2: Concierge Routing & Mobile Services */}
-                  <div className="space-y-3.5 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+                  <div className="space-y-3.5 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs min-w-0">
                     <div className="flex items-center space-x-2 pb-2 border-b border-slate-100">
                       <Phone className="w-4 h-4 text-amber-600" />
                       <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider font-cinzel">
@@ -2301,7 +2301,7 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                 </div>
 
                 {/* Column 2: Mobile App Splash Screen Provisioning & Live Preview */}
-                <div className="space-y-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+                <div className="space-y-4 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs min-w-0">
                   <div className="flex items-center space-x-2 pb-2 border-b border-slate-100">
                     <Sparkles className="w-4 h-4 text-amber-600" />
                     <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider font-cinzel">
@@ -2370,10 +2370,10 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
 
                     {/* ENTIRE SPLASH SCREEN IMAGE (FULL SCREEN BACKGROUND / POSTER) */}
                     <div className="space-y-3 p-3.5 bg-slate-50/90 rounded-2xl border-2 border-amber-300/80 shadow-xs">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-1.5">
-                          <ImageIcon className="w-3.5 h-3.5 text-amber-600" />
-                          <label className="block text-[11px] font-black text-slate-800 uppercase tracking-wider font-cinzel">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                        <div className="flex items-center space-x-1.5 min-w-0">
+                          <ImageIcon className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <label className="block text-[11px] font-black text-slate-800 uppercase tracking-wider font-cinzel leading-snug">
                             Entire Splash Screen Image (Poster / Background)
                           </label>
                         </div>
@@ -2385,18 +2385,18 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                               setSplashMode('fullscreen');
                               setSplashHideText(false);
                             }}
-                            className="text-[10px] font-bold text-red-600 hover:text-red-700 cursor-pointer"
+                            className="text-[10px] font-bold text-red-600 hover:text-red-700 cursor-pointer self-start sm:self-auto shrink-0 whitespace-nowrap"
                           >
                             Remove Entire Image
                           </button>
                         ) : (
-                          <span className="text-[10px] font-semibold text-slate-400">
+                          <span className="text-[10px] font-semibold text-slate-400 self-start sm:self-auto shrink-0">
                             {logoUrl ? 'Using Brand Logo' : 'Default Dark Theme'}
                           </span>
                         )}
                       </div>
 
-                      <div className="flex items-start space-x-3.5">
+                      <div className="flex flex-col sm:flex-row sm:items-start gap-3.5">
                         {/* Live Mobile Aspect Thumbnail */}
                         <div className="w-16 h-22 min-w-[4rem] max-w-[4rem] rounded-xl bg-slate-900 border-2 border-amber-500/40 shadow-xs flex items-center justify-center p-0.5 overflow-hidden shrink-0 relative">
                           {splashImageUrl ? (
