@@ -9,6 +9,7 @@ const DEFAULT_CONFIG = {
   activeWhatsappProvider: 'msg91', // 'msg91' | 'meta' | 'fast2sms' | 'demo'
   enableLiveDispatch: true,
   fast2sms: {
+    enabled: true,
     apiKey: process.env.FAST2SMS_API_KEY || '',
     senderId: 'BBYAMR',
     route: 'dlt', // 'dlt' | 'otp'
@@ -17,6 +18,7 @@ const DEFAULT_CONFIG = {
     entityId: ''
   },
   msg91: {
+    enabled: true,
     authKey: process.env.MSG91_AUTH_KEY || '',
     senderId: 'AUTOVLT',
     smsTemplateId: 'otpauto',
@@ -101,6 +103,14 @@ async function sendSMS({ phone, otp, message, forceLive = false }) {
 
   // 1. FAST2SMS Provider (Dashit logic)
   if (provider === 'fast2sms') {
+    if (config.fast2sms?.enabled === false) {
+      return {
+        success: false,
+        channel: 'SMS',
+        provider: 'fast2sms',
+        error: 'Fast2SMS service is disabled in Admin Gateway settings'
+      };
+    }
     const apiKey = config.fast2sms?.apiKey || process.env.FAST2SMS_API_KEY || '';
     const route = config.fast2sms?.route || 'dlt';
     const senderId = config.fast2sms?.senderId || 'BBYAMR';
@@ -195,6 +205,14 @@ async function sendSMS({ phone, otp, message, forceLive = false }) {
 
   // 2. MSG91 SMS Provider (Dashit logic)
   if (provider === 'msg91') {
+    if (config.msg91?.enabled === false) {
+      return {
+        success: false,
+        channel: 'SMS',
+        provider: 'msg91',
+        error: 'MSG91 service is disabled in Admin Gateway settings'
+      };
+    }
     const authKey = config.msg91?.authKey || process.env.MSG91_AUTH_KEY || '';
     const templateId = config.msg91?.smsTemplateId || 'otpauto';
 
@@ -280,6 +298,14 @@ async function sendWhatsApp({ phone, otp, message, templateName, forceLive = fal
 
   // 1. MSG91 WHATSAPP PROVIDER (Exact Dashit implementation)
   if (provider === 'msg91') {
+    if (config.msg91?.enabled === false) {
+      return {
+        success: false,
+        channel: 'WHATSAPP',
+        provider: 'msg91',
+        error: 'MSG91 WhatsApp service is disabled in Admin Gateway settings'
+      };
+    }
     const authKey = config.msg91?.authKey || process.env.MSG91_AUTH_KEY || '';
     const integratedNumber = config.msg91?.whatsappIntegratedNumber || '918838495661';
     const activeTemplate = templateName || config.msg91?.whatsappTemplateName || config.msg91?.whatsappTemplateId || 'otpauto';
@@ -575,6 +601,10 @@ async function sendWhatsApp({ phone, otp, message, templateName, forceLive = fal
 async function sendGmailEmail({ to, subject, bodyHtml, bodyText }) {
   const config = getGatewayConfig();
   const gmail = config.gmail || {};
+
+  if (gmail.enabled === false) {
+    return { success: false, provider: 'gmail-rest-api', error: 'Gmail REST API service is disabled in Admin Gateway settings' };
+  }
 
   if (!to || !to.includes('@')) {
     return { success: false, message: 'Invalid recipient email address' };
