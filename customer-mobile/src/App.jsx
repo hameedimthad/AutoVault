@@ -23,7 +23,7 @@ import SellExchangeModal from './components/SellExchangeModal';
 import VipProfileModal from './components/VipProfileModal';
 import AppSplashScreen from './components/AppSplashScreen';
 import { Smartphone, Monitor, Video, Radio, MessageSquare, X } from 'lucide-react';
-import { API_BASE_URL, getSocketUrl } from './utils/format';
+import { API_BASE_URL, getSocketUrl, applyDocumentMeta } from './utils/format';
 
 export default function App() {
   const mainScrollRef = useRef(null);
@@ -268,11 +268,15 @@ export default function App() {
     }
   }, [settings?.enableOnlineSales, activeTab]);
 
-  // Keep browser tab title synced with configured brand name
+  // Keep browser tab title, meta description & favicon synced with Admin settings
   useEffect(() => {
     const brand = settings?.brandName || 'AutoVault';
-    document.title = `${brand} • Curated Luxury Fleet`;
-  }, [settings?.brandName]);
+    applyDocumentMeta({
+      title: settings?.siteTitle || `${brand} • Curated Luxury Fleet`,
+      description: settings?.siteDescription,
+      faviconUrl: settings?.faviconUrl
+    });
+  }, [settings?.brandName, settings?.siteTitle, settings?.siteDescription, settings?.faviconUrl]);
 
   const fetchSettings = async () => {
     try {

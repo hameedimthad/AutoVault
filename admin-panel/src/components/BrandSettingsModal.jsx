@@ -23,7 +23,8 @@ import {
   Phone,
   Maximize2,
   Minimize2,
-  CreditCard
+  CreditCard,
+  Globe
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { resolveMediaUrl, API_BASE_URL } from '../utils/format';
@@ -166,10 +167,14 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
   const [isFullscreen, setIsFullscreen] = useState(true);
   
   // App Platform Settings
-  const [brandName, setBrandName] = useState(currentSettings?.brandName || 'Recarz');
+  const [brandName, setBrandName] = useState(currentSettings?.brandName || 'AutoVault');
   const [logoUrl, setLogoUrl] = useState(currentSettings?.logoUrl || '');
   const [headerLogoUrl, setHeaderLogoUrl] = useState(currentSettings?.headerLogoUrl || '');
   const [tagline, setTagline] = useState(currentSettings?.tagline || 'Curated Luxury Showrooms');
+  const [siteTitle, setSiteTitle] = useState(currentSettings?.siteTitle || `${currentSettings?.brandName || 'AutoVault'} • Curated Luxury Fleet`);
+  const [adminSiteTitle, setAdminSiteTitle] = useState(currentSettings?.adminSiteTitle || `${currentSettings?.brandName || 'AutoVault'} Concierge & Admin Studio`);
+  const [siteDescription, setSiteDescription] = useState(currentSettings?.siteDescription || 'Discover curated luxury and exotic automobiles, verified showroom consignments, 1-on-1 live video walkarounds, and VIP concierge care.');
+  const [faviconUrl, setFaviconUrl] = useState(currentSettings?.faviconUrl || '');
   const [conciergePhone, setConciergePhone] = useState(currentSettings?.conciergePhone || '+91 98201 44820');
   const [conciergeWhatsApp, setConciergeWhatsApp] = useState(currentSettings?.conciergeWhatsApp || '+91 98201 44820');
   const [enableDoorstepService, setEnableDoorstepService] = useState(currentSettings?.enableDoorstepService !== false);
@@ -179,6 +184,7 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [isVaultLogoOpen, setIsVaultLogoOpen] = useState(false);
   const [isVaultHeaderLogoOpen, setIsVaultHeaderLogoOpen] = useState(false);
+  const [isVaultFaviconOpen, setIsVaultFaviconOpen] = useState(false);
   const [isVaultSplashOpen, setIsVaultSplashOpen] = useState(false);
   const [isVaultBrandOpen, setIsVaultBrandOpen] = useState(false);
   const [isVaultBodyOpen, setIsVaultBodyOpen] = useState(false);
@@ -193,7 +199,7 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
   const [splashBadge, setSplashBadge] = useState(currentSettings?.splashBadge || '');
   const [splashTitle, setSplashTitle] = useState(currentSettings?.splashTitle || currentSettings?.brandName || 'AutoVault');
   const [splashSubtitle, setSplashSubtitle] = useState(currentSettings?.splashSubtitle || currentSettings?.tagline || 'Curated Luxury Showrooms');
-  const [splashWelcomeText, setSplashWelcomeText] = useState(currentSettings?.splashWelcomeText || 'Welcome to Recarz');
+  const [splashWelcomeText, setSplashWelcomeText] = useState(currentSettings?.splashWelcomeText || 'Welcome to AutoVault');
   const [splashImageUrl, setSplashImageUrl] = useState(currentSettings?.splashImageUrl || '');
   const [splashMode, setSplashMode] = useState(currentSettings?.splashMode || 'fullscreen');
   const [splashHideText, setSplashHideText] = useState(Boolean(currentSettings?.splashHideText));
@@ -231,7 +237,11 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
       if (currentSettings.brandName) setBrandName(currentSettings.brandName);
       if (currentSettings.logoUrl !== undefined) setLogoUrl(currentSettings.logoUrl || '');
       if (currentSettings.headerLogoUrl !== undefined) setHeaderLogoUrl(currentSettings.headerLogoUrl || '');
-      if (currentSettings.tagline) setTagline(currentSettings.tagline);
+      if (currentSettings.tagline !== undefined) setTagline(currentSettings.tagline || '');
+      if (currentSettings.siteTitle !== undefined) setSiteTitle(currentSettings.siteTitle || `${currentSettings.brandName || 'AutoVault'} • Curated Luxury Fleet`);
+      if (currentSettings.adminSiteTitle !== undefined) setAdminSiteTitle(currentSettings.adminSiteTitle || `${currentSettings.brandName || 'AutoVault'} Concierge & Admin Studio`);
+      if (currentSettings.siteDescription !== undefined) setSiteDescription(currentSettings.siteDescription || '');
+      if (currentSettings.faviconUrl !== undefined) setFaviconUrl(currentSettings.faviconUrl || '');
       if (currentSettings.conciergePhone) setConciergePhone(currentSettings.conciergePhone);
       if (currentSettings.conciergeWhatsApp) setConciergeWhatsApp(currentSettings.conciergeWhatsApp);
       if (currentSettings.enableDoorstepService !== undefined) setEnableDoorstepService(currentSettings.enableDoorstepService !== false);
@@ -501,6 +511,10 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
           logoUrl: logoUrl.trim() ? logoUrl.trim() : null,
           headerLogoUrl: headerLogoUrl.trim() ? headerLogoUrl.trim() : null,
           tagline,
+          siteTitle: siteTitle.trim() || `${brandName} • Curated Luxury Fleet`,
+          adminSiteTitle: adminSiteTitle.trim() || `${brandName} Concierge & Admin Studio`,
+          siteDescription: siteDescription.trim(),
+          faviconUrl: faviconUrl.trim() ? faviconUrl.trim() : null,
           conciergePhone: conciergePhone.trim(),
           conciergeWhatsApp: conciergeWhatsApp.trim(),
           enableDoorstepService: Boolean(enableDoorstepService),
@@ -2005,6 +2019,167 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                                 Upload a logo with &quot;Upload from Device&quot; to save it here.
                               </p>
                             </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Card: Website Browser Title, Favicon & SEO Description */}
+                  <div className="space-y-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+                    <div className="flex items-center space-x-2 pb-2 border-b border-slate-100">
+                      <Globe className="w-4 h-4 text-amber-600" />
+                      <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider font-cinzel">
+                        Website Title, Favicon & Description (SEO)
+                      </h4>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                          Website Browser Title
+                        </label>
+                        <input
+                          type="text"
+                          value={siteTitle}
+                          onChange={(e) => setSiteTitle(e.target.value)}
+                          placeholder="AutoVault • Curated Luxury Fleet"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:bg-white focus:border-amber-500 shadow-2xs"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                          Admin Studio Tab Title
+                        </label>
+                        <input
+                          type="text"
+                          value={adminSiteTitle}
+                          onChange={(e) => setAdminSiteTitle(e.target.value)}
+                          placeholder="AutoVault Concierge & Admin Studio"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-900 font-semibold focus:outline-none focus:bg-white focus:border-amber-500 shadow-2xs"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Website Meta Description (SEO & Link Previews)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={siteDescription}
+                        onChange={(e) => setSiteDescription(e.target.value)}
+                        placeholder="Discover curated luxury and exotic automobiles, verified showroom consignments..."
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs text-slate-900 font-medium focus:outline-none focus:bg-white focus:border-amber-500 shadow-2xs resize-none"
+                      />
+                    </div>
+
+                    {/* Browser Favicon Uploader */}
+                    <div className="space-y-2.5 p-3.5 bg-slate-50/80 rounded-2xl border border-slate-200">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-800 uppercase tracking-wider">
+                            Website & Admin Favicon
+                          </label>
+                          <span className="text-[10px] text-slate-500 font-medium block">
+                            Shown in browser tabs & bookmarks (PNG, ICO, SVG — square 64×64+ recommended)
+                          </span>
+                        </div>
+                        {faviconUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setFaviconUrl('')}
+                            className="text-[10px] font-bold text-red-600 hover:text-red-700 cursor-pointer"
+                          >
+                            Reset Favicon
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex items-center space-x-3.5">
+                        <div className="w-12 h-12 rounded-xl bg-white border-2 border-slate-200 shadow-xs flex items-center justify-center p-1.5 overflow-hidden shrink-0">
+                          {faviconUrl ? (
+                            <img src={resolveMediaUrl(faviconUrl)} alt="Favicon" className="max-w-full max-h-full w-auto h-auto object-contain" />
+                          ) : (
+                            <Globe className="w-5 h-5 text-slate-300" />
+                          )}
+                        </div>
+
+                        <div className="flex-1 min-w-0 space-y-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <label className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold flex items-center space-x-1.5 cursor-pointer shadow-sm transition-all active:scale-98 whitespace-nowrap shrink-0">
+                              <Upload className="w-3 h-3" />
+                              <span>Upload Favicon</span>
+                              <input
+                                type="file"
+                                accept="image/png,image/x-icon,image/svg+xml,image/jpeg,image/webp,.ico"
+                                className="hidden"
+                                onChange={(e) => {
+                                  if (e.target.files?.[0]) {
+                                    const file = e.target.files[0];
+                                    handleFileUpload(file, (url) => {
+                                      setFaviconUrl(url);
+                                      const cleanName = file.name ? file.name.replace(/\.[^/.]+$/, '') : 'Favicon';
+                                      const updated = saveItemToLocalStorageVault(VAULT_STORAGE_KEY, cleanName, url);
+                                      setVaultPlatformLogos(updated);
+                                    });
+                                  }
+                                }}
+                              />
+                            </label>
+
+                            <button
+                              type="button"
+                              onClick={() => setIsVaultFaviconOpen(!isVaultFaviconOpen)}
+                              className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-bold flex items-center space-x-1.5 cursor-pointer shadow-2xs transition-all whitespace-nowrap shrink-0"
+                            >
+                              <Sparkles className="w-3 h-3 text-amber-600" />
+                              <span>Choose from Vault</span>
+                            </button>
+                          </div>
+
+                          <input
+                            type="text"
+                            value={faviconUrl}
+                            onChange={(e) => setFaviconUrl(e.target.value)}
+                            placeholder="Or paste Favicon Image URL (https://...)"
+                            className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-[11px] text-slate-700 font-mono focus:outline-none focus:border-amber-500"
+                          />
+                        </div>
+                      </div>
+
+                      {isVaultFaviconOpen && (
+                        <div className="pt-3 border-t border-slate-200 space-y-2 animate-fadeIn">
+                          {vaultPlatformLogos.length > 0 ? (
+                            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                              {vaultPlatformLogos.map((v) => {
+                                const isSelected = faviconUrl === v.url;
+                                return (
+                                  <div
+                                    key={v.id || v.url}
+                                    onClick={() => {
+                                      setFaviconUrl(v.url);
+                                      setIsVaultFaviconOpen(false);
+                                    }}
+                                    className={`p-2 rounded-xl border flex flex-col items-center space-y-1 cursor-pointer transition-all ${
+                                      isSelected
+                                        ? 'border-amber-500 bg-amber-50/70 ring-2 ring-amber-500/20'
+                                        : 'border-slate-200 bg-white hover:border-amber-300'
+                                    }`}
+                                  >
+                                    <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-100 p-0.5 flex items-center justify-center overflow-hidden">
+                                      <img src={resolveMediaUrl(v.url)} alt={v.name} className="max-w-full max-h-full object-contain" />
+                                    </div>
+                                    <span className="text-[9px] font-bold text-slate-700 truncate w-full text-center">{v.name}</span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <p className="text-[10px] text-slate-500 text-center py-2">
+                              Vault is empty — upload a favicon image above to store it here.
+                            </p>
                           )}
                         </div>
                       )}

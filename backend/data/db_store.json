@@ -1127,7 +1127,7 @@
       "conciergePhone": "+91 98201 44820",
       "conciergeWhatsApp": "+91 98201 44820",
       "enableDoorstepService": false,
-      "updatedAt": "2026-11-20T19:16:45.591Z",
+      "updatedAt": "2026-12-13T06:29:39.873Z",
       "demoAuthMode": false,
       "splashBadge": "",
       "splashTitle": "AutoVault",
@@ -1154,7 +1154,11 @@
         "Multi-Day VIP Push Notification Broadcast to 25,000+ exotic collectors",
         "30-Day Active Listing Visibility with priority regional spotlight",
         "Complimentary Concierge Guidance for RC transfer & documentation"
-      ]
+      ],
+      "siteTitle": "AutoVault • Curated Luxury Fleet",
+      "adminSiteTitle": "AutoVault Concierge & Admin Studio",
+      "siteDescription": "Discover curated luxury and exotic automobiles, verified showroom consignments, 1-on-1 live video walkarounds, and VIP concierge care.",
+      "faviconUrl": null
     }
   }
 }

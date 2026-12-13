@@ -51,3 +51,38 @@ export function resolveMediaUrl(url) {
   }
   return url;
 }
+
+export function applyDocumentMeta({ title, description, faviconUrl }) {
+  if (typeof document === 'undefined') return;
+  if (title) document.title = title;
+
+  if (description !== undefined) {
+    let meta = document.querySelector('meta[name="description"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'description');
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute('content', description || '');
+  }
+
+  if (faviconUrl) {
+    const resolvedIcon = resolveMediaUrl(faviconUrl);
+    let link = document.querySelector('link[rel="icon"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.setAttribute('rel', 'icon');
+      document.head.appendChild(link);
+    }
+    link.removeAttribute('type');
+    link.setAttribute('href', resolvedIcon);
+
+    let appleLink = document.querySelector('link[rel="apple-touch-icon"]');
+    if (!appleLink) {
+      appleLink = document.createElement('link');
+      appleLink.setAttribute('rel', 'apple-touch-icon');
+      document.head.appendChild(appleLink);
+    }
+    appleLink.setAttribute('href', resolvedIcon);
+  }
+}

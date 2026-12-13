@@ -20,7 +20,7 @@ import AdminConciergeChatModal from './components/AdminConciergeChatModal';
 import ConciergeChatDesk from './components/ConciergeChatDesk';
 import CustomerManagement from './components/CustomerManagement';
 import NotificationGatewaysManager from './components/NotificationGatewaysManager';
-import { API_BASE_URL, getSocketUrl } from './utils/format';
+import { API_BASE_URL, getSocketUrl, applyDocumentMeta } from './utils/format';
 
 export default function App() {
   const [adminUser, setAdminUser] = useState(() => {
@@ -71,10 +71,15 @@ export default function App() {
     return null;
   });
 
-  // Initialize Socket.io and fetch initial state
+  // Keep Admin Studio browser tab title, meta description & favicon synced
   useEffect(() => {
-    document.title = `${settings?.brandName || 'AutoVault'} Concierge & Admin Studio`;
-  }, [settings?.brandName]);
+    const brand = settings?.brandName || 'AutoVault';
+    applyDocumentMeta({
+      title: settings?.adminSiteTitle || `${brand} Concierge & Admin Studio`,
+      description: settings?.siteDescription,
+      faviconUrl: settings?.faviconUrl
+    });
+  }, [settings?.brandName, settings?.adminSiteTitle, settings?.siteDescription, settings?.faviconUrl]);
 
   useEffect(() => {
     const newSocket = io(getSocketUrl(), {

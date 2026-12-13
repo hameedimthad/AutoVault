@@ -1164,6 +1164,18 @@ if (platformSettings.splashHideText === undefined) {
 if (platformSettings.headerLogoUrl === undefined) {
   platformSettings.headerLogoUrl = null;
 }
+if (platformSettings.siteTitle === undefined) {
+  platformSettings.siteTitle = `${platformSettings.brandName || 'AutoVault'} • Curated Luxury Fleet`;
+}
+if (platformSettings.adminSiteTitle === undefined) {
+  platformSettings.adminSiteTitle = `${platformSettings.brandName || 'AutoVault'} Concierge & Admin Studio`;
+}
+if (platformSettings.siteDescription === undefined) {
+  platformSettings.siteDescription = 'Discover curated luxury and exotic automobiles, verified showroom consignments, 1-on-1 live video walkarounds, and VIP concierge care.';
+}
+if (platformSettings.faviconUrl === undefined) {
+  platformSettings.faviconUrl = null;
+}
 if (platformSettings.onlineListingFee === undefined) {
   platformSettings.onlineListingFee = 2999;
 }
@@ -3044,7 +3056,7 @@ app.get('/api/settings', (req, res) => {
   const currentOrigin = `${protocol}://${host}`;
 
   const sanitizedSettings = { ...platformSettings };
-  ['splashImageUrl', 'logoUrl', 'headerLogoUrl'].forEach(key => {
+  ['splashImageUrl', 'logoUrl', 'headerLogoUrl', 'faviconUrl'].forEach(key => {
     if (typeof sanitizedSettings[key] === 'string' && sanitizedSettings[key].includes(':5001')) {
       sanitizedSettings[key] = sanitizedSettings[key].replace(/https?:\/\/[^/]+:5001/g, currentOrigin);
     }
@@ -3055,7 +3067,8 @@ app.get('/api/settings', (req, res) => {
 app.put('/api/settings', (req, res) => {
   const { 
     brandName, logoUrl, headerLogoUrl, tagline, primaryColor, conciergePhone, conciergeWhatsApp, enableDoorstepService, demoAuthMode,
-    splashBadge, splashTitle, splashSubtitle, splashWelcomeText, splashImageUrl, splashMode, splashHideText
+    splashBadge, splashTitle, splashSubtitle, splashWelcomeText, splashImageUrl, splashMode, splashHideText,
+    siteTitle, adminSiteTitle, siteDescription, faviconUrl
   } = req.body;
   if (brandName) platformSettings.brandName = brandName;
   if (logoUrl !== undefined) platformSettings.logoUrl = logoUrl;
@@ -3073,6 +3086,10 @@ app.put('/api/settings', (req, res) => {
   if (splashImageUrl !== undefined) platformSettings.splashImageUrl = splashImageUrl;
   if (splashMode !== undefined) platformSettings.splashMode = splashMode;
   if (splashHideText !== undefined) platformSettings.splashHideText = Boolean(splashHideText);
+  if (siteTitle !== undefined) platformSettings.siteTitle = siteTitle;
+  if (adminSiteTitle !== undefined) platformSettings.adminSiteTitle = adminSiteTitle;
+  if (siteDescription !== undefined) platformSettings.siteDescription = siteDescription;
+  if (faviconUrl !== undefined) platformSettings.faviconUrl = faviconUrl;
   if (req.body.onlineListingFee !== undefined) platformSettings.onlineListingFee = Number(req.body.onlineListingFee);
   if (req.body.onlineListingDurationDays !== undefined) platformSettings.onlineListingDurationDays = Number(req.body.onlineListingDurationDays);
   if (req.body.razorpayKeyId !== undefined) platformSettings.razorpayKeyId = req.body.razorpayKeyId;
@@ -4233,19 +4250,62 @@ io.on('connection', (socket) => {
 // ==========================================
 // PRODUCTION STATIC FRONTEND SERVING
 // ==========================================
+const escapeHtmlAttr = (str = '') => String(str)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
+
+const sendSeoHtml = (req, res, htmlPath, { isAdmin = false } = {}) => {
+  try {
+    let html = fs.readFileSync(htmlPath, 'utf8');
+    const brand = platformSettings.brandName || 'AutoVault';
+    const titleText = isAdmin
+      ? (platformSettings.adminSiteTitle || `${brand} Concierge & Admin Studio`)
+      : (platformSettings.siteTitle || `${brand} • Curated Luxury Fleet`);
+    const descText = platformSettings.siteDescription || 'Discover curated luxury and exotic automobiles, verified showroom consignments, 1-on-1 live video walkarounds, and VIP concierge care.';
+    let faviconHref = platformSettings.faviconUrl || '';
+    if (faviconHref && faviconHref.includes(':5001')) {
+      const origin = `${req.protocol || 'http'}://${req.get('host') || 'localhost:5001'}`;
+      faviconHref = faviconHref.replace(/https?:\/\/[^/]+:5001/g, origin);
+    }
+
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtmlAttr(titleText)}</title>`);
+
+    if (/<meta\s+name=["']description["'][^>]*>/i.test(html)) {
+      html = html.replace(/<meta\s+name=["']description["'][^>]*>/i, `<meta name="description" content="${escapeHtmlAttr(descText)}" />`);
+    } else {
+      html = html.replace(/<\/head>/i, `  <meta name="description" content="${escapeHtmlAttr(descText)}" />\n  </head>`);
+    }
+
+    if (faviconHref) {
+      if (/<link[^>]*rel=["'](?:shortcut )?icon["'][^>]*>/i.test(html)) {
+        html = html.replace(/<link[^>]*rel=["'](?:shortcut )?icon["'][^>]*>/i, `<link rel="icon" href="${escapeHtmlAttr(faviconHref)}" />`);
+      } else {
+        html = html.replace(/<\/head>/i, `  <link rel="icon" href="${escapeHtmlAttr(faviconHref)}" />\n  </head>`);
+      }
+    }
+
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    return res.send(html);
+  } catch (err) {
+    return res.sendFile(htmlPath);
+  }
+};
+
 const adminDistDir = path.join(__dirname, '..', 'admin-panel', 'dist');
 const customerDistDir = path.join(__dirname, '..', 'customer-mobile', 'dist');
 
 if (fs.existsSync(adminDistDir)) {
-  app.use('/admin', express.static(adminDistDir));
+  app.use('/admin', express.static(adminDistDir, { index: false }));
   app.use('/admin', (req, res, next) => {
     if (req.method !== 'GET') return next();
-    return res.sendFile(path.join(adminDistDir, 'index.html'));
+    return sendSeoHtml(req, res, path.join(adminDistDir, 'index.html'), { isAdmin: true });
   });
 }
 
 if (fs.existsSync(customerDistDir)) {
-  app.use(express.static(customerDistDir));
+  app.use(express.static(customerDistDir, { index: false }));
   app.use((req, res, next) => {
     if (
       req.method !== 'GET' ||
@@ -4256,7 +4316,7 @@ if (fs.existsSync(customerDistDir)) {
     ) {
       return next();
     }
-    return res.sendFile(path.join(customerDistDir, 'index.html'));
+    return sendSeoHtml(req, res, path.join(customerDistDir, 'index.html'), { isAdmin: false });
   });
 }
 
