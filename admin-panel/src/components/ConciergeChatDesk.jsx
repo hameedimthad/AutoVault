@@ -11,7 +11,8 @@ import {
   Search, 
   CheckCircle2, 
   CarFront,
-  ChevronRight
+  ChevronRight,
+  ArrowLeft
 } from 'lucide-react';
 import { API_BASE_URL } from '../utils/format';
 
@@ -26,6 +27,7 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
   const [messages, setMessages] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [activeClientPhone, setActiveClientPhone] = useState(initialClientPhone || '');
+  const [mobileShowThread, setMobileShowThread] = useState(Boolean(initialClientPhone));
   const [clientSearch, setClientSearch] = useState('');
   const [inputText, setInputText] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -63,6 +65,7 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
   useEffect(() => {
     if (initialClientPhone) {
       setActiveClientPhone(initialClientPhone);
+      setMobileShowThread(true);
     }
   }, [initialClientPhone]);
 
@@ -221,29 +224,29 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
   };
 
   return (
-    <div className="p-2 sm:p-6 flex flex-col h-[calc(100vh-4rem)] sm:h-[calc(100vh-5rem)] max-h-[calc(100vh-4rem)] sm:max-h-[calc(100vh-5rem)] overflow-hidden space-y-3 w-full">
-      {/* Page Header */}
-      <div className="flex items-center justify-between shrink-0">
-        <div>
-          <div className="flex items-center space-x-2">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 font-cinzel tracking-wider">
+    <div className="p-3 sm:p-6 flex flex-col flex-1 h-full min-h-0 overflow-hidden space-y-2.5 sm:space-y-3 w-full">
+      {/* Page Header (Hidden on mobile when inside an active chat thread) */}
+      <div className={`${mobileShowThread && activeClient ? 'hidden md:flex' : 'flex'} items-center justify-between shrink-0`}>
+        <div className="min-w-0 w-full">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h1 className="text-base sm:text-2xl font-extrabold text-slate-900 font-cinzel tracking-wide leading-tight">
               VIP Concierge Live Chat Desk
             </h1>
-            <span className="flex items-center space-x-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold border border-emerald-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span className="flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold border border-emerald-300 whitespace-nowrap shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
               <span>Online Dispatch</span>
             </span>
           </div>
-          <p className="text-xs text-slate-500 font-medium mt-0.5">
+          <p className="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5 leading-snug">
             Real-time direct communication channel connecting AutoVault Lead Advisors with High-Net-Worth VIP clients.
           </p>
         </div>
       </div>
 
-      {/* Split View Container: Left Customer List, Right Chat Room */}
-      <div className="flex-1 min-h-0 grid grid-cols-12 gap-4 sm:gap-6 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      {/* Split View Container: Fullscreen toggle on mobile (Directory vs Active Thread), Split Grid on Desktop */}
+      <div className="flex-1 min-h-0 grid grid-cols-12 md:gap-4 lg:gap-6 bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         {/* LEFT COLUMN: Customer Names / Directory */}
-        <div className="col-span-12 md:col-span-4 lg:col-span-4 border-r border-slate-200 flex flex-col h-full bg-slate-50/60 overflow-hidden">
+        <div className={`${mobileShowThread && activeClient ? 'hidden md:flex' : 'flex'} col-span-12 md:col-span-4 lg:col-span-4 md:border-r border-slate-200 flex-col h-full min-h-0 bg-slate-50/60 overflow-hidden`}>
           {/* Directory Header & Search */}
           <div className="p-3.5 border-b border-slate-200 bg-white space-y-2.5 shrink-0">
             <div className="flex items-center justify-between">
@@ -283,7 +286,10 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
                   <button
                     key={client.phone}
                     type="button"
-                    onClick={() => setActiveClientPhone(client.phone)}
+                    onClick={() => {
+                      setActiveClientPhone(client.phone);
+                      setMobileShowThread(true);
+                    }}
                     className={`w-full p-3.5 rounded-2xl text-left transition-all flex items-center justify-between cursor-pointer ${
                       isSelected
                         ? 'bg-amber-500/15 border-2 border-amber-500 shadow-xs'
@@ -328,7 +334,7 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
 
         {/* RIGHT COLUMN: Active Chat Conversation */}
         {!activeClient ? (
-          <div className="col-span-12 md:col-span-8 lg:col-span-8 flex flex-col items-center justify-center h-full bg-slate-50/50 p-8 text-center space-y-3">
+          <div className="hidden md:flex col-span-12 md:col-span-8 lg:col-span-8 flex-col items-center justify-center h-full bg-slate-50/50 p-8 text-center space-y-3">
             <div className="w-16 h-16 rounded-3xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shadow-xs">
               <MessageSquare className="w-8 h-8" />
             </div>
@@ -342,24 +348,32 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
             </div>
           </div>
         ) : (
-          <div className="col-span-12 md:col-span-8 lg:col-span-8 flex flex-col h-full bg-white overflow-hidden">
+          <div className={`${mobileShowThread ? 'flex' : 'hidden md:flex'} col-span-12 md:col-span-8 lg:col-span-8 flex-col h-full min-h-0 bg-white overflow-hidden`}>
             {/* Conversation Header */}
-            <div className="p-4 border-b border-slate-200 flex items-center justify-between bg-white flex-shrink-0">
-              <div className="flex items-center space-x-3.5">
-                <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white font-bold text-base shadow-sm font-cinzel">
+            <div className="p-3 sm:p-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-white flex-shrink-0">
+              <div className="flex items-center space-x-2.5 sm:space-x-3.5 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setMobileShowThread(false)}
+                  className="md:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shrink-0 cursor-pointer"
+                  title="Back to VIP Clients"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white font-bold text-sm sm:text-base shadow-sm font-cinzel shrink-0">
                   {activeClient.avatar}
                 </div>
-                <div>
-                  <h3 className="text-sm font-extrabold text-slate-900 font-cinzel">
+                <div className="min-w-0">
+                  <h3 className="text-sm font-extrabold text-slate-900 font-cinzel truncate">
                     {activeClient.name}
                   </h3>
                   <div className="flex items-center space-x-2 text-xs text-slate-500 font-medium mt-0.5">
-                    <span className="font-mono">{activeClient.phone}</span>
+                    <span className="font-mono truncate">{activeClient.phone}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-2 shrink-0">
                 <button
                   type="button"
                   onClick={handleClearHistory}
@@ -424,7 +438,7 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
             </div>
 
             {/* Quick Replies Strip */}
-            <div className="p-3 bg-white border-t border-slate-100 flex items-center space-x-2 overflow-x-auto no-scrollbar flex-shrink-0">
+            <div className="px-3 py-2.5 bg-white border-t border-slate-100 flex items-center space-x-2 overflow-x-auto no-scrollbar flex-shrink-0">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex-shrink-0">
                 Quick:
               </span>
@@ -433,7 +447,7 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
                   key={idx}
                   type="button"
                   onClick={() => handleSend(qr)}
-                  className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 hover:text-amber-800 hover:border-amber-300 border border-slate-200 text-slate-700 text-xs font-medium transition-all whitespace-nowrap cursor-pointer flex-shrink-0"
+                  className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-50 hover:text-amber-800 hover:border-amber-300 border border-slate-200 text-slate-700 text-[11px] sm:text-xs font-medium transition-all whitespace-nowrap cursor-pointer flex-shrink-0"
                 >
                   + {qr}
                 </button>
@@ -446,22 +460,23 @@ export default function ConciergeChatDesk({ socket, adminUser, initialClientPhon
                 e.preventDefault();
                 handleSend();
               }}
-              className="p-4 bg-white border-t border-slate-200 flex items-center space-x-3 flex-shrink-0"
+              className="p-2.5 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2 sm:gap-3 flex-shrink-0"
             >
               <input
                 type="text"
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
-                placeholder={`Type your reply to ${activeClient.name.split(' ')[0]}...`}
-                className="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 font-medium"
+                placeholder={`Reply to ${activeClient.name.split(' ')[0]}...`}
+                className="flex-1 min-w-0 bg-slate-100 border border-slate-200 rounded-xl px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 font-medium"
               />
               <button
                 type="submit"
                 disabled={!inputText.trim() || isSending}
-                className="px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-40 text-white font-bold text-xs uppercase tracking-wider flex items-center space-x-1.5 shadow-md shadow-amber-600/20 transition-all cursor-pointer flex-shrink-0"
+                className="px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-40 text-white font-bold text-xs uppercase tracking-wider flex items-center space-x-1.5 shadow-md shadow-amber-600/20 transition-all cursor-pointer flex-shrink-0 whitespace-nowrap"
               >
-                <span>{isSending ? 'Sending...' : 'Send Reply'}</span>
-                <Send className="w-3.5 h-3.5" />
+                <span className="sm:hidden">{isSending ? '...' : 'Send'}</span>
+                <span className="hidden sm:inline">{isSending ? 'Sending...' : 'Send Reply'}</span>
+                <Send className="w-3.5 h-3.5 shrink-0" />
               </button>
             </form>
           </div>
