@@ -1,0 +1,12 @@
+{
+  "appId": "in.autovault.app",
+  "appName": "AutoVault",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": ["autovault.in", "*.autovault.in"]
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

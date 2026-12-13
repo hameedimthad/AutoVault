@@ -24,7 +24,12 @@ export function maskName(name) {
   }).join(' ');
 }
 
+const ENV_API_BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL)
+  ? String(import.meta.env.VITE_API_BASE_URL).replace(/\/+$/, '')
+  : '';
+
 export function getApiBaseUrl() {
+  if (ENV_API_BASE) return ENV_API_BASE;
   if (typeof window === 'undefined') return 'http://localhost:5001';
   const { protocol, hostname, port } = window.location;
   if (port === '3000' || port === '3001') {
@@ -45,6 +50,7 @@ export function resolveMediaUrl(url) {
   if (url.startsWith('data:') || url.startsWith('blob:')) return url;
   if (typeof window !== 'undefined') {
     if (API_BASE_URL) {
+      if (url.startsWith('/uploads/')) return `${API_BASE_URL}${url}`;
       return url.replace(/https?:\/\/(localhost|127\.0\.0\.1|[^/]+):5001/g, API_BASE_URL);
     }
     return url.replace(/https?:\/\/[^/]+:5001/g, '');

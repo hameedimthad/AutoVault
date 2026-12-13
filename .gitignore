@@ -18,5 +18,13 @@ backend/data/notification_gateways.json
 
 # Deployment archives & scratch root files
 *.zip
+*.apk
 /chat_messages.json
 /trade_requests.json
+
+# Android / Capacitor build artifacts
+customer-mobile/android/.gradle/
+customer-mobile/android/build/
+customer-mobile/android/app/build/
+customer-mobile/android/app/src/main/assets/public/
+customer-mobile/android/local.properties
