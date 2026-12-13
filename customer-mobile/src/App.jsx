@@ -422,9 +422,14 @@ export default function App() {
   const onlineCars = cars.filter(c => isOnlineListing(c));
 
   // Filter cars based on selected showroom from top dropdown (Showroom & Park n Sale cars only)
-  const visibleCars = selectedShowroomId === 'all' || !selectedShowroomId
+  // If 1 or 0 showrooms exist, or no cars match the sole showroom ID, show all showroom fleet so curated cars never disappear
+  const activeShowroomIds = new Set(showrooms.map(s => s.id));
+  const matchingShowroomCars = selectedShowroomId === 'all' || !selectedShowroomId
     ? showroomCars
-    : showroomCars.filter(c => c.showroomId === selectedShowroomId);
+    : showroomCars.filter(c => c.showroomId === selectedShowroomId || (showrooms.length <= 1 && !activeShowroomIds.has(c.showroomId)));
+  const visibleCars = matchingShowroomCars.length > 0 || showrooms.length > 1
+    ? matchingShowroomCars
+    : showroomCars;
 
   const activeShowroom = showrooms.find(s => s.id === selectedShowroomId);
   const savedCars = cars.filter(c => savedCarIds.includes(c.id));
@@ -706,7 +711,7 @@ export default function App() {
         )}
 
         {/* App Header with Logo & Showroom Dropdown */}
-        {!selectedCar && !isSellExchangeOpen && activeTab !== 'notifications' && (
+        {!selectedCar && !isSellExchangeOpen && activeTab !== 'notifications' && activeTab !== 'profile' && (
           <div className="shrink-0">
             <Header
               unreadCount={unreadNotifCount}

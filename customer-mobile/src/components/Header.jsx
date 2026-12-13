@@ -105,7 +105,7 @@ export default function Header({
                 ...(enableOnlineSales !== false ? [{ id: 'online-market', label: 'Online', icon: Globe }] : []),
                 { id: 'services', label: 'Service', icon: Sparkles },
                 { id: 'saved', label: 'Saved', icon: Bookmark, badge: savedCount > 0 ? savedCount : null },
-                { id: 'profile', label: 'Concierge', icon: User },
+                { id: 'profile', label: 'Profile', icon: User },
               ].map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;

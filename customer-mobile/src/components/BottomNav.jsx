@@ -8,7 +8,7 @@ export default function BottomNav({ activeTab, setActiveTab, savedCount, enableO
     ...(enableOnlineSales !== false ? [{ id: 'online-market', label: 'Online', icon: Globe }] : []),
     { id: 'services', label: 'Service', icon: Sparkles },
     { id: 'saved', label: 'Saved', icon: Bookmark, badge: savedCount > 0 ? savedCount : null },
-    { id: 'profile', label: 'Concierge', icon: User },
+    { id: 'profile', label: 'Profile', icon: User },
   ];
 
   return (

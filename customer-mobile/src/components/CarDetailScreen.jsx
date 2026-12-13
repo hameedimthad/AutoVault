@@ -651,8 +651,8 @@ export default function CarDetailScreen({
 
       {/* STICKY BOTTOM ACTION BAR */}
       <div
-        className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200/90 px-3 py-2 max-w-md md:max-w-2xl md:bottom-4 md:rounded-2xl md:border mx-auto shadow-xl flex items-center space-x-2"
-        style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom, 0px))' }}
+        className="fixed bottom-0 left-0 right-0 z-40 w-full bg-white/95 backdrop-blur-xl border-t border-slate-200/90 px-3 sm:px-6 py-2.5 shadow-xl flex items-center space-x-2"
+        style={{ paddingBottom: 'max(0.6rem, env(safe-area-inset-bottom, 0px))' }}
       >
         {isOnlineListing ? (
           /* Online Listed Car: Video and Booking buttons removed; Call & WhatsApp route to Customer Phone Number */
