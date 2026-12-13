@@ -111,7 +111,7 @@ export default function AdminLoginScreen({ onLoginSuccess, settings }) {
                 autoFocus
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter User ID (e.g. admin)"
+                placeholder="Enter User ID"
                 className="w-full bg-slate-800/90 border border-slate-700 rounded-xl pl-10 pr-4 py-3 text-xs text-white font-medium focus:outline-none focus:border-amber-500 focus:bg-slate-800 transition-colors"
               />
             </div>
@@ -141,17 +141,6 @@ export default function AdminLoginScreen({ onLoginSuccess, settings }) {
                 placeholder="Enter Super Admin Password"
                 className="w-full bg-slate-800/90 border border-slate-700 rounded-xl pl-10 pr-10 py-3 text-xs text-white font-mono tracking-wider focus:outline-none focus:border-amber-500 focus:bg-slate-800 transition-colors"
               />
-            </div>
-          </div>
-
-          <div className="p-3 rounded-2xl bg-slate-800/50 border border-slate-700/60 text-[11px] text-slate-400 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-slate-500">Default User ID:</span>
-              <strong className="text-amber-400 font-mono">admin</strong>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-slate-500">Default Password:</span>
-              <strong className="text-amber-400 font-mono">Amore@123#</strong>
             </div>
           </div>
 
