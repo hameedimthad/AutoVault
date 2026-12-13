@@ -825,6 +825,13 @@ export default function App() {
                   setIsProfileModalOpen(true);
                 }
               }}
+              onSignOut={() => {
+                try {
+                  localStorage.removeItem('autovault_customer');
+                  localStorage.removeItem('av_vip_user');
+                } catch {}
+                setCurrentUser(null);
+              }}
               activeTab={
                 isSellExchangeOpen 
                   ? (sellExchangeOriginTab === 'online-market' && settings?.enableOnlineSales === false ? 'discover' : (sellExchangeOriginTab || 'discover'))

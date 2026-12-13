@@ -42,6 +42,7 @@ export default function DeskCallerPortal({
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [isFrontCamera, setIsFrontCamera] = useState(true);
   const [isSelfMirrored, setIsSelfMirrored] = useState(true);
+  const [isRemoteMirrored, setIsRemoteMirrored] = useState(true);
   const [isLocalMain, setIsLocalMain] = useState(false);
   const [remoteConnected, setRemoteConnected] = useState(false);
   const [needsAudioUnlock, setNeedsAudioUnlock] = useState(false);
@@ -135,11 +136,12 @@ export default function DeskCallerPortal({
       activeRoomIdRef.current = null;
     }
     if (socket && callListenersRef.current) {
-      const { onOffer, onAnswer, onIceCandidate, onPeerLeft, onCallEnded } = callListenersRef.current;
+      const { onOffer, onAnswer, onIceCandidate, onPeerLeft, onPeerMediaToggle, onCallEnded } = callListenersRef.current;
       socket.off('offer', onOffer);
       socket.off('answer', onAnswer);
       socket.off('ice-candidate', onIceCandidate);
       socket.off('peer-left', onPeerLeft);
+      socket.off('peer-media-toggle', onPeerMediaToggle);
       socket.off('call-ended', onCallEnded);
       callListenersRef.current = null;
     }
@@ -185,6 +187,7 @@ export default function DeskCallerPortal({
     setRemoteConnected(false);
     setNeedsAudioUnlock(false);
     setIsFrontCamera(true);
+    setIsRemoteMirrored(true);
     setIsLocalMain(false);
     setInCall(true);
 
@@ -365,17 +368,24 @@ export default function DeskCallerPortal({
           }
         };
 
+        const onPeerMediaToggle = ({ type, enabled }) => {
+          if (type === 'front-camera') {
+            setIsRemoteMirrored(Boolean(enabled));
+          }
+        };
+
         const onCallEnded = ({ roomId: endedRoom } = {}) => {
           if (!endedRoom || endedRoom === callRoomId) {
             handleEndCall(true);
           }
         };
 
-        callListenersRef.current = { onOffer, onAnswer, onIceCandidate, onPeerLeft, onCallEnded };
+        callListenersRef.current = { onOffer, onAnswer, onIceCandidate, onPeerLeft, onPeerMediaToggle, onCallEnded };
         socket.on('offer', onOffer);
         socket.on('answer', onAnswer);
         socket.on('ice-candidate', onIceCandidate);
         socket.on('peer-left', onPeerLeft);
+        socket.on('peer-media-toggle', onPeerMediaToggle);
         socket.on('call-ended', onCallEnded);
 
         socket.emit('join-room', {
@@ -383,6 +393,7 @@ export default function DeskCallerPortal({
           role: 'concierge',
           userName: `${desk.name} (${desk.id.toUpperCase()})`
         });
+        socket.emit('media-toggle', { roomId: callRoomId, type: 'front-camera', enabled: true });
       }
     } catch (err) {
       console.error('Failed to init desk caller WebRTC:', err);
@@ -474,6 +485,10 @@ export default function DeskCallerPortal({
       if (videoSender) {
         await videoSender.replaceTrack(newTrack);
       }
+    }
+    const activeRoom = activeRoomIdRef.current || roomId;
+    if (socket && activeRoom) {
+      socket.emit('media-toggle', { roomId: activeRoom, type: 'front-camera', enabled: nextIsFront });
     }
   };
 
@@ -590,6 +605,7 @@ export default function DeskCallerPortal({
                   ref={remoteVideoRef}
                   autoPlay
                   playsInline
+                  style={{ transform: isRemoteMirrored ? 'scaleX(-1)' : 'none' }}
                   className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
                     remoteConnected ? 'opacity-100' : 'opacity-0 pointer-events-none'
                   }`}
@@ -739,13 +755,19 @@ export default function DeskCallerPortal({
 
                   <button
                     type="button"
-                    onClick={() => setIsSelfMirrored(prev => !prev)}
+                    onClick={() => {
+                      if (isLocalMain) {
+                        setIsSelfMirrored(prev => !prev);
+                      } else {
+                        setIsRemoteMirrored(prev => !prev);
+                      }
+                    }}
                     className={`p-2.5 sm:p-3.5 rounded-full border transition-all cursor-pointer ${
-                      isSelfMirrored
+                      (isLocalMain ? isSelfMirrored : isRemoteMirrored)
                         ? 'bg-amber-500/20 border-amber-400 text-amber-300'
                         : 'bg-slate-800 border-slate-600 text-white hover:bg-slate-700'
                     }`}
-                    title="Mirror Self View"
+                    title="Flip / Mirror Video"
                   >
                     <FlipHorizontal2 className="w-5 h-5" />
                   </button>

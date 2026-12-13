@@ -18,6 +18,7 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
   const [videoEnabled, setVideoEnabled] = useState(true);
   const [isFrontCamera, setIsFrontCamera] = useState(true);
   const [isSelfMirrored, setIsSelfMirrored] = useState(true);
+  const [isRemoteMirrored, setIsRemoteMirrored] = useState(true);
   const [isLocalMain, setIsLocalMain] = useState(false);
   const [remoteConnected, setRemoteConnected] = useState(false);
   const [needsAudioUnlock, setNeedsAudioUnlock] = useState(false);
@@ -182,6 +183,12 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
       }
     };
 
+    const onPeerMediaToggle = ({ type, enabled }) => {
+      if (type === 'front-camera') {
+        setIsRemoteMirrored(Boolean(enabled));
+      }
+    };
+
     async function initWebRTC() {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -281,6 +288,7 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
           socket.on('offer', onOffer);
           socket.on('answer', onAnswer);
           socket.on('ice-candidate', onIceCandidate);
+          socket.on('peer-media-toggle', onPeerMediaToggle);
           socket.on('call-ended', onCallEnded);
 
           socket.emit('join-room', {
@@ -288,6 +296,7 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
             role: 'customer',
             userName: `${clientDisplayName} (VIP Client)`
           });
+          socket.emit('media-toggle', { roomId, type: 'front-camera', enabled: isFrontCamera });
 
           // Safety fallback if signaling server did not emit room-joined ack
           fallbackOfferTimer = setTimeout(() => {
@@ -314,6 +323,7 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
         socket.off('offer', onOffer);
         socket.off('answer', onAnswer);
         socket.off('ice-candidate', onIceCandidate);
+        socket.off('peer-media-toggle', onPeerMediaToggle);
         socket.off('call-ended', onCallEnded);
       }
       if (localStreamRef.current) {
@@ -421,6 +431,9 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
         await videoSender.replaceTrack(newTrack);
       }
     }
+    if (socket) {
+      socket.emit('media-toggle', { roomId, type: 'front-camera', enabled: nextIsFront });
+    }
   };
 
   return (
@@ -443,6 +456,7 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
             ref={remoteVideoRef}
             autoPlay
             playsInline
+            style={{ transform: isRemoteMirrored ? 'scaleX(-1)' : 'none' }}
             className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
               remoteConnected ? 'opacity-100' : 'opacity-0 pointer-events-none'
             }`}
@@ -575,11 +589,19 @@ export default function VideoCallScreen({ car, socket, onEndCall, currentUser })
         </button>
 
         <button
-          onClick={() => setIsSelfMirrored(prev => !prev)}
+          onClick={() => {
+            if (isLocalMain) {
+              setIsSelfMirrored(prev => !prev);
+            } else {
+              setIsRemoteMirrored(prev => !prev);
+            }
+          }}
           className={`p-3 sm:p-3.5 rounded-full border transition-all shadow-xs cursor-pointer ${
-            isSelfMirrored ? 'bg-amber-50 border-amber-300 text-amber-700' : 'bg-slate-100 border-slate-200 text-slate-700'
+            (isLocalMain ? isSelfMirrored : isRemoteMirrored)
+              ? 'bg-amber-50 border-amber-300 text-amber-700'
+              : 'bg-slate-100 border-slate-200 text-slate-700'
           }`}
-          title="Mirror Self View"
+          title="Flip / Mirror Video"
         >
           <FlipHorizontal2 className="w-5 h-5" />
         </button>

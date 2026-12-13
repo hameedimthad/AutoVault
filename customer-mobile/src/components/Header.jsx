@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Bell, MapPin, Search, ChevronDown, Check, Building2, Sparkles, X, Phone, MessageCircle, Filter, Clock, User, Compass, CarFront, Globe, Bookmark } from 'lucide-react';
+import { Bell, MapPin, Search, ChevronDown, Check, Building2, Sparkles, X, Phone, MessageCircle, Filter, Clock, User, Compass, CarFront, Globe, Bookmark, LogOut } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 
 export default function Header({ 
@@ -13,6 +13,7 @@ export default function Header({
   settings,
   currentUser,
   onOpenProfile,
+  onSignOut,
   activeTab,
   setActiveTab,
   savedCount = 0,
@@ -162,16 +163,27 @@ export default function Header({
               )}
             </button>
 
-            {/* VIP Profile & Security Icon Button */}
+            {/* VIP Logout / Sign-In Icon Button */}
             <button
               type="button"
-              onClick={onOpenProfile}
-              className="relative w-9 h-9 md:w-10 md:h-10 rounded-full bg-gradient-to-br from-amber-50 to-amber-100/80 border border-amber-300 text-amber-800 hover:text-amber-950 hover:bg-amber-100 cursor-pointer flex items-center justify-center transition-all shadow-sm active:scale-95"
-              title={currentUser ? `VIP Account: ${currentUser.name || 'Member'}` : 'Sign In / VIP Account'}
+              onClick={() => {
+                if (currentUser && onSignOut) {
+                  onSignOut();
+                } else if (onOpenProfile) {
+                  onOpenProfile();
+                }
+              }}
+              className={`relative w-9 h-9 md:w-10 md:h-10 rounded-full cursor-pointer flex items-center justify-center transition-all shadow-sm active:scale-95 border ${
+                currentUser
+                  ? 'bg-red-50 hover:bg-red-100 border-red-200 text-red-600'
+                  : 'bg-gradient-to-br from-amber-50 to-amber-100/80 border-amber-300 text-amber-800 hover:bg-amber-100'
+              }`}
+              title={currentUser ? `Sign Out (${currentUser.name || 'VIP Member'})` : 'Sign In / VIP Account'}
             >
-              <User className="w-5 h-5 text-amber-700 shrink-0" />
-              {currentUser && (
-                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border border-white"></span>
+              {currentUser ? (
+                <LogOut className="w-4 h-4 sm:w-5 sm:h-5 text-red-600 shrink-0" />
+              ) : (
+                <User className="w-5 h-5 text-amber-700 shrink-0" />
               )}
             </button>
           </div>
