@@ -37,6 +37,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
 
   // Dynamic Dropdown Lists from Admin Master
   const [brandsList, setBrandsList] = useState([]);
+  const [carCatalog, setCarCatalog] = useState({});
   const [fleetAttributes, setFleetAttributes] = useState({
     bodyTypes: [
       { id: 'coupe', name: 'Coupe' },
@@ -94,6 +95,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
   const [customMode, setCustomMode] = useState({
     make: false,
     model: false,
+    variant: false,
     bodyType: false,
     year: false,
     numberOfOwners: false,
@@ -144,8 +146,10 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
   useEffect(() => {
     const handleBrandsSync = () => fetchDropdownMaster();
     const handleAttrsSync = () => fetchDropdownMaster();
+    const handleCatalogSync = () => fetchDropdownMaster();
     window.addEventListener('autovault:brands-updated', handleBrandsSync);
     window.addEventListener('autovault:fleet-attributes-updated', handleAttrsSync);
+    window.addEventListener('autovault:car-catalog-updated', handleCatalogSync);
 
     if (socket) {
       socket.on('brands-updated', (updatedBrands) => {
@@ -154,28 +158,36 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
       socket.on('fleet-attributes-updated', (updatedAttrs) => {
         if (updatedAttrs) setFleetAttributes(updatedAttrs);
       });
+      socket.on('car-catalog-updated', (updatedCatalog) => {
+        if (updatedCatalog && typeof updatedCatalog === 'object') setCarCatalog(updatedCatalog);
+      });
     }
 
     return () => {
       window.removeEventListener('autovault:brands-updated', handleBrandsSync);
       window.removeEventListener('autovault:fleet-attributes-updated', handleAttrsSync);
+      window.removeEventListener('autovault:car-catalog-updated', handleCatalogSync);
       if (socket) {
         socket.off('brands-updated');
         socket.off('fleet-attributes-updated');
+        socket.off('car-catalog-updated');
       }
     };
   }, [socket]);
 
   const fetchDropdownMaster = async () => {
     try {
-      const [resBrands, resAttrs] = await Promise.all([
+      const [resBrands, resAttrs, resCatalog] = await Promise.all([
         fetch(`${API_BASE_URL}/api/brands`),
-        fetch(`${API_BASE_URL}/api/fleet-attributes`)
+        fetch(`${API_BASE_URL}/api/fleet-attributes`),
+        fetch(`${API_BASE_URL}/api/car-catalog`)
       ]);
       const dataBrands = await resBrands.json();
       if (dataBrands.success && dataBrands.data) setBrandsList(dataBrands.data);
       const dataAttrs = await resAttrs.json();
       if (dataAttrs.success && dataAttrs.data) setFleetAttributes(dataAttrs.data);
+      const dataCatalog = await resCatalog.json();
+      if (dataCatalog.success && dataCatalog.data) setCarCatalog(dataCatalog.data);
     } catch (err) {
       console.error('Failed to load dropdown attributes:', err);
     }
@@ -248,9 +260,26 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
   // Form State starts EMPTY when uploading new car
   const [formData, setFormData] = useState(EMPTY_FORM_DATA);
 
-  const currentModelList = (formData?.make && MODEL_SUGGESTIONS[formData.make]) || [
-    '911 GT3 (992)', 'F8 Tributo Spider', 'G 63 AMG 4MATIC+', 'RS6 Avant', 'DBS Superleggera', 'Huracán STO', 'Continental GT Speed', 'Urus Performante'
-  ];
+  const matchedCatalogBrandKey = formData?.make
+    ? Object.keys(carCatalog || {}).find(k => k.toLowerCase() === formData.make.trim().toLowerCase())
+    : null;
+  const catalogModelsMap = matchedCatalogBrandKey ? (carCatalog[matchedCatalogBrandKey] || {}) : {};
+  const catalogModelsList = Object.keys(catalogModelsMap);
+
+  const suggestedModels = formData?.make
+    ? (MODEL_SUGGESTIONS[formData.make] || [])
+    : [];
+
+  const currentModelList = formData?.make
+    ? Array.from(new Set([...catalogModelsList, ...suggestedModels]))
+    : [];
+
+  const matchedCatalogModelKey = formData?.model
+    ? Object.keys(catalogModelsMap).find(k => k.toLowerCase() === formData.model.trim().toLowerCase())
+    : null;
+  const currentVariantList = matchedCatalogModelKey
+    ? (catalogModelsMap[matchedCatalogModelKey] || [])
+    : [];
 
   const [newImageUrl, setNewImageUrl] = useState('');
   const [newFeatureText, setNewFeatureText] = useState('');
@@ -331,6 +360,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
       setCustomMode({
         make: false,
         model: false,
+        variant: false,
         bodyType: false,
         year: false,
         numberOfOwners: false,
@@ -514,6 +544,8 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
     setSubmitting(true);
     try {
       const enteredMake = (formData.make || '').trim();
+      const enteredModel = (formData.model || '').trim();
+      const enteredVariant = (formData.variant || '').trim();
       if (enteredMake && !brandsList.some(b => b.name.toLowerCase() === enteredMake.toLowerCase())) {
         try {
           const brandRes = await fetch(`${API_BASE_URL}/api/brands`, {
@@ -528,6 +560,17 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
           }
         } catch (err) {
           console.warn('Could not auto-save custom brand to master list:', err);
+        }
+      }
+      if (enteredMake && enteredModel) {
+        const hasCatalogModel = currentModelList.some(m => m.toLowerCase() === enteredModel.toLowerCase());
+        const hasCatalogVariant = !enteredVariant || currentVariantList.some(v => v.toLowerCase() === enteredVariant.toLowerCase());
+        if (!hasCatalogModel || !hasCatalogVariant) {
+          fetch(`${API_BASE_URL}/api/car-catalog/import`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rows: [{ brand: enteredMake, model: enteredModel, variant: enteredVariant }] })
+          }).catch(() => {});
         }
       }
 
@@ -648,7 +691,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                           toggleCustom('make');
                           handleChange('make', '');
                         } else {
-                          handleChange('make', val);
+                          setFormData(prev => ({ ...prev, make: val, model: '', variant: '' }));
                         }
                       }}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 font-bold cursor-pointer"
@@ -708,7 +751,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                           toggleCustom('model');
                           handleChange('model', '');
                         } else {
-                          handleChange('model', val);
+                          setFormData(prev => ({ ...prev, model: val, variant: '' }));
                         }
                       }}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 font-bold cursor-pointer"
@@ -829,16 +872,52 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                    Trim / Variant
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.variant || ''}
-                    onChange={(e) => handleChange('variant', e.target.value)}
-                    placeholder="e.g. Heritage Design Edition"
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 font-medium"
-                  />
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                      Trim / Variant
+                    </label>
+                    {currentVariantList.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => toggleCustom('variant')}
+                        className="text-[10px] font-bold text-amber-600 hover:text-amber-700 cursor-pointer"
+                      >
+                        {customMode.variant ? 'Select' : '+ New'}
+                      </button>
+                    )}
+                  </div>
+                  {currentVariantList.length > 0 && !customMode.variant ? (
+                    <select
+                      value={formData.variant || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === '__add_new__') {
+                          toggleCustom('variant');
+                          handleChange('variant', '');
+                        } else {
+                          handleChange('variant', val);
+                        }
+                      }}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 font-bold cursor-pointer"
+                    >
+                      <option value="">-- Select Variant --</option>
+                      {currentVariantList.map((v) => (
+                        <option key={v} value={v}>{v}</option>
+                      ))}
+                      {formData.variant && !currentVariantList.includes(formData.variant) && (
+                        <option value={formData.variant}>{formData.variant}</option>
+                      )}
+                      <option value="__add_new__">+ Add Custom Variant...</option>
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      value={formData.variant || ''}
+                      onChange={(e) => handleChange('variant', e.target.value)}
+                      placeholder="e.g. Heritage Design Edition"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 font-medium"
+                    />
+                  )}
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-2">

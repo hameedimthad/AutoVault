@@ -966,6 +966,18 @@ const defaultFleetAttributes = {
 };
 let fleetAttributes = db.getSetting('fleetAttributes', defaultFleetAttributes);
 
+// 15-Year Car Catalog (Brands -> Models -> Variants, 2011-2026)
+const seedCatalogPath = path.join(__dirname, 'catalog', 'india_car_catalog_2011_2026.json');
+let seedCatalogData = { brands: [], catalog: {} };
+try {
+  if (fs.existsSync(seedCatalogPath)) {
+    seedCatalogData = JSON.parse(fs.readFileSync(seedCatalogPath, 'utf8'));
+  }
+} catch (err) {
+  console.warn('Could not load seed car catalog JSON:', err.message);
+}
+let brandCatalog = db.getSetting('brandCatalog', seedCatalogData.catalog || {});
+
 // Services & Detailing Suite (Car Wash & Detailing)
 const defaultServiceCategories = {
   "car-wash": {
@@ -3267,6 +3279,123 @@ app.put('/api/fleet-attributes', (req, res) => {
   db.setSetting('fleetAttributes', fleetAttributes);
   io.emit('fleet-attributes-updated', fleetAttributes);
   res.json({ success: true, message: 'Fleet attributes updated successfully', data: fleetAttributes });
+});
+
+// ==========================================
+// 15-YEAR CAR CATALOG (BRAND -> MODEL -> VARIANT) ENDPOINTS
+// ==========================================
+app.get('/api/car-catalog', (req, res) => {
+  res.json({ success: true, data: brandCatalog, seedBrandsCount: (seedCatalogData.brands || []).length });
+});
+
+app.post('/api/car-catalog/import', (req, res) => {
+  const { mode, rows } = req.body || {};
+  let addedBrands = 0;
+  let addedModels = 0;
+  let addedVariants = 0;
+
+  const ensureBrandInDirectory = (brandName, logoUrl = '') => {
+    const clean = (brandName || '').trim();
+    if (!clean) return;
+    if (!brands.some(b => b.name.toLowerCase() === clean.toLowerCase())) {
+      brands.push({
+        id: clean.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        name: clean,
+        logoUrl: logoUrl || 'https://www.carlogos.org/car-logos/porsche-logo.png'
+      });
+      addedBrands++;
+    }
+  };
+
+  const ensureModelVariant = (brandName, modelName, variantName) => {
+    const b = (brandName || '').trim();
+    const m = (modelName || '').trim();
+    const v = (variantName || '').trim();
+    if (!b || !m) return;
+    const existingBrandKey = Object.keys(brandCatalog).find(k => k.toLowerCase() === b.toLowerCase()) || b;
+    if (!brandCatalog[existingBrandKey]) brandCatalog[existingBrandKey] = {};
+    const existingModelKey = Object.keys(brandCatalog[existingBrandKey]).find(k => k.toLowerCase() === m.toLowerCase()) || m;
+    if (!brandCatalog[existingBrandKey][existingModelKey]) {
+      brandCatalog[existingBrandKey][existingModelKey] = [];
+      addedModels++;
+    }
+    if (v && !brandCatalog[existingBrandKey][existingModelKey].some(x => x.toLowerCase() === v.toLowerCase())) {
+      brandCatalog[existingBrandKey][existingModelKey].push(v);
+      addedVariants++;
+    }
+  };
+
+  if (mode === 'india-15yr') {
+    (seedCatalogData.brands || []).forEach((sb) => {
+      ensureBrandInDirectory(sb.name, sb.logoUrl);
+    });
+    Object.entries(seedCatalogData.catalog || {}).forEach(([bName, modelsObj]) => {
+      Object.entries(modelsObj || {}).forEach(([mName, variantsArr]) => {
+        if (Array.isArray(variantsArr) && variantsArr.length > 0) {
+          variantsArr.forEach((vName) => ensureModelVariant(bName, mName, vName));
+        } else {
+          ensureModelVariant(bName, mName, '');
+        }
+      });
+    });
+  } else if (Array.isArray(rows)) {
+    rows.forEach((r) => {
+      const bName = r.Brand || r.brand || r.make || '';
+      const mName = r.Model || r.model || '';
+      const vName = r.Variant || r.variant || '';
+      const logo = r.LogoUrl || r.logoUrl || '';
+      if (bName) ensureBrandInDirectory(bName, logo);
+      if (bName && mName) ensureModelVariant(bName, mName, vName);
+    });
+  } else {
+    return res.status(400).json({ success: false, message: 'Provide mode: "india-15yr" or rows array' });
+  }
+
+  db.setSetting('brands', brands);
+  db.setSetting('brandCatalog', brandCatalog);
+  io.emit('brands-updated', brands);
+  io.emit('car-catalog-updated', brandCatalog);
+
+  res.json({
+    success: true,
+    message: `Imported ${addedBrands} brands, ${addedModels} models, and ${addedVariants} variants.`,
+    addedBrands,
+    addedModels,
+    addedVariants,
+    brandsCount: brands.length,
+    catalog: brandCatalog
+  });
+});
+
+app.get('/api/car-catalog/export', (req, res) => {
+  const format = (req.query.format || 'csv').toLowerCase();
+  if (format === 'xlsx') {
+    const xlsxPath = path.join(__dirname, '..', 'data', 'india-cars-2011-2026.xlsx');
+    if (fs.existsSync(xlsxPath)) {
+      return res.download(xlsxPath, 'AutoVault-India-Cars-2011-2026.xlsx');
+    }
+  }
+
+  const csvPath = path.join(__dirname, '..', 'data', 'india-cars-2011-2026.csv');
+  if (format === 'csv' && req.query.source === 'full' && fs.existsSync(csvPath)) {
+    return res.download(csvPath, 'AutoVault-India-Cars-2011-2026.csv');
+  }
+
+  const esc = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+  const lines = ['Brand,Model,Variant'];
+  Object.entries(brandCatalog || {}).forEach(([bName, modelsObj]) => {
+    Object.entries(modelsObj || {}).forEach(([mName, variantsArr]) => {
+      if (Array.isArray(variantsArr) && variantsArr.length > 0) {
+        variantsArr.forEach((vName) => lines.push([esc(bName), esc(mName), esc(vName)].join(',')));
+      } else {
+        lines.push([esc(bName), esc(mName), esc('')].join(','));
+      }
+    });
+  });
+
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="AutoVault-Brands-Models-Variants.csv"');
+  res.send('\uFEFF' + lines.join('\n'));
 });
 
 // Brand & Logo Settings Endpoints

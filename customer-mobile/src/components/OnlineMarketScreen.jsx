@@ -44,6 +44,7 @@ export default function OnlineMarketScreen({
   const [selectedOwners, setSelectedOwners] = useState('all');
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [masterBrands, setMasterBrands] = useState([]);
+  const [carCatalog, setCarCatalog] = useState({});
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/api/brands`)
@@ -51,6 +52,15 @@ export default function OnlineMarketScreen({
       .then(data => {
         if (data.success && Array.isArray(data.data)) {
           setMasterBrands(data.data.map(b => b.name).filter(Boolean));
+        }
+      })
+      .catch(() => {});
+
+    fetch(`${API_BASE_URL}/api/car-catalog`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data && typeof data.data === 'object') {
+          setCarCatalog(data.data);
         }
       })
       .catch(() => {});
@@ -65,17 +75,21 @@ export default function OnlineMarketScreen({
 
   // Available models based on selected brand
   const availableModels = useMemo(() => {
-    if (selectedBrand !== 'all' && BRAND_MODELS_MAP[selectedBrand]) {
-      return BRAND_MODELS_MAP[selectedBrand];
-    }
     const modelsSet = new Set();
+    if (selectedBrand !== 'all') {
+      (BRAND_MODELS_MAP[selectedBrand] || []).forEach(m => modelsSet.add(m));
+      const matchedBrand = Object.keys(carCatalog || {}).find(k => k.toLowerCase() === selectedBrand.toLowerCase());
+      if (matchedBrand && carCatalog[matchedBrand]) {
+        Object.keys(carCatalog[matchedBrand]).forEach(m => modelsSet.add(m));
+      }
+    }
     cars.forEach(c => {
       if ((selectedBrand === 'all' || c.make?.toLowerCase() === selectedBrand.toLowerCase()) && c.model) {
         modelsSet.add(c.model);
       }
     });
     return Array.from(modelsSet);
-  }, [cars, selectedBrand]);
+  }, [cars, selectedBrand, carCatalog]);
 
   // Available cities based on selected state
   const availableCities = useMemo(() => {

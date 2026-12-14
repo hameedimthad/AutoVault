@@ -26,7 +26,9 @@ import {
   CreditCard,
   Globe,
   ShieldCheck,
-  AlertTriangle
+  AlertTriangle,
+  Download,
+  FileSpreadsheet
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { resolveMediaUrl, API_BASE_URL } from '../utils/format';
@@ -311,6 +313,10 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
   const [editBodyName, setEditBodyName] = useState('');
   const [editBodyImage, setEditBodyImage] = useState('');
 
+  // 15-Year Car Catalog Import / Export State
+  const [isImportingCatalog, setIsImportingCatalog] = useState(false);
+  const [catalogStatusMsg, setCatalogStatusMsg] = useState('');
+
   // Gateway State (Fast2SMS & MSG91)
   const [gateways, setGateways] = useState({
     activeSmsProvider: 'fast2sms',
@@ -455,6 +461,113 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
     } catch (err) {
       console.error('Failed to add brand:', err);
     }
+  };
+
+  // Seed 15-Year Indian Market Brands, Models & Variants Catalog
+  const handleImport15YrCatalog = async () => {
+    setIsImportingCatalog(true);
+    setCatalogStatusMsg('');
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/car-catalog/import`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'india-15yr' })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setCatalogStatusMsg(data.message || 'Imported 15-year Indian car catalog into dropdowns.');
+        fetchBrands();
+        window.dispatchEvent(new CustomEvent('autovault:brands-updated'));
+        window.dispatchEvent(new CustomEvent('autovault:car-catalog-updated'));
+      } else {
+        setCatalogStatusMsg(data.message || 'Failed to import catalog.');
+      }
+    } catch (err) {
+      console.error('Catalog import error:', err);
+      setCatalogStatusMsg('Could not import catalog from server.');
+    } finally {
+      setIsImportingCatalog(false);
+    }
+  };
+
+  // Upload & Import CSV (Brand,Model,Variant)
+  const handleCsvCatalogUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsImportingCatalog(true);
+    setCatalogStatusMsg('');
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const text = String(reader.result || '').replace(/^\uFEFF/, '');
+        const parseLine = (line) => {
+          const out = [];
+          let cur = '';
+          let inQ = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') {
+              if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+              else inQ = !inQ;
+            } else if (ch === ',' && !inQ) {
+              out.push(cur.trim());
+              cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+          out.push(cur.trim());
+          return out;
+        };
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) {
+          setCatalogStatusMsg('CSV needs a header row (Brand,Model,Variant) and at least 1 data row.');
+          setIsImportingCatalog(false);
+          return;
+        }
+        const headers = parseLine(lines[0]).map(h => h.toLowerCase());
+        const bIdx = headers.findIndex(h => h === 'brand' || h === 'make');
+        const mIdx = headers.findIndex(h => h === 'model');
+        const vIdx = headers.findIndex(h => h === 'variant' || h === 'trim');
+        const lIdx = headers.findIndex(h => h === 'logourl' || h === 'logo');
+        if (bIdx === -1) {
+          setCatalogStatusMsg('CSV header must include a "Brand" (or "Make") column.');
+          setIsImportingCatalog(false);
+          return;
+        }
+        const rows = lines.slice(1).map((line) => {
+          const cols = parseLine(line);
+          return {
+            brand: cols[bIdx] || '',
+            model: mIdx !== -1 ? (cols[mIdx] || '') : '',
+            variant: vIdx !== -1 ? (cols[vIdx] || '') : '',
+            logoUrl: lIdx !== -1 ? (cols[lIdx] || '') : ''
+          };
+        }).filter(r => r.brand);
+
+        const res = await fetch(`${API_BASE_URL}/api/car-catalog/import`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rows })
+        });
+        const data = await res.json();
+        if (data.success) {
+          setCatalogStatusMsg(data.message || `Imported ${rows.length} rows.`);
+          fetchBrands();
+          window.dispatchEvent(new CustomEvent('autovault:brands-updated'));
+          window.dispatchEvent(new CustomEvent('autovault:car-catalog-updated'));
+        } else {
+          setCatalogStatusMsg(data.message || 'CSV import failed.');
+        }
+      } catch (err) {
+        console.error('CSV parse error:', err);
+        setCatalogStatusMsg('Failed to parse CSV file.');
+      } finally {
+        setIsImportingCatalog(false);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
   };
 
   // Save Edited Brand
@@ -827,6 +940,62 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                   </button>
                 </div>
               </form>
+
+              {/* 15-Year Brands, Models & Variants Catalog Bar (Excel / CSV + Dropdown Import) */}
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="flex items-start space-x-3">
+                  <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <FileSpreadsheet className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+                      15-Year Car Catalog (2011–2026) • Brands, Models &amp; Variants
+                    </h4>
+                    <p className="text-[11px] text-slate-600 font-medium mt-0.5">
+                      Download the full Indian Market catalog (32 Brands, 224 Models, 1,033 Variants) or import it straight into upload dropdowns.
+                    </p>
+                    {catalogStatusMsg && (
+                      <p className="text-[11px] font-bold text-emerald-700 mt-1">{catalogStatusMsg}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <a
+                    href={`${API_BASE_URL}/api/car-catalog/export?format=xlsx`}
+                    download="AutoVault-India-Cars-2011-2026.xlsx"
+                    className="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 text-[11px] font-bold flex items-center space-x-1.5 shadow-2xs"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Excel (.xlsx)</span>
+                  </a>
+
+                  <a
+                    href={`${API_BASE_URL}/api/car-catalog/export?format=csv&source=full`}
+                    download="AutoVault-India-Cars-2011-2026.csv"
+                    className="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold flex items-center space-x-1.5 shadow-2xs"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>CSV</span>
+                  </a>
+
+                  <label className="px-3 py-2 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 text-[11px] font-bold flex items-center space-x-1.5 shadow-2xs cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Import CSV</span>
+                    <input type="file" accept=".csv,text/csv" onChange={handleCsvCatalogUpload} className="hidden" />
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={handleImport15YrCatalog}
+                    disabled={isImportingCatalog}
+                    className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-black text-amber-400 text-[11px] font-extrabold uppercase tracking-wider flex items-center space-x-1.5 cursor-pointer disabled:opacity-50 shadow-xs"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>{isImportingCatalog ? 'Importing...' : 'Load All 32 Brands into Dropdowns'}</span>
+                  </button>
+                </div>
+              </div>
 
               {/* Brands Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">

@@ -374,6 +374,7 @@ export default function SellExchangeModal({
     initialShowrooms && initialShowrooms.length > 0 ? initialShowrooms : DEFAULT_SHOWROOM_HUBS
   );
   const [brandsList, setBrandsList] = useState(POPULAR_BRANDS);
+  const [carCatalog, setCarCatalog] = useState({});
 
   // Park n Sale fields
   const [selectedHubId, setSelectedHubId] = useState(
@@ -523,7 +524,34 @@ export default function SellExchangeModal({
         }
       })
       .catch(err => console.warn('Using default popular brands list:', err));
+
+    fetch(`${API_BASE_URL}/api/car-catalog`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data && typeof data.data === 'object') {
+          setCarCatalog(data.data);
+        }
+      })
+      .catch(() => {});
   }, [isOpen, initialShowrooms]);
+
+  const getModelsForBrand = (targetBrand) => {
+    if (!targetBrand || targetBrand === 'Other' || targetBrand === 'Any') return [];
+    const matchedBrandKey = Object.keys(carCatalog || {}).find(
+      k => k.toLowerCase() === targetBrand.toLowerCase()
+    );
+    const catalogEntries = [];
+    if (matchedBrandKey && carCatalog[matchedBrandKey]) {
+      Object.entries(carCatalog[matchedBrandKey]).forEach(([modelName, variants]) => {
+        if (Array.isArray(variants) && variants.length > 0) {
+          variants.forEach(v => catalogEntries.push(`${modelName} ${v}`.trim()));
+        } else {
+          catalogEntries.push(modelName);
+        }
+      });
+    }
+    return Array.from(new Set([...(BRAND_MODELS_MAP[targetBrand] || []), ...catalogEntries]));
+  };
 
   const handleBrandChange = (newBrand) => {
     setBrand(newBrand);
@@ -531,7 +559,7 @@ export default function SellExchangeModal({
       setIsCustomModel(true);
       setModel('');
     } else {
-      const models = BRAND_MODELS_MAP[newBrand] || [];
+      const models = getModelsForBrand(newBrand);
       if (models.length > 0) {
         setModel(models[0]);
         setIsCustomModel(false);
@@ -915,7 +943,7 @@ export default function SellExchangeModal({
   const activeGuidedAngle = INSPECTION_ANGLES[currentAngleIndex] || INSPECTION_ANGLES[0];
   const activeAnglePhoto = anglePhotos[activeGuidedAngle.id];
 
-  const availableModelsForBrand = BRAND_MODELS_MAP[brand] || [];
+  const availableModelsForBrand = getModelsForBrand(brand);
   const availableCitiesForState = STATE_CITIES_MAP[state] || [];
   const selectedHubObj = showrooms.find(s => s.id === selectedHubId);
 
@@ -1468,7 +1496,7 @@ export default function SellExchangeModal({
                           onChange={(e) => {
                             const b = e.target.value;
                             setDesiredBrand(b);
-                            const models = b === 'Any' ? [] : (BRAND_MODELS_MAP[b] || []);
+                            const models = b === 'Any' ? [] : getModelsForBrand(b);
                             setDesiredModel(models.length > 0 ? models[0] : 'Any Model');
                             setIsCustomDesiredModel(false);
                           }}
@@ -1503,7 +1531,7 @@ export default function SellExchangeModal({
                             className="w-full h-11 bg-slate-50 border border-slate-200 rounded-xl px-3 pr-8 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500 focus:bg-white appearance-none cursor-pointer shadow-2xs"
                           >
                             <option value="Any Model">Any Model in Fleet</option>
-                            {(desiredBrand !== 'Any' ? (BRAND_MODELS_MAP[desiredBrand] || []) : []).map(m => (
+                            {(desiredBrand !== 'Any' ? getModelsForBrand(desiredBrand) : []).map(m => (
                               <option key={m} value={m}>{m}</option>
                             ))}
                             <option value="__custom__">+ Enter Custom Model...</option>
