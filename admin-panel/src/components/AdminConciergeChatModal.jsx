@@ -25,6 +25,7 @@ export default function AdminConciergeChatModal({ isOpen, onClose, socket, admin
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [viewportBox, setViewportBox] = useState(null);
   const messagesEndRef = useRef(null);
 
   const fetchMessages = async () => {
@@ -71,6 +72,58 @@ export default function AdminConciergeChatModal({ isOpen, onClose, socket, admin
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // Keep modal & reply bar flush above soft keyboard on mobile
+  useEffect(() => {
+    if (!isOpen || typeof window === 'undefined') {
+      setViewportBox(null);
+      return;
+    }
+    const vv = window.visualViewport;
+    if (!vv) return;
+
+    let blurTimer = null;
+    const syncViewport = () => {
+      const isMobile = window.innerWidth <= 768 || /Android|webOS|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (!isMobile) {
+        setViewportBox(null);
+        return;
+      }
+      const layoutHeight = document.documentElement?.clientHeight || window.innerHeight;
+      const keyboardOpen = (layoutHeight - vv.height) > 80;
+      setViewportBox({
+        height: Math.round(vv.height),
+        offsetTop: Math.max(0, Math.round(vv.offsetTop || 0)),
+        keyboardOpen
+      });
+    };
+
+    const handleFocusOut = () => {
+      blurTimer = setTimeout(syncViewport, 120);
+    };
+
+    syncViewport();
+    vv.addEventListener('resize', syncViewport);
+    vv.addEventListener('scroll', syncViewport);
+    window.addEventListener('focusin', syncViewport);
+    window.addEventListener('focusout', handleFocusOut);
+    return () => {
+      if (blurTimer) clearTimeout(blurTimer);
+      vv.removeEventListener('resize', syncViewport);
+      vv.removeEventListener('scroll', syncViewport);
+      window.removeEventListener('focusin', syncViewport);
+      window.removeEventListener('focusout', handleFocusOut);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen && viewportBox?.keyboardOpen) {
+      const t = setTimeout(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 80);
+      return () => clearTimeout(t);
+    }
+  }, [isOpen, viewportBox?.height, viewportBox?.keyboardOpen]);
 
   if (!isOpen) return null;
 
@@ -119,7 +172,10 @@ export default function AdminConciergeChatModal({ isOpen, onClose, socket, admin
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn">
+    <div
+      style={viewportBox ? { top: `${viewportBox.offsetTop}px`, height: `${viewportBox.height}px`, bottom: 'auto' } : undefined}
+      className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn"
+    >
       <div className="w-full h-full bg-white flex flex-col overflow-hidden">
         
         {/* Header */}
@@ -236,14 +292,16 @@ export default function AdminConciergeChatModal({ isOpen, onClose, socket, admin
             e.preventDefault();
             handleSend();
           }}
-          className="p-3 bg-white border-t border-slate-200 flex items-center space-x-2 shrink-0"
+          style={{ paddingBottom: viewportBox?.keyboardOpen ? '0.625rem' : 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}
+          className="px-3 pt-3 bg-white border-t border-slate-200 flex items-center space-x-2 shrink-0"
         >
           <input
             type="text"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
+            onFocus={() => setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 150)}
             placeholder="Type your reply to the VIP client..."
-            className="flex-1 bg-slate-100 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-amber-500 font-medium"
+            className="flex-1 bg-slate-100 border border-slate-200 rounded-2xl px-4 py-2.5 text-base sm:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-amber-500 font-medium"
           />
           <button
             type="submit"

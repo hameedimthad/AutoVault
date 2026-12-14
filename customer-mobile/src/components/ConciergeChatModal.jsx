@@ -15,6 +15,7 @@ export default function ConciergeChatModal({ isOpen, onClose, currentUser, socke
 
   const [messages, setMessages] = useState([welcomeMsg]);
   const [chatInput, setChatInput] = useState('');
+  const [viewportBox, setViewportBox] = useState(null);
   const messagesEndRef = useRef(null);
 
   const clientName = currentUser?.name || 'VIP Client';
@@ -65,6 +66,58 @@ export default function ConciergeChatModal({ isOpen, onClose, currentUser, socke
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  // Keep the chat modal and input box flush above the mobile soft keyboard
+  useEffect(() => {
+    if (!isOpen || typeof window === 'undefined') {
+      setViewportBox(null);
+      return;
+    }
+    const vv = window.visualViewport;
+    if (!vv) return;
+
+    let blurTimer = null;
+    const syncViewport = () => {
+      const isMobile = window.innerWidth <= 768 || /Android|webOS|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (!isMobile) {
+        setViewportBox(null);
+        return;
+      }
+      const layoutHeight = document.documentElement?.clientHeight || window.innerHeight;
+      const keyboardOpen = (layoutHeight - vv.height) > 80;
+      setViewportBox({
+        height: Math.round(vv.height),
+        offsetTop: Math.max(0, Math.round(vv.offsetTop || 0)),
+        keyboardOpen
+      });
+    };
+
+    const handleFocusOut = () => {
+      blurTimer = setTimeout(syncViewport, 120);
+    };
+
+    syncViewport();
+    vv.addEventListener('resize', syncViewport);
+    vv.addEventListener('scroll', syncViewport);
+    window.addEventListener('focusin', syncViewport);
+    window.addEventListener('focusout', handleFocusOut);
+    return () => {
+      if (blurTimer) clearTimeout(blurTimer);
+      vv.removeEventListener('resize', syncViewport);
+      vv.removeEventListener('scroll', syncViewport);
+      window.removeEventListener('focusin', syncViewport);
+      window.removeEventListener('focusout', handleFocusOut);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen && viewportBox?.keyboardOpen) {
+      const t = setTimeout(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 80);
+      return () => clearTimeout(t);
+    }
+  }, [isOpen, viewportBox?.height, viewportBox?.keyboardOpen]);
+
   if (!isOpen) return null;
 
   const handleSendMessage = (e) => {
@@ -104,6 +157,7 @@ export default function ConciergeChatModal({ isOpen, onClose, currentUser, socke
   return (
     <div 
       onClick={onClose}
+      style={viewportBox ? { top: `${viewportBox.offsetTop}px`, height: `${viewportBox.height}px`, bottom: 'auto' } : undefined}
       className="fixed inset-0 z-50 bg-white flex flex-col overflow-hidden animate-fadeIn"
     >
       <div 
@@ -111,7 +165,10 @@ export default function ConciergeChatModal({ isOpen, onClose, currentUser, socke
         className="w-full h-full bg-white flex flex-col overflow-hidden max-w-2xl mx-auto"
       >
         {/* Header - Centered Popup with safe-area spacing so it never truncates */}
-        <div className="p-4 bg-slate-900 text-white flex items-center justify-between flex-shrink-0 border-b border-slate-800">
+        <div
+          className="p-4 bg-slate-900 text-white flex items-center justify-between flex-shrink-0 border-b border-slate-800"
+          style={!viewportBox?.keyboardOpen ? { paddingTop: 'max(1rem, env(safe-area-inset-top, 0px))' } : undefined}
+        >
           <div className="flex items-center space-x-3 min-w-0">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-white shadow-md font-cinzel font-bold text-sm shrink-0">
               {settings?.brandName ? settings.brandName.slice(0, 2).toUpperCase() : 'AV'}
@@ -168,13 +225,18 @@ export default function ConciergeChatModal({ isOpen, onClose, currentUser, socke
         </div>
 
         {/* Chat Input */}
-        <form onSubmit={handleSendMessage} className="p-3 bg-white border-t border-slate-200 flex items-center space-x-2 flex-shrink-0">
+        <form
+          onSubmit={handleSendMessage}
+          style={{ paddingBottom: viewportBox?.keyboardOpen ? '0.625rem' : 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}
+          className="px-3 pt-3 bg-white border-t border-slate-200 flex items-center space-x-2 flex-shrink-0"
+        >
           <input
             type="text"
             value={chatInput}
             onChange={(e) => setChatInput(e.target.value)}
+            onFocus={() => setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 150)}
             placeholder={`Message concierge as ${clientName.split(' ')[0]}...`}
-            className="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 font-medium"
+            className="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-4 py-2.5 text-base sm:text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 font-medium"
           />
           <button
             type="submit"
