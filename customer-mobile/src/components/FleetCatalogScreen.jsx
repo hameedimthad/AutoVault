@@ -12,7 +12,8 @@ import {
   RotateCcw,
   X,
   ArrowLeft,
-  ArrowUpDown
+  ArrowUpDown,
+  SlidersHorizontal
 } from 'lucide-react';
 import { formatINR, API_BASE_URL, getCarTitle } from '../utils/format';
 
@@ -56,14 +57,22 @@ export const getCarOwnerLabel = (car) => {
   return '1st Owner';
 };
 
-const PRICE_RANGE_OPTIONS = [
-  { id: 'All', label: 'Price: All' },
-  { id: 'under-25l', label: 'Under ₹25 Lakh', min: 0, max: 2500000 },
-  { id: '25l-50l', label: '₹25L – ₹50L', min: 2500000, max: 5000000 },
-  { id: '50l-1cr', label: '₹50L – ₹1 Cr', min: 5000000, max: 10000000 },
-  { id: '1cr-2cr', label: '₹1 Cr – ₹2 Cr', min: 10000000, max: 20000000 },
-  { id: '2cr-3.5cr', label: '₹2 Cr – ₹3.5 Cr', min: 20000000, max: 35000000 },
-  { id: 'above-3.5cr', label: 'Above ₹3.5 Cr', min: 35000000, max: Infinity }
+const PRICE_MILESTONES = [
+  { value: 500000, label: '₹5 Lakh' },
+  { value: 1000000, label: '₹10 Lakh' },
+  { value: 1500000, label: '₹15 Lakh' },
+  { value: 2500000, label: '₹25 Lakh' },
+  { value: 4000000, label: '₹40 Lakh' },
+  { value: 5000000, label: '₹50 Lakh' },
+  { value: 7500000, label: '₹75 Lakh' },
+  { value: 10000000, label: '₹1 Cr' },
+  { value: 15000000, label: '₹1.5 Cr' },
+  { value: 20000000, label: '₹2 Cr' },
+  { value: 25000000, label: '₹2.5 Cr' },
+  { value: 30000000, label: '₹3 Cr' },
+  { value: 35000000, label: '₹3.5 Cr' },
+  { value: 40000000, label: '₹4 Cr' },
+  { value: 50000000, label: '₹5 Cr' }
 ];
 
 // Default high-resolution fallback thumbnails for Body Styles from Brand Master Suite
@@ -123,10 +132,13 @@ export default function FleetCatalogScreen({
   const [onlyVideoCallable, setOnlyVideoCallable] = useState(false);
 
   // Additional Attribute Filters & Sort
-  const [selectedPriceRange, setSelectedPriceRange] = useState('All');
-  const [selectedOwner, setSelectedOwner] = useState('All');
-  const [selectedYear, setSelectedYear] = useState('All');
+  const [priceFrom, setPriceFrom] = useState('');
+  const [priceTo, setPriceTo] = useState('');
+  const [yearFrom, setYearFrom] = useState('');
+  const [yearTo, setYearTo] = useState('');
+  const [selectedOwners, setSelectedOwners] = useState([]);
   const [sortBy, setSortBy] = useState('default');
+  const [showFiltersPanel, setShowFiltersPanel] = useState(true);
 
   // Dynamic Fleet Attributes, Brands & Configurable Hierarchy Orders from Admin Panel
   const [fleetAttributes, setFleetAttributes] = useState({
@@ -243,11 +255,19 @@ export default function FleetCatalogScreen({
     setSelectedFuelType('All');
     setSelectedTransmission('All');
     setOnlyVideoCallable(false);
-    setSelectedPriceRange('All');
-    setSelectedOwner('All');
-    setSelectedYear('All');
+    setPriceFrom('');
+    setPriceTo('');
+    setYearFrom('');
+    setYearTo('');
+    setSelectedOwners([]);
     setSortBy('default');
     setSearch('');
+  };
+
+  const toggleOwnerOption = (ownerLabel) => {
+    setSelectedOwners(prev =>
+      prev.includes(ownerLabel) ? prev.filter(o => o !== ownerLabel) : [...prev, ownerLabel]
+    );
   };
 
   // Step Back in Hierarchy
@@ -262,9 +282,40 @@ export default function FleetCatalogScreen({
     }
   };
 
-  // Subset of cars matching all steps prior to currentStepIndex
+  // Cars matching global non-hierarchy filters (Search, 1-on-1 Video, Price From-To, Year From-To, Multi-Select Owners)
+  const attributeFilteredCars = useMemo(() => {
+    const minP = priceFrom !== '' ? Number(priceFrom) : null;
+    const maxP = priceTo !== '' ? Number(priceTo) : null;
+    const minY = yearFrom !== '' ? Number(yearFrom) : null;
+    const maxY = yearTo !== '' ? Number(yearTo) : null;
+
+    return cars.filter(c => {
+      const ownerLabel = getCarOwnerLabel(c);
+      const carPrice = Number(c.price) || 0;
+      const carYear = Number(c.year) || 0;
+
+      const matchesSearch = !search ||
+        (c.title || '').toLowerCase().includes(search.toLowerCase()) ||
+        c.make.toLowerCase().includes(search.toLowerCase()) ||
+        c.model.toLowerCase().includes(search.toLowerCase()) ||
+        c.variant?.toLowerCase().includes(search.toLowerCase());
+
+      const matchesVideo = !onlyVideoCallable || c.enableVideoCalling === true;
+      const matchesPrice = (minP === null || carPrice >= minP) && (maxP === null || carPrice <= maxP);
+      const matchesYear = (minY === null || carYear >= minY) && (maxY === null || carYear <= maxY);
+      const matchesOwners = selectedOwners.length === 0 || selectedOwners.includes(ownerLabel);
+
+      return matchesSearch && matchesVideo && matchesPrice && matchesYear && matchesOwners;
+    });
+  }, [cars, search, onlyVideoCallable, priceFrom, priceTo, yearFrom, yearTo, selectedOwners]);
+
+  const hasAttributeFilters = Boolean(
+    search || onlyVideoCallable || priceFrom !== '' || priceTo !== '' || yearFrom !== '' || yearTo !== '' || selectedOwners.length > 0
+  );
+
+  // Subset of attribute-filtered cars matching all hierarchy steps prior to currentStepIndex
   const currentStepCarSubset = useMemo(() => {
-    let subset = cars;
+    let subset = attributeFilteredCars;
     for (let i = 0; i < currentStepIndex; i++) {
       const dim = activeHierarchy[i];
       const val = getDimensionValue(dim);
@@ -279,17 +330,16 @@ export default function FleetCatalogScreen({
       }
     }
     return subset;
-  }, [cars, activeHierarchy, currentStepIndex, selectedBrand, selectedBodyType, selectedFuelType, selectedTransmission]);
+  }, [attributeFilteredCars, activeHierarchy, currentStepIndex, selectedBrand, selectedBodyType, selectedFuelType, selectedTransmission]);
 
-  // Distinct values present in cars matching current upstream filters
+  // Distinct values present in cars matching current upstream & attribute filters (only matching shown on vertical bar)
   const availableOptionsForCurrentStep = useMemo(() => {
     if (activeDimension === 'brand') {
       return [...new Set(currentStepCarSubset.map(c => c.make))].filter(Boolean);
     }
     if (activeDimension === 'bodyType') {
       const present = [...new Set(currentStepCarSubset.map(c => getCarBodyType(c)))].filter(Boolean);
-      if (currentStepIndex === 0) {
-        // Show all 5 standard body types on Step 0
+      if (currentStepIndex === 0 && !hasAttributeFilters) {
         const standard = ['Coupe', 'Convertible', 'SUV', 'Estate / Avant', 'Sedan'];
         return [...new Set([...standard, ...present])];
       }
@@ -302,49 +352,35 @@ export default function FleetCatalogScreen({
       return [...new Set(currentStepCarSubset.map(c => getCarTransmission(c)))].filter(Boolean);
     }
     return [];
-  }, [currentStepCarSubset, activeDimension, currentStepIndex]);
+  }, [currentStepCarSubset, activeDimension, currentStepIndex, hasAttributeFilters]);
 
   // Distinct Years & Owners available in current fleet
   const availableYears = useMemo(() => {
     const yrs = [...new Set(cars.map(c => Number(c.year)).filter(y => Number.isFinite(y) && y > 1900))];
-    return yrs.sort((a, b) => b - a);
+    return yrs.sort((a, b) => a - b);
   }, [cars]);
 
   const availableOwners = useMemo(() => {
     const canonical = ['Brand New', '1st Owner', '2nd Owner', '3rd+ Owner'];
     const present = new Set(cars.map(c => getCarOwnerLabel(c)));
-    const ordered = canonical.filter(o => present.has(o));
-    return ordered.length > 0 ? ordered : ['1st Owner', '2nd Owner', '3rd+ Owner'];
+    const base = ['1st Owner', '2nd Owner', '3rd+ Owner'];
+    const list = canonical.filter(o => present.has(o) || base.includes(o));
+    return list;
   }, [cars]);
 
   // Final Filtered & Sorted Vehicles
   const finalFilteredCars = useMemo(() => {
-    const priceCfg = PRICE_RANGE_OPTIONS.find(p => p.id === selectedPriceRange);
-
-    const filtered = cars.filter(c => {
+    const filtered = attributeFilteredCars.filter(c => {
       const bType = getCarBodyType(c);
       const fType = getCarFuelType(c);
       const tType = getCarTransmission(c);
-      const ownerLabel = getCarOwnerLabel(c);
-      const carPrice = Number(c.price) || 0;
-      const carYear = Number(c.year) || 0;
-
-      const matchesSearch = !search || 
-        (c.title || '').toLowerCase().includes(search.toLowerCase()) ||
-        c.make.toLowerCase().includes(search.toLowerCase()) ||
-        c.model.toLowerCase().includes(search.toLowerCase()) ||
-        c.variant?.toLowerCase().includes(search.toLowerCase());
 
       const matchesBrand = selectedBrand === 'All' || c.make === selectedBrand;
       const matchesBody = selectedBodyType === 'All' || bType === selectedBodyType;
       const matchesFuel = selectedFuelType === 'All' || fType === selectedFuelType;
       const matchesTransmission = selectedTransmission === 'All' || tType === selectedTransmission;
-      const matchesVideo = !onlyVideoCallable || c.enableVideoCalling === true;
-      const matchesPrice = !priceCfg || priceCfg.id === 'All' || (carPrice >= priceCfg.min && carPrice <= priceCfg.max);
-      const matchesOwner = selectedOwner === 'All' || ownerLabel === selectedOwner;
-      const matchesYear = selectedYear === 'All' || carYear === Number(selectedYear);
 
-      return matchesSearch && matchesBrand && matchesBody && matchesFuel && matchesTransmission && matchesVideo && matchesPrice && matchesOwner && matchesYear;
+      return matchesBrand && matchesBody && matchesFuel && matchesTransmission;
     });
 
     if (sortBy === 'default') return filtered;
@@ -364,9 +400,9 @@ export default function FleetCatalogScreen({
       if (sortBy === 'mileage-asc') return mileageA - mileageB;
       return 0;
     });
-  }, [cars, search, selectedBrand, selectedBodyType, selectedFuelType, selectedTransmission, onlyVideoCallable, selectedPriceRange, selectedOwner, selectedYear, sortBy]);
+  }, [attributeFilteredCars, selectedBrand, selectedBodyType, selectedFuelType, selectedTransmission, sortBy]);
 
-  const hasActiveFilters = selectedBrand !== 'All' || selectedBodyType !== 'All' || selectedFuelType !== 'All' || selectedTransmission !== 'All' || onlyVideoCallable || selectedPriceRange !== 'All' || selectedOwner !== 'All' || selectedYear !== 'All' || sortBy !== 'default' || search;
+  const hasActiveFilters = selectedBrand !== 'All' || selectedBodyType !== 'All' || selectedFuelType !== 'All' || selectedTransmission !== 'All' || hasAttributeFilters || sortBy !== 'default';
 
   // Breadcrumb string
   const breadcrumbParts = useMemo(() => {
@@ -615,8 +651,8 @@ export default function FleetCatalogScreen({
           style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
         >
           
-          {/* SUB-HEADER: CATEGORY TITLE & 1-ON-1 VIDEO TOGGLE */}
-          <div className="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 flex items-center justify-between shadow-2xs">
+          {/* SUB-HEADER: CATEGORY TITLE, FILTER TOGGLE & 1-ON-1 VIDEO TOGGLE */}
+          <div className="bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 flex items-center justify-between gap-2 shadow-2xs">
             <div className="flex items-center space-x-1.5 min-w-0 pr-1">
               <span className="text-[11px] font-black uppercase text-slate-700 tracking-tight truncate">
                 {breadcrumbParts.length > 0 ? breadcrumbParts.join(' • ') : 'All Inventory'}
@@ -624,101 +660,213 @@ export default function FleetCatalogScreen({
               <span className="text-[11px] font-bold text-slate-400 shrink-0">({finalFilteredCars.length} items)</span>
             </div>
 
-            {/* 1-on-1 Toggle Switch (Shortened label) */}
-            <button
-              type="button"
-              onClick={() => setOnlyVideoCallable(!onlyVideoCallable)}
-              className={`px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center space-x-1 cursor-pointer transition-all border shrink-0 ${
-                onlyVideoCallable 
-                  ? 'bg-amber-500 text-white border-amber-600 shadow-2xs' 
-                  : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
-              }`}
-            >
-              <Video className="w-3 h-3" />
-              <span>1-on-1</span>
-            </button>
-          </div>
-
-          {/* ATTRIBUTE FILTERS (Price, Owners, Year) & SORT BAR */}
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
-            {/* Price Filter */}
-            <select
-              aria-label="Filter by price"
-              value={selectedPriceRange}
-              onChange={(e) => setSelectedPriceRange(e.target.value)}
-              className={`w-full sm:w-auto h-8 rounded-xl px-2.5 text-[10.5px] sm:text-[11px] font-bold border transition-colors cursor-pointer focus:outline-none focus:border-amber-500 whitespace-nowrap truncate ${
-                selectedPriceRange !== 'All'
-                  ? 'bg-amber-50 border-amber-400 text-amber-900'
-                  : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
-              }`}
-            >
-              {PRICE_RANGE_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-
-            {/* Owners Filter */}
-            <select
-              aria-label="Filter by number of owners"
-              value={selectedOwner}
-              onChange={(e) => setSelectedOwner(e.target.value)}
-              className={`w-full sm:w-auto h-8 rounded-xl px-2.5 text-[10.5px] sm:text-[11px] font-bold border transition-colors cursor-pointer focus:outline-none focus:border-amber-500 whitespace-nowrap truncate ${
-                selectedOwner !== 'All'
-                  ? 'bg-amber-50 border-amber-400 text-amber-900'
-                  : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
-              }`}
-            >
-              <option value="All">Owners: All</option>
-              {availableOwners.map((own) => (
-                <option key={own} value={own}>
-                  {own}
-                </option>
-              ))}
-            </select>
-
-            {/* Year Filter */}
-            <select
-              aria-label="Filter by year"
-              value={selectedYear}
-              onChange={(e) => setSelectedYear(e.target.value)}
-              className={`w-full sm:w-auto h-8 rounded-xl px-2.5 text-[10.5px] sm:text-[11px] font-bold border transition-colors cursor-pointer focus:outline-none focus:border-amber-500 whitespace-nowrap truncate ${
-                selectedYear !== 'All'
-                  ? 'bg-amber-50 border-amber-400 text-amber-900'
-                  : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
-              }`}
-            >
-              <option value="All">Year: All</option>
-              {availableYears.map((yr) => (
-                <option key={yr} value={String(yr)}>
-                  {yr}
-                </option>
-              ))}
-            </select>
-
-            {/* Sort Selector */}
-            <div className="relative sm:ml-auto">
-              <ArrowUpDown className={`w-3 h-3 pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 ${sortBy !== 'default' ? 'text-amber-700' : 'text-slate-400'}`} />
-              <select
-                aria-label="Sort inventory"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className={`w-full sm:w-auto h-8 rounded-xl pl-6 pr-2.5 text-[10.5px] sm:text-[11px] font-bold border transition-colors cursor-pointer focus:outline-none focus:border-amber-500 whitespace-nowrap truncate ${
-                  sortBy !== 'default'
-                    ? 'bg-amber-50 border-amber-400 text-amber-900'
-                    : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
+            <div className="flex items-center space-x-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowFiltersPanel(!showFiltersPanel)}
+                className={`px-2 py-1 rounded-full text-[11px] font-bold flex items-center space-x-1 cursor-pointer transition-all border shrink-0 ${
+                  showFiltersPanel || priceFrom !== '' || priceTo !== '' || yearFrom !== '' || yearTo !== '' || selectedOwners.length > 0 || sortBy !== 'default'
+                    ? 'bg-amber-50 text-amber-800 border-amber-300'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
                 }`}
               >
-                <option value="default">Sort: Featured</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="year-desc">Year: Newest First</option>
-                <option value="year-asc">Year: Oldest First</option>
-                <option value="mileage-asc">Mileage: Lowest First</option>
-              </select>
+                <SlidersHorizontal className="w-3 h-3" />
+                <span>Filters</span>
+              </button>
+
+              {/* 1-on-1 Toggle Switch (Shortened label) */}
+              <button
+                type="button"
+                onClick={() => setOnlyVideoCallable(!onlyVideoCallable)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center space-x-1 cursor-pointer transition-all border shrink-0 ${
+                  onlyVideoCallable 
+                    ? 'bg-amber-500 text-white border-amber-600 shadow-2xs' 
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                <Video className="w-3 h-3" />
+                <span>1-on-1</span>
+              </button>
             </div>
           </div>
+
+          {/* ATTRIBUTE FILTERS (Price From-To, Year From-To, Multi-Select Owners Checkboxes) & SORT BAR */}
+          {showFiltersPanel && (
+            <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl p-2.5 space-y-2 shadow-2xs">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
+                {/* Price From - To */}
+                <div className="md:col-span-5 space-y-1">
+                  <span className="block text-[9.5px] font-black uppercase tracking-wider text-slate-500">
+                    Price Range (From – To)
+                  </span>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <select
+                      aria-label="Price from"
+                      value={priceFrom}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setPriceFrom(val);
+                        if (val !== '' && priceTo !== '' && Number(val) > Number(priceTo)) {
+                          setPriceTo('');
+                        }
+                      }}
+                      className={`w-full h-8 rounded-lg px-2 text-[10.5px] font-bold border transition-colors cursor-pointer focus:outline-none focus:border-amber-500 ${
+                        priceFrom !== ''
+                          ? 'bg-amber-50 border-amber-400 text-amber-900'
+                          : 'bg-white border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      <option value="">From: Min</option>
+                      {PRICE_MILESTONES.map((opt) => (
+                        <option key={`pmin-${opt.value}`} value={String(opt.value)}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Price to"
+                      value={priceTo}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setPriceTo(val);
+                        if (val !== '' && priceFrom !== '' && Number(val) < Number(priceFrom)) {
+                          setPriceFrom('');
+                        }
+                      }}
+                      className={`w-full h-8 rounded-lg px-2 text-[10.5px] font-bold border transition-colors cursor-pointer focus:outline-none focus:border-amber-500 ${
+                        priceTo !== ''
+                          ? 'bg-amber-50 border-amber-400 text-amber-900'
+                          : 'bg-white border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      <option value="">To: Max</option>
+                      {PRICE_MILESTONES.map((opt) => (
+                        <option key={`pmax-${opt.value}`} value={String(opt.value)}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Year From - To */}
+                <div className="md:col-span-4 space-y-1">
+                  <span className="block text-[9.5px] font-black uppercase tracking-wider text-slate-500">
+                    Model Year (From – To)
+                  </span>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <select
+                      aria-label="Year from"
+                      value={yearFrom}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setYearFrom(val);
+                        if (val !== '' && yearTo !== '' && Number(val) > Number(yearTo)) {
+                          setYearTo('');
+                        }
+                      }}
+                      className={`w-full h-8 rounded-lg px-2 text-[10.5px] font-bold border transition-colors cursor-pointer focus:outline-none focus:border-amber-500 ${
+                        yearFrom !== ''
+                          ? 'bg-amber-50 border-amber-400 text-amber-900'
+                          : 'bg-white border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      <option value="">From: Any</option>
+                      {availableYears.map((yr) => (
+                        <option key={`ymin-${yr}`} value={String(yr)}>
+                          {yr}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Year to"
+                      value={yearTo}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setYearTo(val);
+                        if (val !== '' && yearFrom !== '' && Number(val) < Number(yearFrom)) {
+                          setYearFrom('');
+                        }
+                      }}
+                      className={`w-full h-8 rounded-lg px-2 text-[10.5px] font-bold border transition-colors cursor-pointer focus:outline-none focus:border-amber-500 ${
+                        yearTo !== ''
+                          ? 'bg-amber-50 border-amber-400 text-amber-900'
+                          : 'bg-white border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      <option value="">To: Any</option>
+                      {[...availableYears].reverse().map((yr) => (
+                        <option key={`ymax-${yr}`} value={String(yr)}>
+                          {yr}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* Sort Selector */}
+                <div className="md:col-span-3 space-y-1">
+                  <span className="block text-[9.5px] font-black uppercase tracking-wider text-slate-500">
+                    Sort By
+                  </span>
+                  <div className="relative">
+                    <ArrowUpDown className={`w-3 h-3 pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 ${sortBy !== 'default' ? 'text-amber-700' : 'text-slate-400'}`} />
+                    <select
+                      aria-label="Sort inventory"
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value)}
+                      className={`w-full h-8 rounded-lg pl-6 pr-2 text-[10.5px] font-bold border transition-colors cursor-pointer focus:outline-none focus:border-amber-500 ${
+                        sortBy !== 'default'
+                          ? 'bg-amber-50 border-amber-400 text-amber-900'
+                          : 'bg-white border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      <option value="default">Featured</option>
+                      <option value="price-asc">Price: Low to High</option>
+                      <option value="price-desc">Price: High to Low</option>
+                      <option value="year-desc">Year: Newest First</option>
+                      <option value="year-asc">Year: Oldest First</option>
+                      <option value="mileage-asc">Mileage: Lowest First</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Multi-Select Ownership Checkboxes */}
+              <div className="pt-1.5 border-t border-slate-200/70 flex flex-wrap items-center gap-1.5">
+                <span className="text-[9.5px] font-black uppercase tracking-wider text-slate-500 mr-1">
+                  Owners:
+                </span>
+                {availableOwners.map((own) => {
+                  const checked = selectedOwners.includes(own);
+                  const ownCount = cars.filter(c => getCarOwnerLabel(c) === own).length;
+                  return (
+                    <label
+                      key={own}
+                      className={`inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg border text-[10.5px] font-bold cursor-pointer select-none transition-all ${
+                        checked
+                          ? 'bg-amber-50 border-amber-400 text-amber-900 shadow-2xs'
+                          : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleOwnerOption(own)}
+                        className="w-3.5 h-3.5 rounded accent-amber-600 cursor-pointer"
+                      />
+                      <span>{own}</span>
+                      <span className={`text-[9.5px] ${checked ? 'text-amber-700' : 'text-slate-400'}`}>
+                        ({ownCount})
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* ======================================================== */}
           {/* PRODUCT LIST: 2 PRODUCTS IN A ROW (grid-cols-2) */}
