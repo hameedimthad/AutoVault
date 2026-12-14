@@ -1375,17 +1375,88 @@ function formatINR(val) {
 
 // REST APIs
 const SERVER_STARTED_AT = new Date().toISOString();
+const SERVER_BOOT_MTIME = (() => {
+  try {
+    return fs.statSync(__filename).mtimeMs;
+  } catch {
+    return Date.now();
+  }
+})();
+
+const isCodeStaleOnDisk = () => {
+  try {
+    return fs.statSync(__filename).mtimeMs > SERVER_BOOT_MTIME + 1500;
+  } catch {
+    return false;
+  }
+};
+
+const isManagedHostProcess = () => {
+  try {
+    return Boolean(
+      process.env.PASSENGER_APP_ENV ||
+      process.env.IN_PASSENGER ||
+      process.env.LSNODE_PID ||
+      process.env.PM2_HOME ||
+      (process.platform === 'linux' && (
+        fs.existsSync('/usr/local/cpanel') ||
+        /lsnode|litespeed|passenger|alt-nodejs|cloudlinux/i.test(`${process.execPath} ${JSON.stringify(process.env)}`)
+      ))
+    );
+  } catch {
+    return false;
+  }
+};
+
 app.get('/api/health', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   res.json({
     status: 'ok',
     service: 'AutoVault Core API & Signaling Server',
     version: '2.0.0',
-    buildTag: '2026-12-14-v4',
+    buildTag: '2026-12-15-v5',
     startedAt: SERVER_STARTED_AT,
     uptimeSeconds: Math.round(process.uptime()),
+    codeUpdatedOnDisk: isCodeStaleOnDisk(),
+    canSelfRestart: isManagedHostProcess(),
     currency: 'INR',
     time: new Date()
   });
+});
+
+app.post('/api/system/restart', (req, res) => {
+  const managed = isManagedHostProcess();
+  try {
+    const restartFile = path.join(__dirname, '..', 'tmp', 'restart.txt');
+    const restartDir = path.dirname(restartFile);
+    if (!fs.existsSync(restartDir)) fs.mkdirSync(restartDir, { recursive: true });
+    fs.writeFileSync(restartFile, new Date().toISOString() + '\n');
+  } catch (err) {
+    console.warn('Could not touch tmp/restart.txt:', err.message);
+  }
+
+  try {
+    if (typeof db.checkpoint === 'function') db.checkpoint();
+  } catch {}
+
+  res.json({
+    success: true,
+    restarting: managed,
+    managed,
+    previousStartedAt: SERVER_STARTED_AT,
+    message: managed
+      ? 'Restarting live Node.js worker now...'
+      : 'Local standalone process detected — restart npm start to reload backend code.'
+  });
+
+  if (managed) {
+    setTimeout(() => {
+      try { io.close(); } catch {}
+      try { db.db?.close?.(); } catch {}
+      try { server.close(() => process.exit(0)); } catch {}
+      setTimeout(() => process.exit(0), 500);
+    }, 150);
+  }
 });
 
 app.get('/api/cars', (req, res) => {
@@ -3463,7 +3534,16 @@ app.get('/api/settings', (req, res) => {
       sanitizedSettings[key] = sanitizedSettings[key].replace(/https?:\/\/[^/]+:5001/g, currentOrigin);
     }
   });
-  res.json({ success: true, data: sanitizedSettings });
+  res.json({
+    success: true,
+    data: sanitizedSettings,
+    meta: {
+      codeUpdatedOnDisk: isCodeStaleOnDisk(),
+      canSelfRestart: isManagedHostProcess(),
+      buildTag: '2026-12-15-v5',
+      startedAt: SERVER_STARTED_AT
+    }
+  });
 });
 
 app.put('/api/settings', (req, res) => {
@@ -3508,6 +3588,25 @@ app.put('/api/settings', (req, res) => {
   if (req.body.enableCustomerLogin !== undefined) platformSettings.enableCustomerLogin = Boolean(req.body.enableCustomerLogin);
   if (req.body.onlineListingFeeEnabled !== undefined) platformSettings.onlineListingFeeEnabled = Boolean(req.body.onlineListingFeeEnabled);
   if (req.body.onlineListingPerks !== undefined && Array.isArray(req.body.onlineListingPerks)) platformSettings.onlineListingPerks = req.body.onlineListingPerks;
+
+  // Forward-compatible persistence for any new primitive/array settings keys added in Admin UI
+  const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype', 'updatedAt']);
+  Object.entries(req.body || {}).forEach(([key, val]) => {
+    if (FORBIDDEN_KEYS.has(key) || typeof key !== 'string' || key.length > 80) return;
+    if (val === undefined) return;
+    if (
+      val === null ||
+      typeof val === 'boolean' ||
+      typeof val === 'number' ||
+      typeof val === 'string' ||
+      Array.isArray(val)
+    ) {
+      if (!(key in platformSettings) || typeof platformSettings[key] === typeof val || val === null) {
+        platformSettings[key] = val;
+      }
+    }
+  });
+
   platformSettings.updatedAt = new Date().toISOString();
 
   // Persist to SQLite

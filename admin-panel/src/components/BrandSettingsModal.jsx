@@ -30,7 +30,8 @@ import {
   Download,
   FileSpreadsheet,
   Tag,
-  Search
+  Search,
+  RefreshCw
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { resolveMediaUrl, API_BASE_URL } from '../utils/format';
@@ -213,6 +214,10 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [staleBackendWarning, setStaleBackendWarning] = useState(false);
+  const [codeUpdatedOnDisk, setCodeUpdatedOnDisk] = useState(false);
+  const [isRestartingServer, setIsRestartingServer] = useState(false);
+  const [restartStatusMsg, setRestartStatusMsg] = useState('');
+  const [pendingPatch, setPendingPatch] = useState(null);
   const [isVaultLogoOpen, setIsVaultLogoOpen] = useState(false);
   const [isVaultHeaderLogoOpen, setIsVaultHeaderLogoOpen] = useState(false);
   const [isVaultFaviconOpen, setIsVaultFaviconOpen] = useState(false);
@@ -299,6 +304,21 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
     setVaultBrandLogos(getStoredVaultItems(VAULT_BRANDS_STORAGE_KEY));
     setVaultBodyImages(getStoredVaultItems(VAULT_BODIES_STORAGE_KEY));
   }, [currentSettings]);
+
+  // Check if backend code on disk is newer than running process when modal opens
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    fetch(`${API_BASE_URL}/api/health`, { cache: 'no-store' })
+      .then(r => r.json())
+      .then(h => {
+        if (!cancelled && h?.codeUpdatedOnDisk !== undefined) {
+          setCodeUpdatedOnDisk(Boolean(h.codeUpdatedOnDisk));
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [isOpen]);
 
   // Brands Master State (Pre-seeded so it never flashes empty 0)
   const [brands, setBrands] = useState(DEFAULT_INITIAL_BRANDS);
@@ -798,9 +818,13 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
       if (data.success && data.data) {
         const missingKeys = Object.keys(patch).some(k => data.data[k] === undefined);
         if (missingKeys) {
+          setPendingPatch(patch);
           setStaleBackendWarning(true);
+          setRestartStatusMsg('');
         } else {
+          setPendingPatch(null);
           setStaleBackendWarning(false);
+          setCodeUpdatedOnDisk(Boolean(data?.meta?.codeUpdatedOnDisk));
           if (onSettingsUpdated) onSettingsUpdated(data.data);
         }
       }
@@ -809,52 +833,120 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
     }
   };
 
+  const handleRestartLiveServer = async () => {
+    setIsRestartingServer(true);
+    setRestartStatusMsg('Restarting Node.js worker...');
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/system/restart`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (res.status === 404) {
+        setRestartStatusMsg('The currently running server process is from an older build (before 1-click auto-restart). Run one manual Restart in cPanel → Setup Node.js App; future restarts will work in 1 click here.');
+        return;
+      }
+      const data = await res.json();
+      if (!data.success) {
+        setRestartStatusMsg(data.message || 'Could not trigger server restart.');
+        return;
+      }
+      if (!data.restarting) {
+        setRestartStatusMsg(data.message || 'Local server detected — restart npm start in your terminal.');
+        return;
+      }
+
+      const prevStartedAt = data.previousStartedAt;
+      let restarted = false;
+      for (let i = 0; i < 25; i++) {
+        await new Promise(r => setTimeout(r, 450));
+        try {
+          const hRes = await fetch(`${API_BASE_URL}/api/health`, { cache: 'no-store' });
+          if (hRes.ok) {
+            const hData = await hRes.json();
+            if (hData.startedAt && hData.startedAt !== prevStartedAt) {
+              restarted = true;
+              setCodeUpdatedOnDisk(Boolean(hData.codeUpdatedOnDisk));
+              break;
+            }
+          }
+        } catch {}
+      }
+
+      if (restarted) {
+        setStaleBackendWarning(false);
+        setRestartStatusMsg('Live server restarted!');
+        if (pendingPatch) {
+          await saveSettingPatch(pendingPatch);
+        } else {
+          const sRes = await fetch(`${API_BASE_URL}/api/settings`, { cache: 'no-store' });
+          const sData = await sRes.json().catch(() => null);
+          if (sData?.success && sData.data && onSettingsUpdated) {
+            onSettingsUpdated(sData.data);
+          }
+        }
+        setTimeout(() => setRestartStatusMsg(''), 3000);
+      } else {
+        setRestartStatusMsg('Restart requested — reload this page in a few seconds.');
+      }
+    } catch (err) {
+      setRestartStatusMsg('Restart signal sent — waiting for server to come back online. Refresh in a moment.');
+    } finally {
+      setIsRestartingServer(false);
+    }
+  };
+
   // Save App Platform Logo & Tagline
   const handleSaveAppBrand = async (e) => {
     e.preventDefault();
     setIsSaving(true);
+    const fullPayload = {
+      brandName,
+      logoUrl: logoUrl.trim() ? logoUrl.trim() : null,
+      headerLogoUrl: headerLogoUrl.trim() ? headerLogoUrl.trim() : null,
+      tagline,
+      siteTitle: siteTitle.trim() || `${brandName} • Curated Luxury Fleet`,
+      adminSiteTitle: adminSiteTitle.trim() || `${brandName} Concierge & Admin Studio`,
+      siteDescription: siteDescription.trim(),
+      faviconUrl: faviconUrl.trim() ? faviconUrl.trim() : null,
+      conciergePhone: conciergePhone.trim(),
+      conciergeWhatsApp: conciergeWhatsApp.trim(),
+      enableDoorstepService: Boolean(enableDoorstepService),
+      enableOnlineSales: Boolean(enableOnlineSales),
+      enableInspectionReport: Boolean(enableInspectionReport),
+      enableEmiCalculator: Boolean(enableEmiCalculator),
+      enableServiceSuite: Boolean(enableServiceSuite),
+      enableExchange: Boolean(enableExchange),
+      enableCustomerLogin: Boolean(enableCustomerLogin),
+      demoAuthMode: Boolean(demoAuthMode),
+      splashBadge: splashBadge.trim(),
+      splashTitle: splashTitle.trim() || brandName,
+      splashSubtitle: splashSubtitle.trim() || tagline,
+      splashWelcomeText: splashWelcomeText.trim(),
+      splashImageUrl: splashImageUrl.trim() ? splashImageUrl.trim() : null,
+      splashMode,
+      splashHideText: Boolean(splashHideText)
+    };
     try {
       const res = await fetch(`${API_BASE_URL}/api/settings`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          brandName,
-          logoUrl: logoUrl.trim() ? logoUrl.trim() : null,
-          headerLogoUrl: headerLogoUrl.trim() ? headerLogoUrl.trim() : null,
-          tagline,
-          siteTitle: siteTitle.trim() || `${brandName} • Curated Luxury Fleet`,
-          adminSiteTitle: adminSiteTitle.trim() || `${brandName} Concierge & Admin Studio`,
-          siteDescription: siteDescription.trim(),
-          faviconUrl: faviconUrl.trim() ? faviconUrl.trim() : null,
-          conciergePhone: conciergePhone.trim(),
-          conciergeWhatsApp: conciergeWhatsApp.trim(),
-          enableDoorstepService: Boolean(enableDoorstepService),
-          enableOnlineSales: Boolean(enableOnlineSales),
-          enableInspectionReport: Boolean(enableInspectionReport),
-          enableEmiCalculator: Boolean(enableEmiCalculator),
-          enableServiceSuite: Boolean(enableServiceSuite),
-          enableExchange: Boolean(enableExchange),
-          enableCustomerLogin: Boolean(enableCustomerLogin),
-          demoAuthMode: Boolean(demoAuthMode),
-          splashBadge: splashBadge.trim(),
-          splashTitle: splashTitle.trim() || brandName,
-          splashSubtitle: splashSubtitle.trim() || tagline,
-          splashWelcomeText: splashWelcomeText.trim(),
-          splashImageUrl: splashImageUrl.trim() ? splashImageUrl.trim() : null,
-          splashMode,
-          splashHideText: Boolean(splashHideText)
-        })
+        body: JSON.stringify(fullPayload)
       });
       const data = await res.json();
       if (data.success) {
-        const missingNewFields = data.data?.enableServiceSuite === undefined || data.data?.enableExchange === undefined;
+        const toggleKeys = ['enableServiceSuite', 'enableExchange', 'enableCustomerLogin', 'enableInspectionReport', 'enableEmiCalculator'];
+        const missingNewFields = toggleKeys.some(k => data.data?.[k] === undefined);
         setStaleBackendWarning(Boolean(missingNewFields));
         if (!missingNewFields) {
+          setPendingPatch(null);
           setSaveSuccess(true);
           if (onSettingsUpdated) onSettingsUpdated(data.data);
           setTimeout(() => setSaveSuccess(false), 1500);
-        } else if (onSettingsUpdated && data.data) {
-          onSettingsUpdated(data.data);
+        } else {
+          setPendingPatch(fullPayload);
+          if (onSettingsUpdated && data.data) {
+            onSettingsUpdated(data.data);
+          }
         }
       }
     } catch (err) {
@@ -3270,12 +3362,32 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                     </div>
                   </div>
 
-                  {staleBackendWarning && (
-                    <div className="p-3 rounded-xl bg-red-50 border border-red-300 text-red-900 text-[11px] font-bold flex items-start space-x-2">
-                      <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-                      <span>
-                        Node.js backend needs a Restart in cPanel → Setup Node.js App before these new toggles can be saved on the live server.
-                      </span>
+                  {(staleBackendWarning || codeUpdatedOnDisk) && (
+                    <div className="p-3 rounded-xl bg-red-50 border border-red-300 text-red-900 text-[11px] font-bold flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div className="flex items-start space-x-2">
+                        <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                        <div className="space-y-1">
+                          <p>
+                            {staleBackendWarning
+                              ? 'Live server is still running an older Node.js process from before your last Git pull, so the new toggle was not saved yet.'
+                              : 'Updated server code was pulled to disk, but the live Node.js process has not reloaded yet.'}
+                          </p>
+                          {restartStatusMsg && (
+                            <p className="text-[10px] font-semibold text-red-700">
+                              {restartStatusMsg}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={isRestartingServer}
+                        onClick={handleRestartLiveServer}
+                        className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white text-[10px] font-extrabold uppercase tracking-wider flex items-center justify-center space-x-1.5 shrink-0 cursor-pointer transition-colors"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${isRestartingServer ? 'animate-spin' : ''}`} />
+                        <span>{isRestartingServer ? 'Restarting...' : 'Restart Server Now'}</span>
+                      </button>
                     </div>
                   )}
 
