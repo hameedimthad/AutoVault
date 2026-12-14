@@ -12,7 +12,6 @@ import {
   Flame,
   Camera,
   Upload,
-  Film,
   FileText,
   Calendar,
   MapPin,
@@ -224,16 +223,6 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
 
   const [newImageUrl, setNewImageUrl] = useState('');
   const [newFeatureText, setNewFeatureText] = useState('');
-  const [isVaultGalleryOpen, setIsVaultGalleryOpen] = useState(false);
-
-  const VAULT_VEHICLE_PHOTOS = [
-    { label: 'Studio Front 3/4', url: 'https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=1200&q=80' },
-    { label: 'Aero Rear Profile', url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80' },
-    { label: 'Cockpit & Alcantara', url: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80' },
-    { label: 'Aggressive Front Fascia', url: 'https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?auto=format&fit=crop&w=1200&q=80' },
-    { label: 'Exotic Side Silhouette', url: 'https://images.unsplash.com/photo-1592198084033-aade902d1aae?auto=format&fit=crop&w=1200&q=80' },
-    { label: 'Forged Wheel & Brakes', url: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80' }
-  ];
 
   // If carToEdit is provided, pre-fill EVERYTHING for editing; otherwise RESET to empty boxes!
   useEffect(() => {
@@ -1521,7 +1510,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                 />
 
                 {/* Direct Action Buttons for Phone / Device */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {/* Option A: Direct Camera Studio (Sound Toggle + Video Filters) */}
                   <button
                     type="button"
@@ -1545,18 +1534,6 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                   >
                     <Upload className="w-5 h-5 text-blue-600 shrink-0" />
                     <span className="whitespace-nowrap">Upload Video from Device</span>
-                  </button>
-
-                  {/* Option C: Select from Supercar Vault */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFormData(prev => ({ ...prev, videoUrl: 'https://www.w3schools.com/html/mov_bbb.mp4' }));
-                    }}
-                    className="w-full py-3.5 px-4 rounded-xl bg-white border border-slate-300 hover:border-amber-400 flex items-center justify-center space-x-2.5 text-sm font-bold text-amber-800 shadow-2xs transition-all cursor-pointer hover:bg-amber-50"
-                  >
-                    <Film className="w-5 h-5 text-amber-600 shrink-0" />
-                    <span className="whitespace-nowrap">AutoVault Sample Clip</span>
                   </button>
                 </div>
 
@@ -1657,54 +1634,6 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                     <Upload className="w-5 h-5 text-blue-600 shrink-0" />
                     <span className="whitespace-nowrap">Upload Photos from Device</span>
                   </button>
-                </div>
-
-                {/* Vault Media Gallery Picker */}
-                <div className="pt-1 space-y-2">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/90">
-                    <div className="flex items-start sm:items-center space-x-2.5">
-                      <Sparkles className="w-5 h-5 text-amber-700 shrink-0 mt-0.5 sm:mt-0" />
-                      <div>
-                        <p className="text-sm font-bold text-amber-950">Vault Curated HD Asset Gallery</p>
-                        <p className="text-xs text-amber-800 leading-relaxed">Add studio-grade luxury vehicle photos directly from the Vault</p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsVaultGalleryOpen(!isVaultGalleryOpen)}
-                      className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold uppercase tracking-wider cursor-pointer shadow-xs transition-colors whitespace-nowrap"
-                    >
-                      {isVaultGalleryOpen ? 'Hide Vault' : 'Open Vault Gallery'}
-                    </button>
-                  </div>
-
-                  {isVaultGalleryOpen && (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-3 bg-white rounded-xl border border-slate-200">
-                      {VAULT_VEHICLE_PHOTOS.map((vp) => (
-                        <button
-                          key={vp.label}
-                          type="button"
-                          onClick={() => {
-                            if (!formData.images.includes(vp.url)) {
-                              setFormData(prev => ({ ...prev, images: [...prev.images, vp.url] }));
-                            }
-                          }}
-                          className={`relative group rounded-xl overflow-hidden border aspect-video transition-all cursor-pointer ${
-                            formData.images.includes(vp.url)
-                              ? 'border-emerald-500 ring-2 ring-emerald-500/30'
-                              : 'border-slate-200 hover:border-amber-400'
-                          }`}
-                        >
-                          <img src={vp.url} alt={vp.label} className="w-full h-full object-cover" />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-2">
-                            <span className="text-xs font-bold text-white truncate w-full text-left">
-                              {formData.images.includes(vp.url) ? '✓ Added' : `+ ${vp.label}`}
-                            </span>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  )}
                 </div>
 
                 {/* Photo Previews Grid */}
