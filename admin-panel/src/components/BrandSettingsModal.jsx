@@ -2220,249 +2220,6 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                       )}
                     </div>
                   </div>
-
-                  {/* Card 2: Concierge Routing & Mobile Services */}
-                  <div className="space-y-3.5 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs min-w-0">
-                    <div className="flex items-center space-x-2 pb-2 border-b border-slate-100">
-                      <Phone className="w-4 h-4 text-amber-600" />
-                      <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider font-cinzel">
-                        Concierge Routing & Mobile Services
-                      </h4>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-amber-50/70 border border-amber-200/80">
-                      <div>
-                        <label className="block text-[10px] font-bold text-amber-900 uppercase tracking-wider mb-1">
-                          Concierge Calling Phone *
-                        </label>
-                        <input
-                          type="text"
-                          value={conciergePhone}
-                          onChange={(e) => setConciergePhone(e.target.value)}
-                          placeholder="+91 98201 44820"
-                          className="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900 font-bold focus:outline-none focus:border-amber-500 shadow-2xs"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[10px] font-bold text-emerald-900 uppercase tracking-wider mb-1">
-                          Concierge WhatsApp Number *
-                        </label>
-                        <input
-                          type="text"
-                          value={conciergeWhatsApp}
-                          onChange={(e) => setConciergeWhatsApp(e.target.value)}
-                          placeholder="+91 98201 44820"
-                          className="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900 font-bold focus:outline-none focus:border-amber-500 shadow-2xs"
-                        />
-                      </div>
-                    </div>
-
-                    {/* VIP Doorstep Mobile Van Service Option */}
-                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between hover:border-amber-200 transition-colors">
-                      <div className="space-y-0.5 pr-2">
-                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5">
-                          <Truck className="w-3.5 h-3.5 text-amber-600" />
-                          <span>Doorstep Mobile Van Service</span>
-                        </span>
-                        <p className="text-[10px] text-slate-500 font-medium">
-                          Allow customers to select VIP Doorstep Concierge Van at their residence.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setEnableDoorstepService(!enableDoorstepService)}
-                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
-                          enableDoorstepService
-                            ? 'bg-emerald-600 text-white shadow-xs'
-                            : 'bg-slate-200 text-slate-600'
-                        }`}
-                      >
-                        <span>{enableDoorstepService ? 'Enabled' : 'Disabled'}</span>
-                      </button>
-                    </div>
-
-                    {/* Direct Online Vehicle Marketplace Provision */}
-                    <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-200 flex items-center justify-between hover:border-blue-300 transition-colors">
-                      <div className="space-y-0.5 pr-2">
-                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5">
-                          <Car className="w-3.5 h-3.5 text-blue-600" />
-                          <span>Direct Online Vehicle Marketplace</span>
-                        </span>
-                        <p className="text-[10px] text-slate-500 font-medium">
-                          Allow customers to submit direct owner listings and display the Online Marketplace tab.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setEnableOnlineSales(!enableOnlineSales)}
-                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
-                          enableOnlineSales
-                            ? 'bg-blue-600 text-white shadow-xs'
-                            : 'bg-slate-200 text-slate-600'
-                        }`}
-                      >
-                        <span>{enableOnlineSales ? 'Enabled' : 'Disabled'}</span>
-                      </button>
-                    </div>
-
-                    {/* Razorpay Gateway Quick Config */}
-                    <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-200 flex items-center justify-between hover:border-amber-300 transition-colors">
-                      <div className="space-y-0.5 pr-2">
-                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5">
-                          <CreditCard className="w-3.5 h-3.5 text-amber-600" />
-                          <span>Razorpay Payment Gateway</span>
-                        </span>
-                        <p className="text-[10px] text-slate-500 font-medium">
-                          Configure Key ID, Secret & online listing charges (₹{currentSettings?.onlineListingFee || 2999} / {currentSettings?.onlineListingDurationDays || 30} Days).
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setIsRazorpayModalOpen(true)}
-                        className="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-900 text-amber-400 hover:bg-slate-800 transition-all cursor-pointer shrink-0 border border-amber-400/30"
-                      >
-                        <span>Configure</span>
-                      </button>
-                    </div>
-
-                    {/* 150-Point Inspection Report Provision */}
-                    <div className="p-3 rounded-xl bg-emerald-50/50 border border-emerald-200 flex items-center justify-between hover:border-emerald-300 transition-colors">
-                      <div className="space-y-0.5 pr-2">
-                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5">
-                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                          <span>150-Point Inspection Report Tab</span>
-                        </span>
-                        <p className="text-[10px] text-slate-500 font-medium">
-                          Show or hide the 150-Pt Report tab on vehicle detail screens.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setEnableInspectionReport(!enableInspectionReport)}
-                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
-                          enableInspectionReport
-                            ? 'bg-emerald-600 text-white shadow-xs'
-                            : 'bg-slate-200 text-slate-600'
-                        }`}
-                      >
-                        <span>{enableInspectionReport ? 'Enabled' : 'Disabled'}</span>
-                      </button>
-                    </div>
-
-                    {/* EMI Calculator Provision */}
-                    <div className="p-3 rounded-xl bg-amber-50/50 border border-amber-200 flex items-center justify-between hover:border-amber-300 transition-colors">
-                      <div className="space-y-0.5 pr-2">
-                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5">
-                          <CreditCard className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                          <span>EMI Finance Calculator Tab</span>
-                        </span>
-                        <p className="text-[10px] text-slate-500 font-medium">
-                          Show or hide the EMI Calculator tab (if both tabs are hidden, specs display directly).
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setEnableEmiCalculator(!enableEmiCalculator)}
-                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
-                          enableEmiCalculator
-                            ? 'bg-amber-600 text-white shadow-xs'
-                            : 'bg-slate-200 text-slate-600'
-                        }`}
-                      >
-                        <span>{enableEmiCalculator ? 'Enabled' : 'Disabled'}</span>
-                      </button>
-                    </div>
-
-                    {/* Service & Detailing Suite Provision */}
-                    <div className="p-3 rounded-xl bg-cyan-50/50 border border-cyan-200 flex items-center justify-between hover:border-cyan-300 transition-colors">
-                      <div className="space-y-0.5 pr-2">
-                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5">
-                          <Sparkles className="w-3.5 h-3.5 text-cyan-600 shrink-0" />
-                          <span>Service & Detailing Suite Tab</span>
-                        </span>
-                        <p className="text-[10px] text-slate-500 font-medium">
-                          Show or hide the Service (Car Wash & Detailing) tab and Care & Spa bookings in the Customer App.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const nextVal = !enableServiceSuite;
-                          setEnableServiceSuite(nextVal);
-                          saveSettingPatch({ enableServiceSuite: nextVal });
-                        }}
-                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
-                          enableServiceSuite
-                            ? 'bg-cyan-600 text-white shadow-xs'
-                            : 'bg-slate-200 text-slate-600'
-                        }`}
-                      >
-                        <span>{enableServiceSuite ? 'Enabled' : 'Disabled'}</span>
-                      </button>
-                    </div>
-
-                    {/* Vehicle Exchange / Trade-In Provision */}
-                    <div className="p-3 rounded-xl bg-purple-50/50 border border-purple-200 flex items-center justify-between hover:border-purple-300 transition-colors">
-                      <div className="space-y-0.5 pr-2">
-                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5">
-                          <Car className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                          <span>Vehicle Exchange / Trade-In</span>
-                        </span>
-                        <p className="text-[10px] text-slate-500 font-medium">
-                          Show or hide Exchange / Trade-In options in the Customer App's Sell & Profile screens.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const nextVal = !enableExchange;
-                          setEnableExchange(nextVal);
-                          saveSettingPatch({ enableExchange: nextVal });
-                        }}
-                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
-                          enableExchange
-                            ? 'bg-purple-600 text-white shadow-xs'
-                            : 'bg-slate-200 text-slate-600'
-                        }`}
-                      >
-                        <span>{enableExchange ? 'Enabled' : 'Disabled'}</span>
-                      </button>
-                    </div>
-
-                    {staleBackendWarning && (
-                      <div className="p-3 rounded-xl bg-red-50 border border-red-300 text-red-900 text-[11px] font-bold flex items-start space-x-2">
-                        <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-                        <span>
-                          Node.js backend needs a Restart in cPanel → Setup Node.js App before these new toggles can be saved on the live server.
-                        </span>
-                      </div>
-                    )}
-
-                    {/* Customer App Quick Demo Mode */}
-                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between hover:border-amber-200 transition-colors">
-                      <div className="space-y-0.5 pr-2">
-                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5">
-                          <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                          <span>Customer App Quick Demo Mode</span>
-                        </span>
-                        <p className="text-[10px] text-slate-500 font-medium">
-                          Enable 1-click test sign-in & bypass carrier SMS in Customer Mobile App.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setDemoAuthMode(!demoAuthMode)}
-                        className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
-                          demoAuthMode
-                            ? 'bg-amber-600 text-white shadow-xs'
-                            : 'bg-slate-200 text-slate-600'
-                        }`}
-                      >
-                        <span>{demoAuthMode ? 'Demo Active' : 'Live Carrier'}</span>
-                      </button>
-                    </div>
-                  </div>
                 </div>
 
                 {/* Column 2: Mobile App Splash Screen Provisioning & Live Preview */}
@@ -2834,7 +2591,253 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                   </div>
                 </div>
               </div>
-            </div>
+
+                {/* Full-Width Section: Concierge Routing & App Feature Provisions (3 Cards Per Row) */}
+                <div className="lg:col-span-2 space-y-4 bg-white p-3.5 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs min-w-0">
+                  <div className="flex items-center space-x-2 pb-2 border-b border-slate-100">
+                    <Phone className="w-4 h-4 text-amber-600" />
+                    <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider font-cinzel">
+                      Concierge Routing & Mobile Services
+                    </h4>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                    <div>
+                      <label className="block text-[10px] font-bold text-amber-900 uppercase tracking-wider mb-1">
+                        Concierge Calling Phone *
+                      </label>
+                      <input
+                        type="text"
+                        value={conciergePhone}
+                        onChange={(e) => setConciergePhone(e.target.value)}
+                        placeholder="+91 98201 44820"
+                        className="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900 font-bold focus:outline-none focus:border-amber-500 shadow-2xs"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-bold text-emerald-900 uppercase tracking-wider mb-1">
+                        Concierge WhatsApp Number *
+                      </label>
+                      <input
+                        type="text"
+                        value={conciergeWhatsApp}
+                        onChange={(e) => setConciergeWhatsApp(e.target.value)}
+                        placeholder="+91 98201 44820"
+                        className="w-full bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900 font-bold focus:outline-none focus:border-amber-500 shadow-2xs"
+                      />
+                    </div>
+                  </div>
+
+                  {staleBackendWarning && (
+                    <div className="p-3 rounded-xl bg-red-50 border border-red-300 text-red-900 text-[11px] font-bold flex items-start space-x-2">
+                      <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                      <span>
+                        Node.js backend needs a Restart in cPanel → Setup Node.js App before these new toggles can be saved on the live server.
+                      </span>
+                    </div>
+                  )}
+
+                  {/* 3-Column Feature Toggles Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {/* 1. VIP Doorstep Mobile Van Service */}
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2.5 hover:border-amber-200 transition-colors">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5 leading-snug">
+                          <Truck className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <span>Doorstep Mobile Van Service</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setEnableDoorstepService(!enableDoorstepService)}
+                          className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
+                            enableDoorstepService
+                              ? 'bg-emerald-600 text-white shadow-xs'
+                              : 'bg-slate-200 text-slate-600'
+                          }`}
+                        >
+                          <span>{enableDoorstepService ? 'Enabled' : 'Disabled'}</span>
+                        </button>
+                      </div>
+                      <p className="text-[10px] text-slate-500 font-medium leading-relaxed">
+                        Allow customers to select VIP Doorstep Concierge Van at their residence.
+                      </p>
+                    </div>
+
+                    {/* 2. Direct Online Vehicle Marketplace */}
+                    <div className="p-3.5 rounded-xl bg-blue-50/60 border border-blue-200 flex flex-col justify-between gap-2.5 hover:border-blue-300 transition-colors">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5 leading-snug">
+                          <Car className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                          <span>Direct Online Vehicle Marketplace</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setEnableOnlineSales(!enableOnlineSales)}
+                          className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
+                            enableOnlineSales
+                              ? 'bg-blue-600 text-white shadow-xs'
+                              : 'bg-slate-200 text-slate-600'
+                          }`}
+                        >
+                          <span>{enableOnlineSales ? 'Enabled' : 'Disabled'}</span>
+                        </button>
+                      </div>
+                      <p className="text-[10px] text-slate-500 font-medium leading-relaxed">
+                        Allow customers to submit direct owner listings and display the Online Marketplace tab.
+                      </p>
+                    </div>
+
+                    {/* 3. Razorpay Payment Gateway */}
+                    <div className="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 flex flex-col justify-between gap-2.5 hover:border-amber-300 transition-colors">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5 leading-snug">
+                          <CreditCard className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <span>Razorpay Payment Gateway</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setIsRazorpayModalOpen(true)}
+                          className="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-900 text-amber-400 hover:bg-slate-800 transition-all cursor-pointer shrink-0 border border-amber-400/30"
+                        >
+                          <span>Configure</span>
+                        </button>
+                      </div>
+                      <p className="text-[10px] text-slate-500 font-medium leading-relaxed">
+                        Configure Key ID, Secret & online listing charges (₹{currentSettings?.onlineListingFee || 2999} / {currentSettings?.onlineListingDurationDays || 30} Days).
+                      </p>
+                    </div>
+
+                    {/* 4. 150-Point Inspection Report Tab */}
+                    <div className="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200 flex flex-col justify-between gap-2.5 hover:border-emerald-300 transition-colors">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5 leading-snug">
+                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <span>150-Point Inspection Report Tab</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setEnableInspectionReport(!enableInspectionReport)}
+                          className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
+                            enableInspectionReport
+                              ? 'bg-emerald-600 text-white shadow-xs'
+                              : 'bg-slate-200 text-slate-600'
+                          }`}
+                        >
+                          <span>{enableInspectionReport ? 'Enabled' : 'Disabled'}</span>
+                        </button>
+                      </div>
+                      <p className="text-[10px] text-slate-500 font-medium leading-relaxed">
+                        Show or hide the 150-Pt Report tab and inspection scores across the app.
+                      </p>
+                    </div>
+
+                    {/* 5. EMI Finance Calculator Tab */}
+                    <div className="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200 flex flex-col justify-between gap-2.5 hover:border-amber-300 transition-colors">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5 leading-snug">
+                          <CreditCard className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <span>EMI Finance Calculator Tab</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setEnableEmiCalculator(!enableEmiCalculator)}
+                          className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
+                            enableEmiCalculator
+                              ? 'bg-amber-600 text-white shadow-xs'
+                              : 'bg-slate-200 text-slate-600'
+                          }`}
+                        >
+                          <span>{enableEmiCalculator ? 'Enabled' : 'Disabled'}</span>
+                        </button>
+                      </div>
+                      <p className="text-[10px] text-slate-500 font-medium leading-relaxed">
+                        Show or hide the EMI Calculator tab (if both tabs are hidden, specs display directly).
+                      </p>
+                    </div>
+
+                    {/* 6. Service & Detailing Suite Tab */}
+                    <div className="p-3.5 rounded-xl bg-cyan-50/50 border border-cyan-200 flex flex-col justify-between gap-2.5 hover:border-cyan-300 transition-colors">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5 leading-snug">
+                          <Sparkles className="w-3.5 h-3.5 text-cyan-600 shrink-0" />
+                          <span>Service & Detailing Suite Tab</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextVal = !enableServiceSuite;
+                            setEnableServiceSuite(nextVal);
+                            saveSettingPatch({ enableServiceSuite: nextVal });
+                          }}
+                          className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
+                            enableServiceSuite
+                              ? 'bg-cyan-600 text-white shadow-xs'
+                              : 'bg-slate-200 text-slate-600'
+                          }`}
+                        >
+                          <span>{enableServiceSuite ? 'Enabled' : 'Disabled'}</span>
+                        </button>
+                      </div>
+                      <p className="text-[10px] text-slate-500 font-medium leading-relaxed">
+                        Show or hide the Service (Car Wash & Detailing) tab and Care & Spa bookings in the Customer App.
+                      </p>
+                    </div>
+
+                    {/* 7. Vehicle Exchange / Trade-In */}
+                    <div className="p-3.5 rounded-xl bg-purple-50/50 border border-purple-200 flex flex-col justify-between gap-2.5 hover:border-purple-300 transition-colors">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5 leading-snug">
+                          <Car className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                          <span>Vehicle Exchange / Trade-In</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextVal = !enableExchange;
+                            setEnableExchange(nextVal);
+                            saveSettingPatch({ enableExchange: nextVal });
+                          }}
+                          className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
+                            enableExchange
+                              ? 'bg-purple-600 text-white shadow-xs'
+                              : 'bg-slate-200 text-slate-600'
+                          }`}
+                        >
+                          <span>{enableExchange ? 'Enabled' : 'Disabled'}</span>
+                        </button>
+                      </div>
+                      <p className="text-[10px] text-slate-500 font-medium leading-relaxed">
+                        Show or hide Exchange / Trade-In options in the Customer App's Sell & Profile screens.
+                      </p>
+                    </div>
+
+                    {/* 8. Customer App Quick Demo Mode */}
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-2.5 hover:border-amber-200 transition-colors">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-[11px] font-bold text-slate-900 flex items-center space-x-1.5 leading-snug">
+                          <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <span>Customer App Quick Demo Mode</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setDemoAuthMode(!demoAuthMode)}
+                          className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
+                            demoAuthMode
+                              ? 'bg-amber-600 text-white shadow-xs'
+                              : 'bg-slate-200 text-slate-600'
+                          }`}
+                        >
+                          <span>{demoAuthMode ? 'Demo Active' : 'Live Carrier'}</span>
+                        </button>
+                      </div>
+                      <p className="text-[10px] text-slate-500 font-medium leading-relaxed">
+                        Enable 1-click test sign-in & bypass carrier SMS in Customer Mobile App.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
           </form>
           )}
         </div>
