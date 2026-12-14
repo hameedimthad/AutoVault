@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   ChevronLeft, 
   Bookmark, 
@@ -48,6 +48,77 @@ export default function CarDetailScreen({
   const [activeTab, setActiveTab] = useState('specs');
   const [isVideoSchedulerOpen, setIsVideoSchedulerOpen] = useState(false);
   const [isFullScreenMedia, setIsFullScreenMedia] = useState(false);
+  const swipeStartRef = useRef(null);
+  const justSwipedRef = useRef(false);
+
+  const totalImages = car?.images?.length || 0;
+
+  useEffect(() => {
+    setActiveImageIndex(0);
+    setIsPlayingVideo(Boolean(car?.videoUrl));
+  }, [car?.id]);
+
+  const goToNextImage = (e) => {
+    if (e) e.stopPropagation();
+    if (totalImages === 0) return;
+    if (isPlayingVideo) {
+      setIsPlayingVideo(false);
+      setActiveImageIndex(0);
+      return;
+    }
+    if (totalImages <= 1) return;
+    setActiveImageIndex((prev) => (prev < totalImages - 1 ? prev + 1 : 0));
+  };
+
+  const goToPrevImage = (e) => {
+    if (e) e.stopPropagation();
+    if (totalImages === 0) return;
+    if (isPlayingVideo) {
+      setIsPlayingVideo(false);
+      setActiveImageIndex(totalImages - 1);
+      return;
+    }
+    if (totalImages <= 1) return;
+    setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : totalImages - 1));
+  };
+
+  const handleMediaTouchStart = (e) => {
+    if (!e.touches || e.touches.length === 0) return;
+    swipeStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, type: 'touch' };
+  };
+
+  const handleMediaTouchEnd = (e) => {
+    if (!swipeStartRef.current || swipeStartRef.current.type !== 'touch') return;
+    const touch = e.changedTouches?.[0];
+    if (!touch) return;
+    const dx = touch.clientX - swipeStartRef.current.x;
+    const dy = touch.clientY - swipeStartRef.current.y;
+    swipeStartRef.current = null;
+    if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+      justSwipedRef.current = true;
+      setTimeout(() => { justSwipedRef.current = false; }, 120);
+      if (dx < 0) goToNextImage();
+      else goToPrevImage();
+    }
+  };
+
+  const handleMediaPointerDown = (e) => {
+    if (e.pointerType === 'touch') return;
+    swipeStartRef.current = { x: e.clientX, y: e.clientY, type: 'pointer' };
+  };
+
+  const handleMediaPointerUp = (e) => {
+    if (e.pointerType === 'touch' || !swipeStartRef.current || swipeStartRef.current.type !== 'pointer') return;
+    const dx = e.clientX - swipeStartRef.current.x;
+    const dy = e.clientY - swipeStartRef.current.y;
+    swipeStartRef.current = null;
+    if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+      justSwipedRef.current = true;
+      setTimeout(() => { justSwipedRef.current = false; }, 120);
+      if (dx < 0) goToNextImage();
+      else goToPrevImage();
+    }
+  };
 
   const showInspectionReport = settings?.enableInspectionReport !== false;
   const showEmiCalculator = settings?.enableEmiCalculator !== false;
@@ -175,7 +246,13 @@ export default function CarDetailScreen({
       {/* Media Carousel / Video Walkaround Viewer */}
       <div className="relative aspect-[16/10] sm:aspect-[16/9] md:max-h-[520px] md:mx-5 md:mt-4 md:rounded-3xl bg-slate-950 overflow-hidden">
         {isPlayingVideo && car.videoUrl ? (
-          <div className="w-full h-full relative group">
+          <div
+            className="w-full h-full relative group select-none touch-pan-y"
+            onTouchStart={handleMediaTouchStart}
+            onTouchEnd={handleMediaTouchEnd}
+            onPointerDown={handleMediaPointerDown}
+            onPointerUp={handleMediaPointerUp}
+          >
             <video
               key={car.videoUrl}
               src={car.videoUrl}
@@ -183,7 +260,10 @@ export default function CarDetailScreen({
               muted={isMuted}
               playsInline
               loop
-              onClick={() => setIsFullScreenMedia(true)}
+              onClick={() => {
+                if (justSwipedRef.current) return;
+                setIsFullScreenMedia(true);
+              }}
               className="w-full h-full object-cover cursor-pointer"
             />
 
@@ -226,14 +306,46 @@ export default function CarDetailScreen({
           </div>
         ) : (
           <div
-            className="w-full h-full relative cursor-pointer"
-            onClick={() => setIsFullScreenMedia(true)}
+            className="w-full h-full relative cursor-pointer select-none touch-pan-y"
+            onTouchStart={handleMediaTouchStart}
+            onTouchEnd={handleMediaTouchEnd}
+            onPointerDown={handleMediaPointerDown}
+            onPointerUp={handleMediaPointerUp}
+            onClick={() => {
+              if (justSwipedRef.current) return;
+              setIsFullScreenMedia(true);
+            }}
           >
             <img
               src={car.images[activeImageIndex]}
               alt={car.model}
-              className="w-full h-full object-cover"
+              draggable={false}
+              className="w-full h-full object-cover select-none"
             />
+
+            {/* Previous / Next Image Arrows */}
+            {totalImages > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Previous image"
+                  onClick={goToPrevImage}
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-black/50 hover:bg-black/80 backdrop-blur-md text-white border border-white/20 cursor-pointer shadow-md transition-all active:scale-95"
+                  title="Previous Photo"
+                >
+                  <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next image"
+                  onClick={goToNextImage}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 p-2 rounded-full bg-black/50 hover:bg-black/80 backdrop-blur-md text-white border border-white/20 cursor-pointer shadow-md transition-all active:scale-95"
+                  title="Next Photo"
+                >
+                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                </button>
+              </>
+            )}
 
             {/* Top Right: Full Screen Icon */}
             <button
@@ -801,10 +913,17 @@ export default function CarDetailScreen({
                 className="w-full max-h-[80vh] object-contain rounded-xl shadow-2xl"
               />
             ) : (
-              <div className="relative w-full h-full flex items-center justify-center">
+              <div
+                className="relative w-full h-full flex items-center justify-center select-none touch-pan-y"
+                onTouchStart={handleMediaTouchStart}
+                onTouchEnd={handleMediaTouchEnd}
+                onPointerDown={handleMediaPointerDown}
+                onPointerUp={handleMediaPointerUp}
+              >
                 <img
                   src={car.images[activeImageIndex]}
                   alt={car.model}
+                  draggable={false}
                   className="max-h-[80vh] max-w-full object-contain mx-auto rounded-xl shadow-2xl select-none"
                 />
 
@@ -812,7 +931,7 @@ export default function CarDetailScreen({
                   <>
                     <button
                       type="button"
-                      onClick={() => setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : car.images.length - 1))}
+                      onClick={goToPrevImage}
                       className="absolute left-2 p-2.5 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md border border-white/20 cursor-pointer shadow-lg active:scale-95"
                       title="Previous"
                     >
@@ -820,7 +939,7 @@ export default function CarDetailScreen({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setActiveImageIndex((prev) => (prev < car.images.length - 1 ? prev + 1 : 0))}
+                      onClick={goToNextImage}
                       className="absolute right-2 p-2.5 rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md border border-white/20 cursor-pointer shadow-lg active:scale-95"
                       title="Next"
                     >
