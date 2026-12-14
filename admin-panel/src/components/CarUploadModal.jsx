@@ -566,11 +566,17 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
         const hasCatalogModel = currentModelList.some(m => m.toLowerCase() === enteredModel.toLowerCase());
         const hasCatalogVariant = !enteredVariant || currentVariantList.some(v => v.toLowerCase() === enteredVariant.toLowerCase());
         if (!hasCatalogModel || !hasCatalogVariant) {
-          fetch(`${API_BASE_URL}/api/car-catalog/import`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ rows: [{ brand: enteredMake, model: enteredModel, variant: enteredVariant }] })
-          }).catch(() => {});
+          try {
+            const catRes = await fetch(`${API_BASE_URL}/api/car-catalog/import`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ rows: [{ brand: enteredMake, model: enteredModel, variant: enteredVariant }] })
+            });
+            if (catRes.ok) {
+              fetchDropdownMaster();
+              window.dispatchEvent(new CustomEvent('autovault:car-catalog-updated'));
+            }
+          } catch {}
         }
       }
 
@@ -666,8 +672,9 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
           {/* STEP 1: Identification & The 4 New Requested Registration Columns */}
           {activeStep === 1 && (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                {/* Make / Brand Dropdown */}
+              {/* Top Row: Cascading Make -> Model -> Trim / Variant (with manual entry fallback) */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* 1. Make / Brand Dropdown */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -675,7 +682,13 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                     </label>
                     <button
                       type="button"
-                      onClick={() => toggleCustom('make')}
+                      onClick={() => {
+                        const nextCustom = !customMode.make;
+                        setCustomMode(prev => ({ ...prev, make: nextCustom, model: false, variant: false }));
+                        if (nextCustom) {
+                          setFormData(prev => ({ ...prev, make: '', model: '', variant: '' }));
+                        }
+                      }}
                       className="text-[10px] font-bold text-amber-600 hover:text-amber-700 cursor-pointer"
                     >
                       {customMode.make ? 'Select' : '+ New'}
@@ -688,9 +701,10 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                       onChange={(e) => {
                         const val = e.target.value;
                         if (val === '__add_new__') {
-                          toggleCustom('make');
-                          handleChange('make', '');
+                          setCustomMode(prev => ({ ...prev, make: true, model: false, variant: false }));
+                          setFormData(prev => ({ ...prev, make: '', model: '', variant: '' }));
                         } else {
+                          setCustomMode(prev => ({ ...prev, model: false, variant: false }));
                           setFormData(prev => ({ ...prev, make: val, model: '', variant: '' }));
                         }
                       }}
@@ -702,6 +716,9 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                           {b.name}
                         </option>
                       ))}
+                      {formData.make && !brandsList.some(b => b.name.toLowerCase() === formData.make.toLowerCase()) && (
+                        <option value={formData.make}>{formData.make}</option>
+                      )}
                       <option value="__add_new__">+ Add Custom Brand...</option>
                     </select>
                   ) : (
@@ -727,39 +744,47 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                   )}
                 </div>
 
-                {/* Model Dropdown with + New button */}
+                {/* 2. Model Dropdown (filtered by selected Make, with manual entry fallback) */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
                       Model *
                     </label>
-                    <button
-                      type="button"
-                      onClick={() => toggleCustom('model')}
-                      className="text-[10px] font-bold text-amber-600 hover:text-amber-700 cursor-pointer"
-                    >
-                      {customMode.model ? 'Select' : '+ New'}
-                    </button>
+                    {(currentModelList.length > 0 || customMode.model) && (
+                      <button
+                        type="button"
+                        onClick={() => toggleCustom('model')}
+                        className="text-[10px] font-bold text-amber-600 hover:text-amber-700 cursor-pointer"
+                      >
+                        {customMode.model ? 'Select' : '+ New'}
+                      </button>
+                    )}
                   </div>
-                  {!customMode.model ? (
+                  {!customMode.model && (currentModelList.length > 0 || !formData.make.trim()) ? (
                     <select
                       required
                       value={formData.model}
                       onChange={(e) => {
                         const val = e.target.value;
                         if (val === '__add_new__') {
-                          toggleCustom('model');
-                          handleChange('model', '');
+                          setCustomMode(prev => ({ ...prev, model: true, variant: false }));
+                          setFormData(prev => ({ ...prev, model: '', variant: '' }));
                         } else {
+                          setCustomMode(prev => ({ ...prev, variant: false }));
                           setFormData(prev => ({ ...prev, model: val, variant: '' }));
                         }
                       }}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 font-bold cursor-pointer"
                     >
-                      <option value="">-- Select Model --</option>
+                      <option value="">
+                        {formData.make.trim() ? '-- Select Model --' : '-- Select Make First --'}
+                      </option>
                       {currentModelList.map((m) => (
                         <option key={m} value={m}>{m}</option>
                       ))}
+                      {formData.model && !currentModelList.includes(formData.model) && (
+                        <option value={formData.model}>{formData.model}</option>
+                      )}
                       <option value="__add_new__">+ Add Custom Model...</option>
                     </select>
                   ) : (
@@ -774,6 +799,61 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                   )}
                 </div>
 
+                {/* 3. Trim / Variant Dropdown (filtered by selected Model, with manual entry fallback) */}
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                      Trim / Variant
+                    </label>
+                    {(currentVariantList.length > 0 || customMode.variant) && (
+                      <button
+                        type="button"
+                        onClick={() => toggleCustom('variant')}
+                        className="text-[10px] font-bold text-amber-600 hover:text-amber-700 cursor-pointer"
+                      >
+                        {customMode.variant ? 'Select' : '+ New'}
+                      </button>
+                    )}
+                  </div>
+                  {!customMode.variant && (currentVariantList.length > 0 || (!formData.model.trim() && !customMode.model && !customMode.make)) ? (
+                    <select
+                      value={formData.variant || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === '__add_new__') {
+                          toggleCustom('variant');
+                          handleChange('variant', '');
+                        } else {
+                          handleChange('variant', val);
+                        }
+                      }}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 font-bold cursor-pointer"
+                    >
+                      <option value="">
+                        {formData.model.trim() ? '-- Select Trim / Variant --' : '-- Select Model First --'}
+                      </option>
+                      {currentVariantList.map((v) => (
+                        <option key={v} value={v}>{v}</option>
+                      ))}
+                      {formData.variant && !currentVariantList.includes(formData.variant) && (
+                        <option value={formData.variant}>{formData.variant}</option>
+                      )}
+                      <option value="__add_new__">+ Add Custom Trim / Variant...</option>
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      value={formData.variant || ''}
+                      onChange={(e) => handleChange('variant', e.target.value)}
+                      placeholder="e.g. Heritage Design Edition"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 font-medium"
+                    />
+                  )}
+                </div>
+              </div>
+
+              {/* Second Row: Body Style, Model Year, Price, Mileage */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 {/* Body Style Dropdown with + New button */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
@@ -868,57 +948,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                     />
                   )}
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                      Trim / Variant
-                    </label>
-                    {currentVariantList.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => toggleCustom('variant')}
-                        className="text-[10px] font-bold text-amber-600 hover:text-amber-700 cursor-pointer"
-                      >
-                        {customMode.variant ? 'Select' : '+ New'}
-                      </button>
-                    )}
-                  </div>
-                  {currentVariantList.length > 0 && !customMode.variant ? (
-                    <select
-                      value={formData.variant || ''}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        if (val === '__add_new__') {
-                          toggleCustom('variant');
-                          handleChange('variant', '');
-                        } else {
-                          handleChange('variant', val);
-                        }
-                      }}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 font-bold cursor-pointer"
-                    >
-                      <option value="">-- Select Variant --</option>
-                      {currentVariantList.map((v) => (
-                        <option key={v} value={v}>{v}</option>
-                      ))}
-                      {formData.variant && !currentVariantList.includes(formData.variant) && (
-                        <option value={formData.variant}>{formData.variant}</option>
-                      )}
-                      <option value="__add_new__">+ Add Custom Variant...</option>
-                    </select>
-                  ) : (
-                    <input
-                      type="text"
-                      value={formData.variant || ''}
-                      onChange={(e) => handleChange('variant', e.target.value)}
-                      placeholder="e.g. Heritage Design Edition"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 font-medium"
-                    />
-                  )}
-                </div>
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
