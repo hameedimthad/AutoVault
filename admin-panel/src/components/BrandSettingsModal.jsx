@@ -28,7 +28,9 @@ import {
   ShieldCheck,
   AlertTriangle,
   Download,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Tag,
+  Search
 } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import { resolveMediaUrl, API_BASE_URL } from '../utils/format';
@@ -36,6 +38,22 @@ import RazorpayConfigModal from './RazorpayConfigModal';
 import indiaCatalogSeed from '../data/india_car_catalog_2011_2026.json';
 
 const LOCAL_CATALOG_STORAGE_KEY = 'autovault_local_car_catalog';
+
+const loadMergedLocalCatalog = (serverCatalog = null) => {
+  if (serverCatalog && typeof serverCatalog === 'object' && Object.keys(serverCatalog).length > 0) {
+    return serverCatalog;
+  }
+  try {
+    const raw = localStorage.getItem(LOCAL_CATALOG_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+        return parsed;
+      }
+    }
+  } catch {}
+  return indiaCatalogSeed?.catalog || {};
+};
 
 // Local Storage Vault Keys for user-saved assets (No default / stock mock logos)
 const VAULT_STORAGE_KEY = 'autovault_saved_platform_logos';
@@ -316,9 +334,17 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
   const [editBodyName, setEditBodyName] = useState('');
   const [editBodyImage, setEditBodyImage] = useState('');
 
-  // 15-Year Car Catalog Import / Export State
+  // 15-Year Car Catalog Import / Export & Models/Trims Editor State
   const [isImportingCatalog, setIsImportingCatalog] = useState(false);
   const [catalogStatusMsg, setCatalogStatusMsg] = useState('');
+  const [carCatalog, setCarCatalog] = useState(() => loadMergedLocalCatalog());
+  const [selectedCatalogBrand, setSelectedCatalogBrand] = useState('Porsche');
+  const [catalogSearch, setCatalogSearch] = useState('');
+  const [newModelName, setNewModelName] = useState('');
+  const [newInitialTrim, setNewInitialTrim] = useState('');
+  const [newTrimByModel, setNewTrimByModel] = useState({});
+  const [editingModelName, setEditingModelName] = useState(null);
+  const [editModelDraft, setEditModelDraft] = useState('');
 
   // Gateway State (Fast2SMS & MSG91)
   const [gateways, setGateways] = useState({
@@ -408,8 +434,60 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
       fetchBrands();
       fetchAttributes();
       fetchGateways();
+      fetchCarCatalog();
     }
   }, [isOpen]);
+
+  const fetchCarCatalog = async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/car-catalog`);
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
+        const data = await res.json();
+        if (data.success && data.data) {
+          setCarCatalog(loadMergedLocalCatalog(data.data));
+          return;
+        }
+      }
+      setCarCatalog(loadMergedLocalCatalog());
+    } catch {
+      setCarCatalog(loadMergedLocalCatalog());
+    }
+  };
+
+  const saveBrandModelsCatalog = async (targetBrand, updatedModelsMap) => {
+    const cleanBrand = (targetBrand || '').trim();
+    if (!cleanBrand) return;
+    const brandKey = Object.keys(carCatalog || {}).find(k => k.toLowerCase() === cleanBrand.toLowerCase()) || cleanBrand;
+
+    setCarCatalog(prev => {
+      const next = { ...(prev || {}), [brandKey]: updatedModelsMap };
+      try {
+        localStorage.setItem(LOCAL_CATALOG_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/car-catalog/brand`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ brand: brandKey, models: updatedModelsMap })
+      });
+      const ct = res.headers.get('content-type') || '';
+      if (res.ok && ct.includes('application/json')) {
+        const data = await res.json();
+        if (data.success && data.catalog) {
+          setCarCatalog(loadMergedLocalCatalog(data.catalog));
+        }
+      }
+    } catch (err) {
+      console.warn('Saved models/trims locally (server update failed):', err);
+    }
+
+    window.dispatchEvent(new CustomEvent('autovault:car-catalog-updated'));
+    window.dispatchEvent(new CustomEvent('autovault:brands-updated'));
+  };
 
   const fetchBrands = async () => {
     try {
@@ -828,6 +906,21 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
 
           <button
             type="button"
+            onClick={() => setActiveTab('modelsTrims')}
+            className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wide rounded-xl transition-all border cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
+              activeTab === 'modelsTrims'
+                ? 'bg-amber-600 border-amber-600 text-white shadow-sm'
+                : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:border-amber-300'
+            }`}
+          >
+            <Tag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <span>
+              Models &amp; Trims ({Object.values(carCatalog || {}).reduce((acc, mObj) => acc + Object.keys(mObj || {}).length, 0)})
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('bodyTypes')}
             className={`px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold uppercase tracking-wide rounded-xl transition-all border cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
               activeTab === 'bodyTypes'
@@ -1167,6 +1260,297 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
               </div>
             </div>
           )}
+
+          {/* TAB 1B: MODELS & TRIMS MASTER EDITOR */}
+          {activeTab === 'modelsTrims' && (() => {
+            const allCatalogBrandNames = Array.from(new Set([
+              ...brands.map(b => b.name),
+              ...Object.keys(carCatalog || {})
+            ])).filter(Boolean);
+            const activeBrandKey = allCatalogBrandNames.find(
+              b => b.toLowerCase() === (selectedCatalogBrand || '').toLowerCase()
+            ) || allCatalogBrandNames[0] || 'Porsche';
+            const catalogKeyForBrand = Object.keys(carCatalog || {}).find(
+              k => k.toLowerCase() === activeBrandKey.toLowerCase()
+            );
+            const brandModelsMap = catalogKeyForBrand ? (carCatalog[catalogKeyForBrand] || {}) : {};
+            const searchLower = catalogSearch.trim().toLowerCase();
+            const filteredModelEntries = Object.entries(brandModelsMap).filter(([mName, vars]) => {
+              if (!searchLower) return true;
+              return mName.toLowerCase().includes(searchLower) || (vars || []).some(v => v.toLowerCase().includes(searchLower));
+            });
+            const totalTrimsForBrand = Object.values(brandModelsMap).reduce((s, arr) => s + (Array.isArray(arr) ? arr.length : 0), 0);
+
+            const handleAddModel = (e) => {
+              e.preventDefault();
+              const cleanModel = newModelName.trim();
+              if (!cleanModel) return;
+              const existingKey = Object.keys(brandModelsMap).find(k => k.toLowerCase() === cleanModel.toLowerCase()) || cleanModel;
+              const existingVars = Array.isArray(brandModelsMap[existingKey]) ? brandModelsMap[existingKey] : [];
+              const cleanTrim = newInitialTrim.trim();
+              const nextVars = cleanTrim && !existingVars.includes(cleanTrim) ? [...existingVars, cleanTrim] : existingVars;
+              saveBrandModelsCatalog(activeBrandKey, { ...brandModelsMap, [existingKey]: nextVars });
+              setNewModelName('');
+              setNewInitialTrim('');
+            };
+
+            const handleRenameModel = (oldName) => {
+              const nextName = editModelDraft.trim();
+              if (!nextName || nextName === oldName) {
+                setEditingModelName(null);
+                return;
+              }
+              const nextMap = {};
+              Object.entries(brandModelsMap).forEach(([k, v]) => {
+                if (k === oldName) {
+                  const merged = Array.from(new Set([...(nextMap[nextName] || []), ...(v || [])]));
+                  nextMap[nextName] = merged;
+                } else {
+                  nextMap[k] = v;
+                }
+              });
+              setEditingModelName(null);
+              saveBrandModelsCatalog(activeBrandKey, nextMap);
+            };
+
+            const handleDeleteModel = (modelName) => {
+              const nextMap = { ...brandModelsMap };
+              delete nextMap[modelName];
+              saveBrandModelsCatalog(activeBrandKey, nextMap);
+            };
+
+            const handleAddTrim = (modelName) => {
+              const trimVal = (newTrimByModel[modelName] || '').trim();
+              if (!trimVal) return;
+              const existingVars = Array.isArray(brandModelsMap[modelName]) ? brandModelsMap[modelName] : [];
+              if (existingVars.some(v => v.toLowerCase() === trimVal.toLowerCase())) {
+                setNewTrimByModel(prev => ({ ...prev, [modelName]: '' }));
+                return;
+              }
+              saveBrandModelsCatalog(activeBrandKey, {
+                ...brandModelsMap,
+                [modelName]: [...existingVars, trimVal]
+              });
+              setNewTrimByModel(prev => ({ ...prev, [modelName]: '' }));
+            };
+
+            const handleDeleteTrim = (modelName, trimName) => {
+              const existingVars = Array.isArray(brandModelsMap[modelName]) ? brandModelsMap[modelName] : [];
+              saveBrandModelsCatalog(activeBrandKey, {
+                ...brandModelsMap,
+                [modelName]: existingVars.filter(v => v !== trimName)
+              });
+            };
+
+            return (
+              <div className="space-y-5">
+                {/* Brand Selector + Search Header */}
+                <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                  <div>
+                    <label className="block text-[10px] font-extrabold text-slate-600 uppercase tracking-wider mb-1.5">
+                      Select Brand ({allCatalogBrandNames.length})
+                    </label>
+                    <select
+                      value={activeBrandKey}
+                      onChange={(e) => {
+                        setSelectedCatalogBrand(e.target.value);
+                        setEditingModelName(null);
+                      }}
+                      className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-slate-900 focus:outline-none focus:border-amber-500 cursor-pointer"
+                    >
+                      {allCatalogBrandNames.map((bName) => {
+                        const mk = Object.keys(carCatalog || {}).find(k => k.toLowerCase() === bName.toLowerCase());
+                        const mCount = mk ? Object.keys(carCatalog[mk] || {}).length : 0;
+                        return (
+                          <option key={bName} value={bName}>
+                            {bName} ({mCount} Models)
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] font-extrabold text-slate-600 uppercase tracking-wider mb-1.5">
+                      Filter Models or Trims
+                    </label>
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={catalogSearch}
+                        onChange={(e) => setCatalogSearch(e.target.value)}
+                        placeholder={`Search ${activeBrandKey} models or trims...`}
+                        className="w-full bg-white border border-slate-300 rounded-xl pl-9 pr-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-amber-500 font-medium"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between md:justify-end gap-2 bg-white px-3.5 py-2.5 rounded-xl border border-slate-200">
+                    <span className="text-xs font-bold text-slate-700">{activeBrandKey}:</span>
+                    <span className="text-[11px] font-extrabold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">
+                      {Object.keys(brandModelsMap).length} Models • {totalTrimsForBrand} Trims
+                    </span>
+                  </div>
+                </div>
+
+                {/* Add New Model + Optional Trim Form */}
+                <form onSubmit={handleAddModel} className="p-4 bg-amber-50/70 border border-amber-200 rounded-2xl space-y-3">
+                  <span className="text-xs font-extrabold text-amber-900 uppercase tracking-wider block">
+                    + Add Model &amp; Trim to {activeBrandKey}
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input
+                      type="text"
+                      required
+                      value={newModelName}
+                      onChange={(e) => setNewModelName(e.target.value)}
+                      placeholder={`New Model Name (e.g. for ${activeBrandKey})`}
+                      className="bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-bold focus:outline-none focus:border-amber-500"
+                    />
+                    <input
+                      type="text"
+                      value={newInitialTrim}
+                      onChange={(e) => setNewInitialTrim(e.target.value)}
+                      placeholder="Optional Initial Trim / Variant (e.g. GT3 RS)"
+                      className="bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 font-medium focus:outline-none focus:border-amber-500"
+                    />
+                    <button
+                      type="submit"
+                      className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-xs cursor-pointer flex items-center justify-center space-x-1.5"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Model to {activeBrandKey}</span>
+                    </button>
+                  </div>
+                </form>
+
+                {/* Models & Trims List */}
+                {filteredModelEntries.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    {filteredModelEntries.map(([modelName, trims]) => (
+                      <div key={modelName} className="p-4 bg-white border border-slate-200 rounded-2xl shadow-2xs space-y-3">
+                        <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                          {editingModelName === modelName ? (
+                            <div className="flex items-center space-x-1.5 flex-1">
+                              <input
+                                type="text"
+                                value={editModelDraft}
+                                onChange={(e) => setEditModelDraft(e.target.value)}
+                                className="flex-1 bg-slate-50 border border-amber-400 rounded-lg px-2.5 py-1 text-xs font-bold text-slate-900"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleRenameModel(modelName)}
+                                className="p-1.5 bg-emerald-600 text-white rounded-lg cursor-pointer"
+                                title="Save"
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingModelName(null)}
+                                className="p-1.5 bg-slate-200 text-slate-700 rounded-lg cursor-pointer"
+                                title="Cancel"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="flex items-center space-x-2 min-w-0">
+                                <h4 className="text-sm font-extrabold text-slate-900 truncate">{modelName}</h4>
+                                <span className="text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full shrink-0">
+                                  {(trims || []).length} Trims
+                                </span>
+                              </div>
+                              <div className="flex items-center space-x-1 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingModelName(modelName);
+                                    setEditModelDraft(modelName);
+                                  }}
+                                  className="p-1.5 text-slate-400 hover:text-amber-700 hover:bg-amber-50 rounded-lg cursor-pointer"
+                                  title="Rename Model"
+                                >
+                                  <Edit2 className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteModel(modelName)}
+                                  className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg cursor-pointer"
+                                  title="Delete Model"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </div>
+
+                        {/* Trims Pills */}
+                        <div className="flex flex-wrap gap-1.5">
+                          {(trims || []).map((t) => (
+                            <span
+                              key={t}
+                              className="inline-flex items-center space-x-1.5 pl-2.5 pr-1.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-800"
+                            >
+                              <span>{t}</span>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteTrim(modelName, t)}
+                                className="p-0.5 text-slate-400 hover:text-red-600 rounded cursor-pointer"
+                                title={`Remove ${t}`}
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </span>
+                          ))}
+                          {(!trims || trims.length === 0) && (
+                            <span className="text-[11px] text-slate-400 italic">No trims added yet for {modelName}</span>
+                          )}
+                        </div>
+
+                        {/* Inline Add Trim */}
+                        <div className="flex items-center space-x-1.5 pt-1">
+                          <input
+                            type="text"
+                            value={newTrimByModel[modelName] || ''}
+                            onChange={(e) => setNewTrimByModel(prev => ({ ...prev, [modelName]: e.target.value }))}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                handleAddTrim(modelName);
+                              }
+                            }}
+                            placeholder={`+ Add Trim to ${modelName}...`}
+                            className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 font-medium"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleAddTrim(modelName)}
+                            className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-black text-amber-400 text-[11px] font-bold cursor-pointer shrink-0"
+                          >
+                            + Add Trim
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-8 rounded-2xl border border-dashed border-slate-300 text-center space-y-1.5">
+                    <p className="text-sm font-bold text-slate-700">
+                      No models found for {activeBrandKey}{catalogSearch ? ` matching "${catalogSearch}"` : ''}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Use the &quot;+ Add Model &amp; Trim to {activeBrandKey}&quot; form above to add models &amp; variants right away.
+                    </p>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* TAB 2: BODY STYLES & IMAGES */}
           {activeTab === 'bodyTypes' && (

@@ -25,22 +25,16 @@ import CarVideoRecorderModal from './CarVideoRecorderModal';
 import indiaCatalogSeed from '../data/india_car_catalog_2011_2026.json';
 
 const getInitialMergedCatalog = () => {
-  const merged = {};
-  const addSource = (src) => {
-    Object.entries(src || {}).forEach(([brand, modelsObj]) => {
-      if (!merged[brand]) merged[brand] = {};
-      Object.entries(modelsObj || {}).forEach(([model, vars]) => {
-        const cur = Array.isArray(merged[brand][model]) ? merged[brand][model] : [];
-        merged[brand][model] = Array.from(new Set([...cur, ...(Array.isArray(vars) ? vars : [])]));
-      });
-    });
-  };
-  addSource(indiaCatalogSeed?.catalog);
   try {
     const raw = localStorage.getItem('autovault_local_car_catalog');
-    if (raw) addSource(JSON.parse(raw));
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+        return parsed;
+      }
+    }
   } catch {}
-  return merged;
+  return indiaCatalogSeed?.catalog || {};
 };
 
 export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpdated, carToEdit, showrooms = [], socket = null }) {
@@ -206,20 +200,14 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
       if (dataBrands.success && dataBrands.data) setBrandsList(dataBrands.data);
       const dataAttrs = await resAttrs.json();
       if (dataAttrs.success && dataAttrs.data) setFleetAttributes(dataAttrs.data);
-      const mergedCatalog = getInitialMergedCatalog();
       if (resCatalog && resCatalog.ok && (resCatalog.headers.get('content-type') || '').includes('application/json')) {
         const dataCatalog = await resCatalog.json();
-        if (dataCatalog.success && dataCatalog.data) {
-          Object.entries(dataCatalog.data).forEach(([brand, modelsObj]) => {
-            if (!mergedCatalog[brand]) mergedCatalog[brand] = {};
-            Object.entries(modelsObj || {}).forEach(([model, vars]) => {
-              const cur = Array.isArray(mergedCatalog[brand][model]) ? mergedCatalog[brand][model] : [];
-              mergedCatalog[brand][model] = Array.from(new Set([...cur, ...(Array.isArray(vars) ? vars : [])]));
-            });
-          });
+        if (dataCatalog.success && dataCatalog.data && Object.keys(dataCatalog.data).length > 0) {
+          setCarCatalog(dataCatalog.data);
+          return;
         }
       }
-      setCarCatalog(mergedCatalog);
+      setCarCatalog(getInitialMergedCatalog());
     } catch (err) {
       console.error('Failed to load dropdown attributes:', err);
     }

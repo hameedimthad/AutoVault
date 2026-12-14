@@ -3398,6 +3398,44 @@ app.get('/api/car-catalog/export', (req, res) => {
   res.send('\uFEFF' + lines.join('\n'));
 });
 
+app.put('/api/car-catalog/brand', (req, res) => {
+  const { brand, models } = req.body || {};
+  const cleanBrand = (brand || '').trim();
+  if (!cleanBrand || !models || typeof models !== 'object' || Array.isArray(models)) {
+    return res.status(400).json({ success: false, message: 'Brand name and models map are required' });
+  }
+
+  const existingBrandKey = Object.keys(brandCatalog || {}).find(
+    k => k.toLowerCase() === cleanBrand.toLowerCase()
+  ) || cleanBrand;
+
+  const cleanedModels = {};
+  Object.entries(models).forEach(([mName, variants]) => {
+    const cleanModel = (mName || '').trim();
+    if (!cleanModel) return;
+    const uniqueVars = Array.isArray(variants)
+      ? Array.from(new Set(variants.map(v => String(v || '').trim()).filter(Boolean)))
+      : [];
+    cleanedModels[cleanModel] = uniqueVars;
+  });
+
+  brandCatalog[existingBrandKey] = cleanedModels;
+  db.setSetting('brandCatalog', brandCatalog);
+  io.emit('car-catalog-updated', brandCatalog);
+
+  if (!brands.some(b => b.name.toLowerCase() === existingBrandKey.toLowerCase())) {
+    brands.push({
+      id: existingBrandKey.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      name: existingBrandKey,
+      logoUrl: 'https://www.carlogos.org/car-logos/porsche-logo.png'
+    });
+    db.setSetting('brands', brands);
+    io.emit('brands-updated', brands);
+  }
+
+  res.json({ success: true, message: `Updated models & trims for ${existingBrandKey}`, catalog: brandCatalog });
+});
+
 // Brand & Logo Settings Endpoints
 app.get('/api/settings', (req, res) => {
   const host = req.get('host') || 'localhost:5001';
