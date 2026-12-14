@@ -40,6 +40,7 @@ import {
   Info
 } from 'lucide-react';
 import { formatINR, API_BASE_URL } from '../utils/format';
+import CarVideoStudioModal from './CarVideoStudioModal';
 
 export const INDIAN_STATES = [
   "Andaman and Nicobar Islands",
@@ -416,6 +417,7 @@ export default function SellExchangeModal({
   // Video State
   const [videoData, setVideoData] = useState(null);
   const [isVideoUploading, setIsVideoUploading] = useState(false);
+  const [isVideoStudioOpen, setIsVideoStudioOpen] = useState(false);
 
   // Inspection Photos State
   const [anglePhotos, setAnglePhotos] = useState({});
@@ -638,6 +640,41 @@ export default function SellExchangeModal({
     };
     reader.readAsDataURL(file);
     e.target.value = '';
+  };
+
+  const handleStudioVideoCaptured = async (blob, finalMime) => {
+    const ext = (finalMime || blob?.type || '').includes('mp4') ? 'mp4' : 'webm';
+    const fileName = `walkaround-${Date.now()}.${ext}`;
+    setIsVideoUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', blob, fileName);
+      const res = await fetch(`${API_BASE_URL}/api/upload`, { method: 'POST', body: formData });
+      const data = await res.json();
+      if (res.ok && data?.url) {
+        setVideoData({
+          url: data.url,
+          name: fileName,
+          size: blob.size,
+          timestamp: new Date().toISOString()
+        });
+        setIsVideoUploading(false);
+        return;
+      }
+    } catch {
+      // Fallback to base64 data URL if offline or upload endpoint unreachable
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setVideoData({
+        url: reader.result,
+        name: fileName,
+        size: blob.size,
+        timestamp: new Date().toISOString()
+      });
+      setIsVideoUploading(false);
+    };
+    reader.readAsDataURL(blob);
   };
 
   const handleAnglePhotoChange = (e, targetAngleId = null) => {
@@ -1622,7 +1659,7 @@ export default function SellExchangeModal({
                       <div className="grid grid-cols-2 gap-2 pt-1">
                         <button
                           type="button"
-                          onClick={() => videoCameraInputRef.current?.click()}
+                          onClick={() => setIsVideoStudioOpen(true)}
                           disabled={isVideoUploading}
                           className="py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold flex items-center justify-center space-x-1.5 cursor-pointer transition-all active:scale-98"
                         >
@@ -2372,6 +2409,13 @@ export default function SellExchangeModal({
         )}
 
       </div>
+
+      <CarVideoStudioModal
+        isOpen={isVideoStudioOpen}
+        onClose={() => setIsVideoStudioOpen(false)}
+        onVideoCaptured={handleStudioVideoCaptured}
+        onFallbackFileCapture={() => videoCameraInputRef.current?.click()}
+      />
     </div>
   );
 }

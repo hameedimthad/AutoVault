@@ -22,11 +22,12 @@ import {
 } from 'lucide-react';
 
 import { formatINR, API_BASE_URL } from '../utils/format';
+import CarVideoRecorderModal from './CarVideoRecorderModal';
 
 export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpdated, carToEdit, showrooms = [] }) {
   const [activeStep, setActiveStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
-  const [isRecordingVideo, setIsRecordingVideo] = useState(false);
+  const [isVideoStudioOpen, setIsVideoStudioOpen] = useState(false);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const [recordedVideoBlob, setRecordedVideoBlob] = useState(null);
 
@@ -34,10 +35,6 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
   const videoCameraInputRef = useRef(null);
   const photoFileInputRef = useRef(null);
   const photoCameraInputRef = useRef(null);
-  const mediaRecorderRef = useRef(null);
-  const liveVideoPreviewRef = useRef(null);
-  const liveStreamRef = useRef(null);
-  const recordedChunksRef = useRef([]);
 
   // Dynamic Dropdown Lists from Admin Master
   const [brandsList, setBrandsList] = useState([]);
@@ -314,35 +311,11 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
     }
   }, [isOpen, carToEdit, showrooms]);
 
-  // Attach live camera stream to <video> after isRecordingVideo mounts the preview element
+  // Close active camera studio when modal closes
   useEffect(() => {
-    if (isRecordingVideo && liveVideoPreviewRef.current && liveStreamRef.current) {
-      const videoEl = liveVideoPreviewRef.current;
-      videoEl.srcObject = liveStreamRef.current;
-      videoEl.muted = true;
-      videoEl.playsInline = true;
-      videoEl.play().catch(() => {});
+    if (!isOpen) {
+      setIsVideoStudioOpen(false);
     }
-  }, [isRecordingVideo]);
-
-  // Stop active camera stream if modal closes or unmounts
-  useEffect(() => {
-    if (!isOpen && liveStreamRef.current) {
-      try {
-        if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-          mediaRecorderRef.current.stop();
-        }
-      } catch {}
-      liveStreamRef.current.getTracks().forEach(t => t.stop());
-      liveStreamRef.current = null;
-      setIsRecordingVideo(false);
-    }
-    return () => {
-      if (liveStreamRef.current) {
-        liveStreamRef.current.getTracks().forEach(t => t.stop());
-        liveStreamRef.current = null;
-      }
-    };
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -425,110 +398,38 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
     });
   };
 
-  // Direct Live Camera Video Recording from Phone/Browser
-  const startLiveRecording = async () => {
-    try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        if (videoCameraInputRef.current) videoCameraInputRef.current.click();
-        return;
-      }
+  // Handle video captured from Showroom Camera Studio (uploads to server)
+  const handleStudioVideoCaptured = (blob, finalMime) => {
+    setRecordedVideoBlob(blob);
+    const tempBlobUrl = URL.createObjectURL(blob);
+    setFormData(prev => ({ ...prev, videoUrl: tempBlobUrl }));
+    setIsUploadingVideo(true);
 
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' } },
-        audio: true
-      });
-
-      liveStreamRef.current = stream;
-      recordedChunksRef.current = [];
-
-      const supportedTypes = [
-        'video/mp4',
-        'video/webm;codecs=vp9,opus',
-        'video/webm;codecs=vp8,opus',
-        'video/webm'
-      ];
-      const chosenMimeType = supportedTypes.find(
-        (t) => typeof MediaRecorder !== 'undefined' && typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(t)
-      ) || '';
-
-      const mediaRecorder = chosenMimeType
-        ? new MediaRecorder(stream, { mimeType: chosenMimeType })
-        : new MediaRecorder(stream);
-      mediaRecorderRef.current = mediaRecorder;
-
-      mediaRecorder.ondataavailable = (event) => {
-        if (event.data && event.data.size > 0) {
-          recordedChunksRef.current.push(event.data);
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const ext = (finalMime || '').includes('webm') ? 'webm' : 'mp4';
+        const res = await fetch(`${API_BASE_URL}/api/upload`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fileName: `walkaround-${Date.now()}.${ext}`,
+            fileData: reader.result,
+            fileType: finalMime || 'video/webm'
+          })
+        });
+        const data = await res.json();
+        if (data.success && data.url) {
+          setFormData(prev => ({ ...prev, videoUrl: data.url }));
+          URL.revokeObjectURL(tempBlobUrl);
         }
-      };
-
-      mediaRecorder.onstop = () => {
-        const finalMime = mediaRecorder.mimeType || chosenMimeType || 'video/mp4';
-        const blob = new Blob(recordedChunksRef.current, { type: finalMime });
-        setRecordedVideoBlob(blob);
-
-        const tempBlobUrl = URL.createObjectURL(blob);
-        setFormData(prev => ({ ...prev, videoUrl: tempBlobUrl }));
-
-        if (liveStreamRef.current) {
-          liveStreamRef.current.getTracks().forEach(t => t.stop());
-          liveStreamRef.current = null;
-        }
-        setIsRecordingVideo(false);
-
-        // Upload recorded video to server so it persists across devices & reloads
-        setIsUploadingVideo(true);
-        const reader = new FileReader();
-        reader.onload = async () => {
-          try {
-            const ext = finalMime.includes('webm') ? 'webm' : 'mp4';
-            const res = await fetch(`${API_BASE_URL}/api/upload`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                fileName: `walkaround-${Date.now()}.${ext}`,
-                fileData: reader.result,
-                fileType: finalMime
-              })
-            });
-            const data = await res.json();
-            if (data.success && data.url) {
-              setFormData(prev => ({ ...prev, videoUrl: data.url }));
-              URL.revokeObjectURL(tempBlobUrl);
-            }
-          } catch (err) {
-            console.warn('Recorded video upload failed, keeping local preview:', err);
-          } finally {
-            setIsUploadingVideo(false);
-          }
-        };
-        reader.readAsDataURL(blob);
-      };
-
-      mediaRecorder.start(250);
-      setIsRecordingVideo(true);
-    } catch (err) {
-      console.warn('Camera recording direct stream not available:', err);
-      // Fallback: trigger native camera input
-      if (videoCameraInputRef.current) {
-        videoCameraInputRef.current.click();
+      } catch (err) {
+        console.warn('Recorded video upload failed, keeping local preview:', err);
+      } finally {
+        setIsUploadingVideo(false);
       }
-    }
-  };
-
-  const stopLiveRecording = () => {
-    try {
-      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-        mediaRecorderRef.current.stop();
-      } else if (liveStreamRef.current) {
-        liveStreamRef.current.getTracks().forEach(t => t.stop());
-        liveStreamRef.current = null;
-        setIsRecordingVideo(false);
-      }
-    } catch (err) {
-      console.warn('Failed stopping live recording:', err);
-      setIsRecordingVideo(false);
-    }
+    };
+    reader.readAsDataURL(blob);
   };
 
   const addImage = () => {
@@ -1621,11 +1522,11 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
 
                 {/* Direct Action Buttons for Phone / Device */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {/* Option A: Direct Camera Record */}
+                  {/* Option A: Direct Camera Studio (Sound Toggle + Video Filters) */}
                   <button
                     type="button"
-                    onClick={startLiveRecording}
-                    disabled={isRecordingVideo}
+                    onClick={() => setIsVideoStudioOpen(true)}
+                    disabled={isVideoStudioOpen}
                     className="w-full py-3.5 px-4 rounded-xl bg-white border border-slate-300 hover:border-amber-400 flex items-center justify-center space-x-2.5 text-sm font-bold text-slate-800 shadow-2xs transition-all cursor-pointer hover:bg-amber-50 disabled:opacity-50"
                   >
                     <Camera className="w-5 h-5 text-red-600 shrink-0" />
@@ -1659,30 +1560,15 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                   </button>
                 </div>
 
-                {/* Live Camera Recording Preview */}
-                {isRecordingVideo && (
-                  <div className="relative rounded-2xl overflow-hidden bg-slate-950 aspect-[4/3] sm:aspect-video min-h-[240px] border-2 border-red-500 shadow-lg">
-                    <video
-                      ref={liveVideoPreviewRef}
-                      autoPlay
-                      muted
-                      playsInline
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute top-3 left-3 flex items-center space-x-2 bg-black/75 backdrop-blur-xs px-3 py-1 rounded-full">
-                      <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
-                      <span className="text-xs sm:text-sm font-bold text-white tracking-wide">RECORDING...</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={stopLiveRecording}
-                      className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-red-600 hover:bg-red-700 text-white px-6 py-2.5 rounded-xl text-sm font-bold flex items-center space-x-2 shadow-xl transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <span className="w-3 h-3 rounded-xs bg-white shrink-0" />
-                      <span>Stop Recording</span>
-                    </button>
-                  </div>
-                )}
+                {/* Showroom Camera Studio (Sound / Mute Toggle + Brightness, Contrast & Presets) */}
+                <CarVideoRecorderModal
+                  isOpen={isVideoStudioOpen}
+                  onClose={() => setIsVideoStudioOpen(false)}
+                  onVideoCaptured={handleStudioVideoCaptured}
+                  onFallbackFileCapture={() => {
+                    if (videoCameraInputRef.current) videoCameraInputRef.current.click();
+                  }}
+                />
 
                 {isUploadingVideo && (
                   <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-center text-sm font-bold text-amber-800">
