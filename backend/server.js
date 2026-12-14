@@ -1247,6 +1247,7 @@ let platformSettings = db.getSetting('platformSettings', {
   enableEmiCalculator: true, // EMI Calculator tab visibility
   enableServiceSuite: true, // Service & Detailing Suite tab visibility
   enableExchange: true, // Vehicle Exchange / Trade-In visibility
+  enableCustomerLogin: true, // Prompt login for gated customer actions & Profile
   updatedAt: new Date().toISOString()
 });
 // Default to AutoVault or configured brand
@@ -1267,6 +1268,9 @@ if (platformSettings.enableServiceSuite === undefined) {
 }
 if (platformSettings.enableExchange === undefined) {
   platformSettings.enableExchange = true;
+}
+if (platformSettings.enableCustomerLogin === undefined) {
+  platformSettings.enableCustomerLogin = true;
 }
 if (platformSettings.demoAuthMode === undefined) {
   platformSettings.demoAuthMode = false;
@@ -3491,6 +3495,7 @@ app.put('/api/settings', (req, res) => {
   if (req.body.enableEmiCalculator !== undefined) platformSettings.enableEmiCalculator = Boolean(req.body.enableEmiCalculator);
   if (req.body.enableServiceSuite !== undefined) platformSettings.enableServiceSuite = Boolean(req.body.enableServiceSuite);
   if (req.body.enableExchange !== undefined) platformSettings.enableExchange = Boolean(req.body.enableExchange);
+  if (req.body.enableCustomerLogin !== undefined) platformSettings.enableCustomerLogin = Boolean(req.body.enableCustomerLogin);
   if (req.body.onlineListingFeeEnabled !== undefined) platformSettings.onlineListingFeeEnabled = Boolean(req.body.onlineListingFeeEnabled);
   if (req.body.onlineListingPerks !== undefined && Array.isArray(req.body.onlineListingPerks)) platformSettings.onlineListingPerks = req.body.onlineListingPerks;
   platformSettings.updatedAt = new Date().toISOString();

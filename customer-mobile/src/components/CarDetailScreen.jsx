@@ -62,7 +62,7 @@ export default function CarDetailScreen({
   }, [activeTab, showInspectionReport, showEmiCalculator]);
 
   const handleOpenVideoScheduler = () => {
-    if (!currentUser || !currentUser.emailVerified) {
+    if (settings?.enableCustomerLogin !== false && (!currentUser || !currentUser.emailVerified)) {
       if (onOpenAuth) onOpenAuth();
       return;
     }
@@ -70,7 +70,7 @@ export default function CarDetailScreen({
   };
 
   const handleOpenTestDrive = () => {
-    if (!currentUser || !currentUser.emailVerified) {
+    if (settings?.enableCustomerLogin !== false && (!currentUser || !currentUser.emailVerified)) {
       if (onOpenAuth) onOpenAuth();
       return;
     }

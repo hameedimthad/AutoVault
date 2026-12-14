@@ -1089,8 +1089,8 @@ const isDemoMode = settings?.demoAuthMode === true;
     };
   };
 
-  // If not logged in, render the VIP Authentication directly on Profile (compact layout without large bottom gap when keyboard opens)
-  if (!currentUser) {
+  // If not logged in and Customer Login is enabled, render the VIP Authentication directly on Profile
+  if (!currentUser && settings?.enableCustomerLogin !== false) {
     return (
       <div className="flex-1 flex flex-col justify-start md:justify-center px-3 sm:px-6 pt-3 pb-4 md:py-6 md:max-w-md mx-auto w-full bg-white">
         {onNavigate && (
@@ -1551,7 +1551,7 @@ const isDemoMode = settings?.demoAuthMode === true;
         </div>
       )}
       {/* MANDATORY EMAIL VERIFICATION PROMPT FOR UNVERIFIED LOGGED-IN USERS */}
-      {!currentUser.emailVerified && (
+      {currentUser && !currentUser.emailVerified && (
         <div className="p-4 rounded-3xl bg-amber-500/10 border border-amber-300 shadow-2xs space-y-2.5 animate-fadeIn">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start space-x-3 min-w-0">
@@ -1591,7 +1591,7 @@ const isDemoMode = settings?.demoAuthMode === true;
           </div>
           <div className="min-w-0 max-w-[150px] sm:max-w-[210px]">
             {(() => {
-              const name = currentUser.name || 'VIP Member';
+              const name = currentUser?.name || 'Guest Concierge';
               const words = name.trim().split(/\s+/);
               if (words.length >= 2) {
                 const mid = Math.ceil(words.length / 2);

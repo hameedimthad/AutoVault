@@ -457,9 +457,18 @@ export default function App() {
     });
   };
 
+  const isCustomerLoginEnabled = settings?.enableCustomerLogin !== false;
+
+  useEffect(() => {
+    if (!isCustomerLoginEnabled && isAuthOpen) {
+      setIsAuthOpen(false);
+      setPendingActionAfterAuth(null);
+    }
+  }, [isCustomerLoginEnabled, isAuthOpen]);
+
   const handleOpenVideoScheduler = (car) => {
     const targetCar = car || visibleCars[0] || cars[0];
-    if (!currentUser || !currentUser.emailVerified) {
+    if (isCustomerLoginEnabled && (!currentUser || !currentUser.emailVerified)) {
       setPendingActionAfterAuth(() => (user) => {
         setVideoSchedulerTargetCar(targetCar);
         setIsVideoSchedulerOpen(true);
@@ -572,11 +581,11 @@ export default function App() {
           socket={socket}
           onBack={() => setSelectedCar(null)}
           onStartLiveTour={handleStartLiveTour}
-          onOpenAuth={() => setIsAuthOpen(true)}
+          onOpenAuth={() => { if (isCustomerLoginEnabled) setIsAuthOpen(true); }}
           isSaved={savedCarIds.includes(selectedCar.id)}
           onToggleSave={toggleSaveCar}
           onRequestInquiry={(car) => {
-            if (!currentUser || !currentUser.emailVerified) {
+            if (isCustomerLoginEnabled && (!currentUser || !currentUser.emailVerified)) {
               setPendingActionAfterAuth(() => (user) => {
                 setTestDriveTargetCar(car);
                 setIsTestDriveModalOpen(true);
@@ -660,7 +669,7 @@ export default function App() {
             activeShowroom={activeShowroom}
             socket={socket}
             settings={settings}
-            onOpenAuth={() => setIsAuthOpen(true)}
+            onOpenAuth={() => { if (isCustomerLoginEnabled) setIsAuthOpen(true); }}
           />
         );
       case 'live-tour':
@@ -696,6 +705,7 @@ export default function App() {
               setIsSellExchangeOpen(true);
             }}
             onOpenAuth={(ch) => {
+              if (!isCustomerLoginEnabled) return;
               setAuthDefaultChannel(ch || 'whatsapp');
               setIsAuthOpen(true);
             }}
@@ -719,7 +729,7 @@ export default function App() {
               setActiveVideoCallCar(car || cars[0]);
             }}
             onOpenTestDriveModal={(car) => {
-              if (!currentUser || !currentUser.emailVerified) {
+              if (isCustomerLoginEnabled && (!currentUser || !currentUser.emailVerified)) {
                 setPendingActionAfterAuth(() => (user) => {
                   setTestDriveTargetCar(car || cars[0]);
                   setIsTestDriveModalOpen(true);
@@ -792,7 +802,7 @@ export default function App() {
             <div className="flex items-center space-x-1.5 ml-2 flex-shrink-0">
               <button
                 onClick={() => {
-                  if (!currentUser) {
+                  if (isCustomerLoginEnabled && !currentUser) {
                     setIsAuthOpen(true);
                     return;
                   }
@@ -839,7 +849,11 @@ export default function App() {
               currentUser={currentUser}
               onOpenProfile={() => {
                 if (!currentUser) {
-                  setIsAuthOpen(true);
+                  if (isCustomerLoginEnabled) {
+                    setIsAuthOpen(true);
+                  } else {
+                    handleNavigate('profile');
+                  }
                 } else {
                   setIsProfileModalOpen(true);
                 }
@@ -988,7 +1002,7 @@ export default function App() {
 
         {/* SMS & WhatsApp OTP Authentication Modal */}
         <AuthModal
-          isOpen={isAuthOpen}
+          isOpen={isAuthOpen && isCustomerLoginEnabled}
           defaultChannel={authDefaultChannel}
           currentUser={currentUser}
           onClose={() => {

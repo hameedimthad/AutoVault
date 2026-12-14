@@ -183,7 +183,7 @@ const fetchSlotAvailability = async () => {
   const currentServices = showroomServices.filter(s => s.category === activeCategory);
 
   const handleOpenBooking = (service) => {
-    if (!currentUser) {
+    if (!currentUser && settings?.enableCustomerLogin !== false) {
       if (onOpenAuth) onOpenAuth();
       return;
     }
