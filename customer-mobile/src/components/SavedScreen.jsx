@@ -80,8 +80,8 @@ export default function SavedScreen({ savedCars = [], onSelectCar, onToggleSave,
                   </h3>
                 </div>
 
-                <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between">
-                  <p className="text-sm font-black text-amber-700">
+                <div className="pt-1.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <p className="text-sm font-black text-amber-700 whitespace-nowrap">
                     {formatINR(car.price)}
                   </p>
                   {car.horsepower && (

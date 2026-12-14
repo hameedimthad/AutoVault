@@ -620,9 +620,9 @@ export default function OnlineMarketScreen({
 
                   {/* Price, Listed Timestamp & Actions */}
                   <div className="pt-2 flex items-center justify-between border-t border-slate-100">
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[10px] text-slate-400 font-medium">Owner Asking Price</p>
-                      <p className="text-lg font-black text-amber-600 font-cinzel">
+                      <p className="text-lg font-black text-amber-600 font-cinzel whitespace-nowrap">
                         {car.price ? formatINR(car.price) : 'Price on Request'}
                       </p>
                       {/* Clean inline listed timestamp without blue box and without days left */}

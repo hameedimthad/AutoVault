@@ -679,7 +679,7 @@ export default function FleetCatalogScreen({
                       </div>
 
                       <div className="pt-1 border-t border-slate-100">
-                        <p className="text-sm font-black text-amber-700">
+                        <p className="text-sm font-black text-amber-700 whitespace-nowrap">
                           {formatINR(car.price)}
                         </p>
                       </div>

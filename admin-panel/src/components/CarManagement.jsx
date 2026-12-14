@@ -166,7 +166,7 @@ export default function CarManagement({
                   <h3 className="font-bold text-sm text-slate-900 leading-snug">
                     {getCarTitle(car)}
                   </h3>
-                  <p className="font-extrabold text-sm text-amber-600 shrink-0">
+                  <p className="font-extrabold text-sm text-amber-600 shrink-0 whitespace-nowrap">
                     {formatINR(car.price)}
                   </p>
                 </div>
@@ -317,7 +317,7 @@ export default function CarManagement({
 
                   {/* Valuation (INR) & Mileage */}
                   <td className="py-4 px-6">
-                    <p className="font-extrabold text-sm text-amber-600">
+                    <p className="font-extrabold text-sm text-amber-600 whitespace-nowrap">
                       {formatINR(car.price)}
                     </p>
                     <p className="text-[11px] text-slate-500 mt-0.5 font-medium">

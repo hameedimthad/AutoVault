@@ -224,9 +224,9 @@ export default function HomeScreen({
 
               {/* Price & Action */}
               <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                <div>
+                <div className="min-w-0">
                   <p className="text-[10px] text-slate-400 font-medium">Showroom Valuation</p>
-                  <p className="text-lg lg:text-xl font-black text-amber-600">
+                  <p className="text-lg lg:text-xl font-black text-amber-600 whitespace-nowrap">
                     {formatINR(featuredCar.price)}
                   </p>
                 </div>
@@ -357,18 +357,18 @@ export default function HomeScreen({
 
               {/* Car Info Bar */}
               <div className="p-4 space-y-2.5 bg-white">
-                <div className="flex items-start justify-between">
-                  <div>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
                     <h3 className="text-base font-bold text-slate-900 font-cinzel leading-tight">
                       {getCarTitle(car)}
                     </h3>
                     <p className="text-xs text-slate-500 font-medium mt-0.5">{car.variant}</p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-base font-extrabold text-amber-600">
+                  <div className="text-right shrink-0">
+                    <p className="text-base font-extrabold text-amber-600 whitespace-nowrap">
                       {formatINR(car.price)}
                     </p>
-                    <p className="text-[10px] text-slate-400 font-semibold">
+                    <p className="text-[10px] text-slate-400 font-semibold whitespace-nowrap">
                       {car.numberOfOwners || '1st Owner'}
                     </p>
                   </div>
