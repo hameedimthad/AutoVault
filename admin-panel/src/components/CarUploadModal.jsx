@@ -22,6 +22,26 @@ import {
 
 import { formatINR, API_BASE_URL } from '../utils/format';
 import CarVideoRecorderModal from './CarVideoRecorderModal';
+import indiaCatalogSeed from '../data/india_car_catalog_2011_2026.json';
+
+const getInitialMergedCatalog = () => {
+  const merged = {};
+  const addSource = (src) => {
+    Object.entries(src || {}).forEach(([brand, modelsObj]) => {
+      if (!merged[brand]) merged[brand] = {};
+      Object.entries(modelsObj || {}).forEach(([model, vars]) => {
+        const cur = Array.isArray(merged[brand][model]) ? merged[brand][model] : [];
+        merged[brand][model] = Array.from(new Set([...cur, ...(Array.isArray(vars) ? vars : [])]));
+      });
+    });
+  };
+  addSource(indiaCatalogSeed?.catalog);
+  try {
+    const raw = localStorage.getItem('autovault_local_car_catalog');
+    if (raw) addSource(JSON.parse(raw));
+  } catch {}
+  return merged;
+};
 
 export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpdated, carToEdit, showrooms = [], socket = null }) {
   const [activeStep, setActiveStep] = useState(1);
@@ -37,7 +57,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
 
   // Dynamic Dropdown Lists from Admin Master
   const [brandsList, setBrandsList] = useState([]);
-  const [carCatalog, setCarCatalog] = useState({});
+  const [carCatalog, setCarCatalog] = useState(() => getInitialMergedCatalog());
   const [fleetAttributes, setFleetAttributes] = useState({
     bodyTypes: [
       { id: 'coupe', name: 'Coupe' },
@@ -180,14 +200,26 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
       const [resBrands, resAttrs, resCatalog] = await Promise.all([
         fetch(`${API_BASE_URL}/api/brands`),
         fetch(`${API_BASE_URL}/api/fleet-attributes`),
-        fetch(`${API_BASE_URL}/api/car-catalog`)
+        fetch(`${API_BASE_URL}/api/car-catalog`).catch(() => null)
       ]);
       const dataBrands = await resBrands.json();
       if (dataBrands.success && dataBrands.data) setBrandsList(dataBrands.data);
       const dataAttrs = await resAttrs.json();
       if (dataAttrs.success && dataAttrs.data) setFleetAttributes(dataAttrs.data);
-      const dataCatalog = await resCatalog.json();
-      if (dataCatalog.success && dataCatalog.data) setCarCatalog(dataCatalog.data);
+      const mergedCatalog = getInitialMergedCatalog();
+      if (resCatalog && resCatalog.ok && (resCatalog.headers.get('content-type') || '').includes('application/json')) {
+        const dataCatalog = await resCatalog.json();
+        if (dataCatalog.success && dataCatalog.data) {
+          Object.entries(dataCatalog.data).forEach(([brand, modelsObj]) => {
+            if (!mergedCatalog[brand]) mergedCatalog[brand] = {};
+            Object.entries(modelsObj || {}).forEach(([model, vars]) => {
+              const cur = Array.isArray(mergedCatalog[brand][model]) ? mergedCatalog[brand][model] : [];
+              mergedCatalog[brand][model] = Array.from(new Set([...cur, ...(Array.isArray(vars) ? vars : [])]));
+            });
+          });
+        }
+      }
+      setCarCatalog(mergedCatalog);
     } catch (err) {
       console.error('Failed to load dropdown attributes:', err);
     }
@@ -566,6 +598,16 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
         const hasCatalogModel = currentModelList.some(m => m.toLowerCase() === enteredModel.toLowerCase());
         const hasCatalogVariant = !enteredVariant || currentVariantList.some(v => v.toLowerCase() === enteredVariant.toLowerCase());
         if (!hasCatalogModel || !hasCatalogVariant) {
+          try {
+            const raw = localStorage.getItem('autovault_local_car_catalog');
+            const lc = raw ? JSON.parse(raw) : {};
+            if (!lc[enteredMake]) lc[enteredMake] = {};
+            if (!Array.isArray(lc[enteredMake][enteredModel])) lc[enteredMake][enteredModel] = [];
+            if (enteredVariant && !lc[enteredMake][enteredModel].includes(enteredVariant)) {
+              lc[enteredMake][enteredModel].push(enteredVariant);
+            }
+            localStorage.setItem('autovault_local_car_catalog', JSON.stringify(lc));
+          } catch {}
           try {
             const catRes = await fetch(`${API_BASE_URL}/api/car-catalog/import`, {
               method: 'POST',

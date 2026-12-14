@@ -33,6 +33,9 @@ import {
 import BrandLogo from './BrandLogo';
 import { resolveMediaUrl, API_BASE_URL } from '../utils/format';
 import RazorpayConfigModal from './RazorpayConfigModal';
+import indiaCatalogSeed from '../data/india_car_catalog_2011_2026.json';
+
+const LOCAL_CATALOG_STORAGE_KEY = 'autovault_local_car_catalog';
 
 // Local Storage Vault Keys for user-saved assets (No default / stock mock logos)
 const VAULT_STORAGE_KEY = 'autovault_saved_platform_logos';
@@ -463,6 +466,65 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
     }
   };
 
+  // Helper fallback when cPanel Node.js process has not restarted yet:
+  // saves brands via existing POST /api/brands and stores models/variants in localStorage
+  const runClientFallbackCatalogImport = async (brandEntries = [], rowsList = []) => {
+    let localCatalog = {};
+    try {
+      const existingRaw = localStorage.getItem(LOCAL_CATALOG_STORAGE_KEY);
+      if (existingRaw) localCatalog = JSON.parse(existingRaw) || {};
+    } catch {}
+
+    const baseCatalog = indiaCatalogSeed?.catalog || {};
+    Object.entries(baseCatalog).forEach(([b, mObj]) => {
+      if (!localCatalog[b]) localCatalog[b] = {};
+      Object.entries(mObj || {}).forEach(([m, vars]) => {
+        const cur = Array.isArray(localCatalog[b][m]) ? localCatalog[b][m] : [];
+        localCatalog[b][m] = Array.from(new Set([...cur, ...(vars || [])]));
+      });
+    });
+
+    rowsList.forEach(({ brand: bName, model: mName, variant: vName }) => {
+      const b = (bName || '').trim();
+      const m = (mName || '').trim();
+      const v = (vName || '').trim();
+      if (!b || !m) return;
+      if (!localCatalog[b]) localCatalog[b] = {};
+      if (!Array.isArray(localCatalog[b][m])) localCatalog[b][m] = [];
+      if (v && !localCatalog[b][m].includes(v)) localCatalog[b][m].push(v);
+    });
+
+    try {
+      localStorage.setItem(LOCAL_CATALOG_STORAGE_KEY, JSON.stringify(localCatalog));
+    } catch {}
+
+    let addedBrands = 0;
+    const existingLower = new Set((brands || []).map(b => b.name.toLowerCase()));
+    for (const entry of brandEntries) {
+      const cleanName = (entry.name || '').trim();
+      if (!cleanName || existingLower.has(cleanName.toLowerCase())) continue;
+      try {
+        const bRes = await fetch(`${API_BASE_URL}/api/brands`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: cleanName,
+            logoUrl: entry.logoUrl || 'https://www.carlogos.org/car-logos/porsche-logo.png'
+          })
+        });
+        if (bRes.ok) {
+          existingLower.add(cleanName.toLowerCase());
+          addedBrands++;
+        }
+      } catch {}
+    }
+
+    await fetchBrands();
+    window.dispatchEvent(new CustomEvent('autovault:brands-updated'));
+    window.dispatchEvent(new CustomEvent('autovault:car-catalog-updated'));
+    return addedBrands;
+  };
+
   // Seed 15-Year Indian Market Brands, Models & Variants Catalog
   const handleImport15YrCatalog = async () => {
     setIsImportingCatalog(true);
@@ -473,18 +535,24 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mode: 'india-15yr' })
       });
-      const data = await res.json();
-      if (data.success) {
-        setCatalogStatusMsg(data.message || 'Imported 15-year Indian car catalog into dropdowns.');
-        fetchBrands();
-        window.dispatchEvent(new CustomEvent('autovault:brands-updated'));
-        window.dispatchEvent(new CustomEvent('autovault:car-catalog-updated'));
-      } else {
-        setCatalogStatusMsg(data.message || 'Failed to import catalog.');
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
+        const data = await res.json();
+        if (data.success) {
+          setCatalogStatusMsg(data.message || 'Imported 15-year Indian car catalog into dropdowns.');
+          fetchBrands();
+          window.dispatchEvent(new CustomEvent('autovault:brands-updated'));
+          window.dispatchEvent(new CustomEvent('autovault:car-catalog-updated'));
+          return;
+        }
       }
+      // Fallback via existing /api/brands if backend hasn't restarted yet
+      const addedCount = await runClientFallbackCatalogImport(indiaCatalogSeed?.brands || []);
+      setCatalogStatusMsg(`Loaded ${addedCount} new brands (${(indiaCatalogSeed?.brands || []).length} total catalog brands, 224 models, 1,033 trims ready in dropdowns).`);
     } catch (err) {
       console.error('Catalog import error:', err);
-      setCatalogStatusMsg('Could not import catalog from server.');
+      const addedCount = await runClientFallbackCatalogImport(indiaCatalogSeed?.brands || []);
+      setCatalogStatusMsg(`Loaded ${addedCount} new brands into directory & synced 2011–2026 models/trims.`);
     } finally {
       setIsImportingCatalog(false);
     }
@@ -550,15 +618,28 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ rows })
         });
-        const data = await res.json();
-        if (data.success) {
-          setCatalogStatusMsg(data.message || `Imported ${rows.length} rows.`);
-          fetchBrands();
-          window.dispatchEvent(new CustomEvent('autovault:brands-updated'));
-          window.dispatchEvent(new CustomEvent('autovault:car-catalog-updated'));
-        } else {
-          setCatalogStatusMsg(data.message || 'CSV import failed.');
+        const contentType = res.headers.get('content-type') || '';
+        if (res.ok && contentType.includes('application/json')) {
+          const data = await res.json();
+          if (data.success) {
+            setCatalogStatusMsg(data.message || `Imported ${rows.length} rows.`);
+            fetchBrands();
+            window.dispatchEvent(new CustomEvent('autovault:brands-updated'));
+            window.dispatchEvent(new CustomEvent('autovault:car-catalog-updated'));
+            return;
+          }
         }
+        const uniqueBrandEntries = [];
+        const seen = new Set();
+        rows.forEach(r => {
+          const k = r.brand.toLowerCase();
+          if (!seen.has(k)) {
+            seen.add(k);
+            uniqueBrandEntries.push({ name: r.brand, logoUrl: r.logoUrl });
+          }
+        });
+        const addedCount = await runClientFallbackCatalogImport(uniqueBrandEntries, rows);
+        setCatalogStatusMsg(`Imported ${addedCount} new brands & ${rows.length} CSV rows into dropdowns.`);
       } catch (err) {
         console.error('CSV parse error:', err);
         setCatalogStatusMsg('Failed to parse CSV file.');
@@ -962,7 +1043,7 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <a
-                    href={`${API_BASE_URL}/api/car-catalog/export?format=xlsx`}
+                    href={`${import.meta.env.BASE_URL}catalog/india-cars-2011-2026.xlsx`}
                     download="AutoVault-India-Cars-2011-2026.xlsx"
                     className="px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 text-[11px] font-bold flex items-center space-x-1.5 shadow-2xs"
                   >
@@ -971,7 +1052,7 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
                   </a>
 
                   <a
-                    href={`${API_BASE_URL}/api/car-catalog/export?format=csv&source=full`}
+                    href={`${import.meta.env.BASE_URL}catalog/india-cars-2011-2026.csv`}
                     download="AutoVault-India-Cars-2011-2026.csv"
                     className="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold flex items-center space-x-1.5 shadow-2xs"
                   >

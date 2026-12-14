@@ -17,6 +17,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { formatINR, maskName, API_BASE_URL } from '../utils/format';
+import indiaCatalogSeed from '../data/india_car_catalog_2011_2026.json';
 import { 
   INDIAN_STATES, 
   STATE_CITIES_MAP, 
@@ -44,7 +45,7 @@ export default function OnlineMarketScreen({
   const [selectedOwners, setSelectedOwners] = useState('all');
   const [showMoreFilters, setShowMoreFilters] = useState(false);
   const [masterBrands, setMasterBrands] = useState([]);
-  const [carCatalog, setCarCatalog] = useState({});
+  const [carCatalog, setCarCatalog] = useState(() => indiaCatalogSeed?.catalog || {});
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/api/brands`)

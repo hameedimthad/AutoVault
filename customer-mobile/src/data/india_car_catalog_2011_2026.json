@@ -1,0 +1,1747 @@
+{
+  "generatedWindow": "2011-2026",
+  "totalBrands": 32,
+  "totalModels": 224,
+  "totalVariants": 1033,
+  "brands": [
+    {
+      "id": "porsche",
+      "name": "Porsche",
+      "category": "Luxury / Exotic",
+      "logoUrl": "https://www.carlogos.org/car-logos/porsche-logo.png"
+    },
+    {
+      "id": "ferrari",
+      "name": "Ferrari",
+      "category": "Luxury / Exotic",
+      "logoUrl": "https://www.carlogos.org/car-logos/ferrari-logo.png"
+    },
+    {
+      "id": "lamborghini",
+      "name": "Lamborghini",
+      "category": "Luxury / Exotic",
+      "logoUrl": "https://www.carlogos.org/car-logos/lamborghini-logo.png"
+    },
+    {
+      "id": "mercedes-benz",
+      "name": "Mercedes-Benz",
+      "category": "Luxury",
+      "logoUrl": "https://www.carlogos.org/car-logos/mercedes-benz-logo.png"
+    },
+    {
+      "id": "mercedes-amg",
+      "name": "Mercedes-AMG",
+      "category": "Luxury / Performance",
+      "logoUrl": "https://www.carlogos.org/car-logos/mercedes-benz-logo.png"
+    },
+    {
+      "id": "bmw",
+      "name": "BMW",
+      "category": "Luxury",
+      "logoUrl": "https://www.carlogos.org/car-logos/bmw-logo.png"
+    },
+    {
+      "id": "audi",
+      "name": "Audi",
+      "category": "Luxury",
+      "logoUrl": "https://www.carlogos.org/car-logos/audi-logo.png"
+    },
+    {
+      "id": "land-rover",
+      "name": "Land Rover",
+      "category": "Luxury",
+      "logoUrl": "https://www.carlogos.org/car-logos/land-rover-logo.png"
+    },
+    {
+      "id": "jaguar",
+      "name": "Jaguar",
+      "category": "Luxury",
+      "logoUrl": "https://www.carlogos.org/car-logos/jaguar-logo.png"
+    },
+    {
+      "id": "aston-martin",
+      "name": "Aston Martin",
+      "category": "Luxury / Exotic",
+      "logoUrl": "https://www.carlogos.org/car-logos/aston-martin-logo.png"
+    },
+    {
+      "id": "bentley",
+      "name": "Bentley",
+      "category": "Luxury / Exotic",
+      "logoUrl": "https://www.carlogos.org/car-logos/bentley-logo.png"
+    },
+    {
+      "id": "rolls-royce",
+      "name": "Rolls-Royce",
+      "category": "Luxury / Exotic",
+      "logoUrl": "https://www.carlogos.org/car-logos/rolls-royce-logo.png"
+    },
+    {
+      "id": "maserati",
+      "name": "Maserati",
+      "category": "Luxury / Exotic",
+      "logoUrl": "https://www.carlogos.org/car-logos/maserati-logo.png"
+    },
+    {
+      "id": "mclaren",
+      "name": "McLaren",
+      "category": "Luxury / Exotic",
+      "logoUrl": "https://www.carlogos.org/car-logos/mclaren-logo.png"
+    },
+    {
+      "id": "lexus",
+      "name": "Lexus",
+      "category": "Luxury",
+      "logoUrl": "https://www.carlogos.org/car-logos/lexus-logo.png"
+    },
+    {
+      "id": "volvo",
+      "name": "Volvo",
+      "category": "Luxury",
+      "logoUrl": "https://www.carlogos.org/car-logos/volvo-logo.png"
+    },
+    {
+      "id": "mini",
+      "name": "MINI",
+      "category": "Luxury",
+      "logoUrl": "https://www.carlogos.org/car-logos/mini-logo.png"
+    },
+    {
+      "id": "maruti-suzuki",
+      "name": "Maruti Suzuki",
+      "category": "Mainstream",
+      "logoUrl": "https://www.carlogos.org/car-logos/suzuki-logo.png"
+    },
+    {
+      "id": "hyundai",
+      "name": "Hyundai",
+      "category": "Mainstream",
+      "logoUrl": "https://www.carlogos.org/car-logos/hyundai-logo.png"
+    },
+    {
+      "id": "tata",
+      "name": "Tata",
+      "category": "Mainstream",
+      "logoUrl": "https://www.carlogos.org/car-logos/tata-logo.png"
+    },
+    {
+      "id": "mahindra",
+      "name": "Mahindra",
+      "category": "Mainstream",
+      "logoUrl": "https://cdn.simpleicons.org/mahindra/0F172A"
+    },
+    {
+      "id": "toyota",
+      "name": "Toyota",
+      "category": "Mainstream",
+      "logoUrl": "https://www.carlogos.org/car-logos/toyota-logo.png"
+    },
+    {
+      "id": "kia",
+      "name": "Kia",
+      "category": "Mainstream",
+      "logoUrl": "https://www.carlogos.org/car-logos/kia-logo.png"
+    },
+    {
+      "id": "honda",
+      "name": "Honda",
+      "category": "Mainstream",
+      "logoUrl": "https://www.carlogos.org/car-logos/honda-logo.png"
+    },
+    {
+      "id": "mg",
+      "name": "MG",
+      "category": "Mainstream",
+      "logoUrl": "https://www.carlogos.org/car-logos/mg-logo.png"
+    },
+    {
+      "id": "skoda",
+      "name": "Skoda",
+      "category": "Mainstream",
+      "logoUrl": "https://www.carlogos.org/car-logos/skoda-logo.png"
+    },
+    {
+      "id": "volkswagen",
+      "name": "Volkswagen",
+      "category": "Mainstream",
+      "logoUrl": "https://www.carlogos.org/car-logos/volkswagen-logo.png"
+    },
+    {
+      "id": "jeep",
+      "name": "Jeep",
+      "category": "Mainstream / Premium",
+      "logoUrl": "https://www.carlogos.org/car-logos/jeep-logo.png"
+    },
+    {
+      "id": "nissan",
+      "name": "Nissan",
+      "category": "Mainstream",
+      "logoUrl": "https://www.carlogos.org/car-logos/nissan-logo.png"
+    },
+    {
+      "id": "renault",
+      "name": "Renault",
+      "category": "Mainstream",
+      "logoUrl": "https://www.carlogos.org/car-logos/renault-logo.png"
+    },
+    {
+      "id": "byd",
+      "name": "BYD",
+      "category": "EV / Mainstream",
+      "logoUrl": "https://cdn.simpleicons.org/byd/0F172A"
+    },
+    {
+      "id": "citroen",
+      "name": "Citroen",
+      "category": "Mainstream",
+      "logoUrl": "https://www.carlogos.org/car-logos/citroen-logo.png"
+    }
+  ],
+  "catalog": {
+    "Porsche": {
+      "911": [
+        "Carrera",
+        "Carrera S",
+        "Carrera 4S",
+        "Carrera GTS",
+        "Targa 4 GTS",
+        "Turbo",
+        "Turbo S",
+        "GT3",
+        "GT3 Touring",
+        "GT3 RS",
+        "GT2 RS",
+        "S/T",
+        "Sport Classic",
+        "Dakar",
+        "Heritage Design Edition"
+      ],
+      "718 Cayman": [
+        "Standard",
+        "T",
+        "S",
+        "GTS 4.0",
+        "GT4",
+        "GT4 RS",
+        "Style Edition"
+      ],
+      "718 Boxster": [
+        "Standard",
+        "S",
+        "GTS 4.0",
+        "Spyder",
+        "Spyder RS",
+        "Style Edition"
+      ],
+      "Cayman / Boxster (981)": [
+        "Base 2.7",
+        "S 3.4",
+        "GTS",
+        "GT4"
+      ],
+      "Taycan": [
+        "RWD",
+        "4S",
+        "GTS",
+        "Turbo",
+        "Turbo S",
+        "Cross Turismo 4S",
+        "Turbo GT"
+      ],
+      "Panamera": [
+        "Base",
+        "4",
+        "4 E-Hybrid",
+        "4S",
+        "GTS",
+        "Turbo",
+        "Turbo S E-Hybrid",
+        "Executive"
+      ],
+      "Macan": [
+        "Base",
+        "S",
+        "T",
+        "GTS",
+        "Turbo",
+        "Electric 4",
+        "Electric Turbo"
+      ],
+      "Cayenne": [
+        "Base",
+        "E-Hybrid",
+        "S",
+        "S E-Hybrid",
+        "GTS",
+        "Turbo",
+        "Turbo E-Hybrid",
+        "Turbo GT",
+        "Coupe",
+        "Coupe GTS",
+        "Coupe Turbo GT",
+        "Platinum Edition"
+      ]
+    },
+    "Ferrari": {
+      "458": [
+        "Italia",
+        "Spider",
+        "Speciale",
+        "Speciale A"
+      ],
+      "488": [
+        "GTB",
+        "Spider",
+        "Pista",
+        "Pista Spider"
+      ],
+      "F8": [
+        "Tributo",
+        "Spider"
+      ],
+      "296": [
+        "GTB",
+        "GTS",
+        "Assetto Fiorano"
+      ],
+      "SF90": [
+        "Stradale",
+        "Spider",
+        "Assetto Fiorano",
+        "XX Stradale"
+      ],
+      "812": [
+        "Superfast",
+        "GTS",
+        "Competizione"
+      ],
+      "12Cilindri": [
+        "Coupe",
+        "Spider"
+      ],
+      "Roma": [
+        "Base Coupe",
+        "Spider"
+      ],
+      "Portofino": [
+        "Portofino",
+        "Portofino M"
+      ],
+      "California / California T": [
+        "California 30",
+        "California T",
+        "Handling Speciale"
+      ],
+      "GTC4Lusso / FF": [
+        "FF V12",
+        "GTC4Lusso T V8",
+        "GTC4Lusso V12"
+      ],
+      "Purosangue": [
+        "V12 4-Seater"
+      ]
+    },
+    "Lamborghini": {
+      "Gallardo": [
+        "LP 550-2",
+        "LP 560-4",
+        "LP 570-4 Superleggera",
+        "LP 570-4 Performante"
+      ],
+      "Huracan": [
+        "LP 580-2",
+        "LP 610-4",
+        "LP 610-4 Spyder",
+        "Performante",
+        "Performante Spyder",
+        "EVO",
+        "EVO RWD",
+        "EVO Spyder",
+        "STO",
+        "Tecnica",
+        "Sterrato"
+      ],
+      "Aventador": [
+        "LP 700-4",
+        "LP 700-4 Roadster",
+        "LP 750-4 SV",
+        "S LP 740-4",
+        "SVJ",
+        "Ultimae"
+      ],
+      "Revuelto": [
+        "V12 HPEV"
+      ],
+      "Temerario": [
+        "V8 HPEV",
+        "Alleggerita"
+      ],
+      "Urus": [
+        "Standard",
+        "Pearl Capsule",
+        "Graphite Capsule",
+        "S",
+        "Performante",
+        "SE Plug-in Hybrid"
+      ]
+    },
+    "Mercedes-Benz": {
+      "A-Class / Limousine": [
+        "A 180",
+        "A 200",
+        "A 200d",
+        "Progressive",
+        "Limousine Edition"
+      ],
+      "C-Class": [
+        "C 200",
+        "C 220d",
+        "C 250d",
+        "C 300",
+        "C 300d",
+        "Avantgarde",
+        "AMG Line"
+      ],
+      "E-Class (Standard & LWB)": [
+        "E 200",
+        "E 220d",
+        "E 250 CDI",
+        "E 350d",
+        "E 450 4MATIC",
+        "Expression",
+        "Exclusive",
+        "AMG Line"
+      ],
+      "S-Class": [
+        "S 350d",
+        "S 400",
+        "S 450 4MATIC",
+        "S 500",
+        "S 560",
+        "S 580",
+        "Maybach S 580",
+        "Maybach S 680"
+      ],
+      "CLA": [
+        "200 Sport",
+        "200d Sport",
+        "Urban Sport"
+      ],
+      "CLS": [
+        "250 CDI",
+        "300d",
+        "350",
+        "400"
+      ],
+      "GLA": [
+        "200",
+        "220d",
+        "220d 4MATIC",
+        "Progressive",
+        "AMG Line"
+      ],
+      "GLB": [
+        "200",
+        "220d",
+        "220d 4MATIC"
+      ],
+      "GLC": [
+        "200",
+        "220d",
+        "300 4MATIC",
+        "300d 4MATIC",
+        "Coupe 300 4MATIC"
+      ],
+      "GLE": [
+        "250d",
+        "300d 4MATIC",
+        "350d",
+        "400d Hip-Hop",
+        "450 4MATIC",
+        "450d 4MATIC"
+      ],
+      "GLS": [
+        "350d",
+        "400d 4MATIC",
+        "450 4MATIC",
+        "450d 4MATIC",
+        "Maybach GLS 600"
+      ],
+      "G-Class": [
+        "G 350d",
+        "G 400d Adventure",
+        "G 450d",
+        "G 580 EQ Electric"
+      ],
+      "EQS / EQE / EQA / EQB": [
+        "EQA 250+",
+        "EQB 250+",
+        "EQB 350 4MATIC",
+        "EQE 500 4MATIC SUV",
+        "EQS 580 4MATIC Sedan",
+        "EQS 450 / 580 SUV",
+        "Maybach EQS 680 SUV"
+      ]
+    },
+    "Mercedes-AMG": {
+      "A 35 / A 45 S": [
+        "A 35 4MATIC Limousine",
+        "A 45 S 4MATIC+"
+      ],
+      "C 43 / C 63": [
+        "C 43 4MATIC",
+        "C 43 Coupe",
+        "C 63 S",
+        "C 63 S E Performance"
+      ],
+      "E 53 / E 63 S": [
+        "E 53 4MATIC+",
+        "E 53 Cabriolet",
+        "E 63 S 4MATIC+"
+      ],
+      "GLA 35 / GLC 43 / GLE 53": [
+        "GLA 35 4MATIC",
+        "GLC 43 Coupe",
+        "GLE 43 Coupe",
+        "GLE 53 Coupe 4MATIC+",
+        "GLE 63 S Coupe"
+      ],
+      "G 63 AMG": [
+        "4MATIC",
+        "Edition 463",
+        "Collector's Edition",
+        "Grand Edition",
+        "Manufaktur"
+      ],
+      "AMG GT / SL": [
+        "GT S",
+        "GT R",
+        "GT Black Series",
+        "GT 63 4-Door Coupe",
+        "GT 63 S E Performance",
+        "SL 55 4MATIC+"
+      ]
+    },
+    "BMW": {
+      "2 Series Gran Coupe": [
+        "220i Sport",
+        "220i M Sport",
+        "220d M Sport",
+        "M Performance Edition"
+      ],
+      "3 Series & Gran Limousine": [
+        "320d Luxury Line",
+        "320d M Sport",
+        "330i M Sport",
+        "330Li M Sport",
+        "320Ld Luxury",
+        "M340i xDrive"
+      ],
+      "5 Series (Std & LWB)": [
+        "520d Luxury Line",
+        "520d M Sport",
+        "530i M Sport",
+        "530d M Sport",
+        "530Li M Sport"
+      ],
+      "6 Series GT": [
+        "620d Luxury Line",
+        "630i M Sport",
+        "630d M Sport",
+        "M Sport Signature"
+      ],
+      "7 Series": [
+        "730Ld",
+        "740Li",
+        "740i M Sport",
+        "740d M Sport",
+        "745Le xDrive",
+        "M760Li xDrive"
+      ],
+      "X1": [
+        "sDrive18i xLine",
+        "sDrive18d M Sport",
+        "sDrive20i M Sport",
+        "sDrive20d xLine",
+        "xDrive20d M Sport"
+      ],
+      "X3": [
+        "xDrive20d xLine",
+        "xDrive20d M Sport",
+        "xDrive30i M Sport",
+        "M40i xDrive"
+      ],
+      "X4 / X6": [
+        "X4 xDrive20d",
+        "X4 xDrive30i M Sport",
+        "X4 M40i",
+        "X6 xDrive40i M Sport"
+      ],
+      "X5": [
+        "xDrive30d xLine",
+        "xDrive30d M Sport",
+        "xDrive40i M Sport",
+        "M50d"
+      ],
+      "X7": [
+        "xDrive30d DPE",
+        "xDrive40d M Sport",
+        "xDrive40i M Sport",
+        "M50d",
+        "Dark Shadow"
+      ],
+      "XM": [
+        "xDrive",
+        "Label Red"
+      ],
+      "M Cars (M2 / M3 / M4 / M5 / M8 / Z4)": [
+        "M2 Competition",
+        "M2 G87",
+        "M3 Sedan",
+        "M4 Competition",
+        "M4 CS",
+        "M4 CSL",
+        "M5 Competition",
+        "M5 Plug-in Hybrid",
+        "M8 Competition Coupe",
+        "Z4 M40i Pure Impulse"
+      ],
+      "BMW i Electric (iX1 / i4 / i5 / i7 / iX)": [
+        "iX1 xDrive30",
+        "iX1 LWB eDrive20L",
+        "i4 eDrive35",
+        "i4 eDrive40",
+        "i5 M60 xDrive",
+        "i7 eDrive50",
+        "i7 M70 xDrive",
+        "iX xDrive40",
+        "iX xDrive50"
+      ]
+    },
+    "Audi": {
+      "A3": [
+        "35 TDI Premium Plus",
+        "35 TFSI Technology",
+        "40 TFSI Cabriolet"
+      ],
+      "A4": [
+        "30 TFSI",
+        "35 TDI",
+        "40 TFSI Premium",
+        "40 TFSI Premium Plus",
+        "40 TFSI Technology",
+        "Signature Edition"
+      ],
+      "A6": [
+        "35 TDI Matrix",
+        "45 TFSI Premium Plus",
+        "45 TFSI Technology"
+      ],
+      "A8 L": [
+        "50 TDI quattro",
+        "55 TFSI Celebration",
+        "55 TFSI Technology",
+        "Horch"
+      ],
+      "Q2": [
+        "Standard",
+        "Premium Plus",
+        "Technology"
+      ],
+      "Q3 / Q3 Sportback": [
+        "30 TDI",
+        "35 TDI quattro",
+        "40 TFSI Premium Plus",
+        "40 TFSI Technology",
+        "Bold Edition",
+        "Sportback 40 TFSI"
+      ],
+      "Q5": [
+        "35 TDI",
+        "40 TDI",
+        "45 TFSI Premium Plus",
+        "45 TFSI Technology",
+        "Bold Edition"
+      ],
+      "Q7": [
+        "35 TDI",
+        "45 TDI",
+        "55 TFSI Premium Plus",
+        "55 TFSI Technology",
+        "Signature Edition"
+      ],
+      "Q8": [
+        "55 TFSI Celebration",
+        "55 TFSI quattro",
+        "RS Q8",
+        "RS Q8 Performance"
+      ],
+      "S / RS Performance": [
+        "S4",
+        "S5 Sportback",
+        "RS5 Coupe / Sportback",
+        "RS6 Avant",
+        "RS7 Sportback",
+        "R8 V10 Plus"
+      ],
+      "e-tron / Q8 e-tron / e-tron GT": [
+        "e-tron 50",
+        "e-tron 55",
+        "Q8 e-tron 55",
+        "Q8 Sportback e-tron",
+        "e-tron GT quattro",
+        "RS e-tron GT"
+      ]
+    },
+    "Land Rover": {
+      "Range Rover": [
+        "HSE LWB",
+        "Autobiography LWB",
+        "SV LWB",
+        "SV Carmel / Ranthambore Edition",
+        "Vogue SE"
+      ],
+      "Range Rover Sport": [
+        "SE",
+        "Dynamic SE",
+        "Dynamic HSE",
+        "Autobiography",
+        "SVR",
+        "SV Edition One"
+      ],
+      "Range Rover Velar": [
+        "S",
+        "R-Dynamic S",
+        "Dynamic HSE",
+        "Autobiography"
+      ],
+      "Range Rover Evoque": [
+        "Pure",
+        "SE",
+        "R-Dynamic SE",
+        "Autobiography"
+      ],
+      "Defender": [
+        "90 HSE",
+        "110 S",
+        "110 SE",
+        "110 HSE",
+        "110 X",
+        "110 X-Dynamic HSE",
+        "110 V8",
+        "130 HSE",
+        "OCTA",
+        "Sedona Edition"
+      ],
+      "Discovery": [
+        "S",
+        "SE",
+        "HSE",
+        "Metropolitan Edition",
+        "Tempest"
+      ],
+      "Discovery Sport": [
+        "Pure",
+        "SE",
+        "R-Dynamic SE",
+        "Dynamic SE"
+      ]
+    },
+    "Jaguar": {
+      "XE": [
+        "Pure",
+        "S",
+        "SE",
+        "Portfolio"
+      ],
+      "XF": [
+        "Pure",
+        "Prestige",
+        "Portfolio",
+        "R-Dynamic S"
+      ],
+      "XJ L": [
+        "Portfolio",
+        "3.0 V6 Diesel",
+        "Supercharged"
+      ],
+      "F-Type": [
+        "P300",
+        "R-Dynamic",
+        "V8 R",
+        "SVR",
+        "75 Edition"
+      ],
+      "F-Pace": [
+        "Prestige",
+        "R-Sport",
+        "R-Dynamic S",
+        "SVR"
+      ],
+      "I-Pace": [
+        "S",
+        "SE",
+        "HSE"
+      ]
+    },
+    "Aston Martin": {
+      "Vantage": [
+        "V8 Vantage",
+        "V12 Vantage S",
+        "V8 Coupe (2018+)",
+        "F1 Edition",
+        "V12 Edition",
+        "2025 Vantage"
+      ],
+      "DB9 / Vanquish": [
+        "DB9 Coupe",
+        "DB9 Volante",
+        "Vanquish V12 (Gen 2)",
+        "Vanquish V12 (2025)"
+      ],
+      "DB11": [
+        "V8 Coupe",
+        "V8 Volante",
+        "V12 Coupe",
+        "AMR"
+      ],
+      "DB12": [
+        "Coupe",
+        "Volante"
+      ],
+      "DBS Superleggera": [
+        "Superleggera Coupe",
+        "Superleggera Volante",
+        "770 Ultimate"
+      ],
+      "DBX": [
+        "V8",
+        "707"
+      ]
+    },
+    "Bentley": {
+      "Continental GT": [
+        "V8",
+        "V8 S",
+        "W12 Speed",
+        "GTC",
+        "Mulliner",
+        "Speed Hybrid"
+      ],
+      "Flying Spur": [
+        "V8",
+        "W12",
+        "Azure",
+        "Speed",
+        "Mulliner"
+      ],
+      "Bentayga": [
+        "V8",
+        "W12",
+        "S",
+        "Azure",
+        "EWB Mulliner"
+      ],
+      "Mulsanne": [
+        "Standard",
+        "Speed",
+        "Extended Wheelbase"
+      ]
+    },
+    "Rolls-Royce": {
+      "Ghost": [
+        "Series I",
+        "Series II",
+        "Extended",
+        "Black Badge"
+      ],
+      "Phantom": [
+        "Phantom VII",
+        "Phantom VIII",
+        "Extended Series II"
+      ],
+      "Wraith / Dawn": [
+        "Wraith",
+        "Wraith Black Badge",
+        "Dawn",
+        "Dawn Black Badge"
+      ],
+      "Cullinan": [
+        "Standard",
+        "Black Badge",
+        "Series II"
+      ],
+      "Spectre": [
+        "Ultra-Luxury EV"
+      ]
+    },
+    "Maserati": {
+      "Ghibli": [
+        "Diesel",
+        "GT Hybrid",
+        "Modena",
+        "Trofeo"
+      ],
+      "Quattroporte": [
+        "Diesel",
+        "GranLusso",
+        "GTS",
+        "Trofeo"
+      ],
+      "GranTurismo / GranCabrio": [
+        "Sport",
+        "MC Stradale",
+        "Modena",
+        "Trofeo",
+        "Folgore EV"
+      ],
+      "Levante": [
+        "Diesel",
+        "GT Hybrid",
+        "Modena",
+        "Trofeo"
+      ],
+      "Grecale": [
+        "GT",
+        "Modena",
+        "Trofeo",
+        "Folgore"
+      ],
+      "MC20": [
+        "Coupe",
+        "Cielo Spyder"
+      ]
+    },
+    "McLaren": {
+      "GT / GTS": [
+        "GT V8",
+        "GTS"
+      ],
+      "Artura": [
+        "Coupe",
+        "Spider"
+      ],
+      "570S / 600LT": [
+        "570S",
+        "570S Spider",
+        "600LT"
+      ],
+      "720S / 750S / 765LT": [
+        "720S",
+        "720S Spider",
+        "750S",
+        "750S Spider",
+        "765LT"
+      ]
+    },
+    "Lexus": {
+      "ES": [
+        "300h Exquisite",
+        "300h Luxury"
+      ],
+      "LS": [
+        "500h Luxury",
+        "500h Nishijin",
+        "500h Ultra Luxury"
+      ],
+      "NX": [
+        "300h Luxury",
+        "350h Exquisite",
+        "350h Overtrail",
+        "350h F-Sport"
+      ],
+      "RX": [
+        "450hL",
+        "350h Luxury",
+        "500h F-Sport+"
+      ],
+      "LX": [
+        "450d",
+        "570",
+        "500d"
+      ],
+      "LM": [
+        "350h 4-Seater Ultra Luxury",
+        "350h 7-Seater VIP"
+      ]
+    },
+    "Volvo": {
+      "XC40 / EX40 / C40 Recharge": [
+        "XC40 B4 Ultimate",
+        "XC40 Recharge",
+        "EX40",
+        "C40 Recharge"
+      ],
+      "XC60": [
+        "D5 Inscription",
+        "B5 Inscription",
+        "B5 Ultimate"
+      ],
+      "XC90": [
+        "D5 Inscription",
+        "T8 Excellence",
+        "B6 Ultimate",
+        "B5 Ultra"
+      ],
+      "S60 / S90": [
+        "S60 Inscription",
+        "S90 D4 Inscription",
+        "S90 B5 Ultimate"
+      ]
+    },
+    "MINI": {
+      "Cooper 3-Door / 5-Door": [
+        "Cooper D",
+        "Cooper S",
+        "Cooper SE Electric",
+        "JCW Hatch"
+      ],
+      "Cooper Convertible": [
+        "Cooper S Convertible",
+        "Seaside Edition"
+      ],
+      "Countryman": [
+        "Cooper S",
+        "Cooper S JCW Inspired",
+        "Electric E"
+      ]
+    },
+    "Maruti Suzuki": {
+      "Alto 800 / Alto K10": [
+        "Std",
+        "LXi",
+        "VXi",
+        "VXi+",
+        "VXi AGS",
+        "LXi CNG"
+      ],
+      "S-Presso": [
+        "Std",
+        "LXi",
+        "VXi",
+        "VXi+",
+        "VXi AGS"
+      ],
+      "Celerio": [
+        "LXi",
+        "VXi",
+        "ZXi",
+        "ZXi+",
+        "ZXi+ AGS"
+      ],
+      "WagonR": [
+        "LXi",
+        "VXi",
+        "ZXi",
+        "ZXi+",
+        "ZXi+ AGS",
+        "Tour H3"
+      ],
+      "Ignis": [
+        "Sigma",
+        "Delta",
+        "Zeta",
+        "Alpha",
+        "Alpha AMT"
+      ],
+      "Swift": [
+        "LXi",
+        "VXi",
+        "VXi (O)",
+        "ZXi",
+        "ZXi+",
+        "ZXi+ AGS",
+        "VDi / ZDi"
+      ],
+      "Dzire": [
+        "LXi",
+        "VXi",
+        "ZXi",
+        "ZXi+",
+        "ZXi+ AGS",
+        "VDi / ZDi"
+      ],
+      "Baleno": [
+        "Sigma",
+        "Delta",
+        "Zeta",
+        "Alpha",
+        "Alpha AMT",
+        "RS"
+      ],
+      "Fronx": [
+        "Sigma",
+        "Delta",
+        "Delta+",
+        "Zeta 1.0 Turbo",
+        "Alpha 1.0 Turbo AT"
+      ],
+      "Brezza / Vitara Brezza": [
+        "LXi",
+        "VXi",
+        "ZXi",
+        "ZXi+",
+        "ZXi+ AT",
+        "ZDi+"
+      ],
+      "Grand Vitara": [
+        "Sigma",
+        "Delta",
+        "Zeta",
+        "Alpha",
+        "Alpha AWD",
+        "Zeta+ Strong Hybrid",
+        "Alpha+ Strong Hybrid"
+      ],
+      "Ertiga": [
+        "LXi",
+        "VXi",
+        "ZXi",
+        "ZXi+",
+        "ZXi+ AT",
+        "VXi CNG"
+      ],
+      "XL6": [
+        "Zeta",
+        "Alpha",
+        "Alpha+",
+        "Alpha+ AT"
+      ],
+      "Ciaz": [
+        "Sigma",
+        "Delta",
+        "Zeta",
+        "Alpha",
+        "S"
+      ],
+      "Jimny": [
+        "Zeta 4WD",
+        "Alpha 4WD",
+        "Alpha AT"
+      ],
+      "Invicto": [
+        "Zeta+",
+        "Alpha+"
+      ]
+    },
+    "Hyundai": {
+      "Santro / Eon / i10": [
+        "Era",
+        "Magna",
+        "Sportz",
+        "Asta"
+      ],
+      "Grand i10 / Nios": [
+        "Era",
+        "Magna",
+        "Sportz",
+        "Asta",
+        "Corporate",
+        "Turbo"
+      ],
+      "i20 / i20 N Line": [
+        "Magna",
+        "Sportz",
+        "Asta",
+        "Asta (O)",
+        "N Line N6",
+        "N Line N8 DCT"
+      ],
+      "Exter": [
+        "EX",
+        "S",
+        "SX",
+        "SX (O)",
+        "SX (O) Connect",
+        "Knight Edition"
+      ],
+      "Aura / Xcent": [
+        "E",
+        "S",
+        "SX",
+        "SX (O)",
+        "SX+ AMT"
+      ],
+      "Venue / Venue N Line": [
+        "E",
+        "S",
+        "S+",
+        "SX",
+        "SX (O)",
+        "N Line N6",
+        "N Line N8 DCT"
+      ],
+      "Verna": [
+        "EX",
+        "S",
+        "SX",
+        "SX (O)",
+        "SX Turbo",
+        "SX (O) Turbo DCT"
+      ],
+      "Creta / Creta N Line / Electric": [
+        "E",
+        "EX",
+        "S",
+        "S (O)",
+        "SX",
+        "SX Tech",
+        "SX (O)",
+        "Knight Edition",
+        "N Line N8",
+        "N Line N10 DCT",
+        "Electric Executive",
+        "Electric Excellence"
+      ],
+      "Alcazar": [
+        "Executive",
+        "Prestige",
+        "Platinum",
+        "Signature"
+      ],
+      "Tucson / Elantra / Santa Fe": [
+        "GL (O)",
+        "Platinum",
+        "Signature AWD",
+        "SX (O) AT"
+      ],
+      "Ioniq 5 / Kona Electric": [
+        "Kona Premium",
+        "Ioniq 5 RWD 72.6 kWh"
+      ]
+    },
+    "Tata": {
+      "Tiago / Tiago EV": [
+        "XE",
+        "XM",
+        "XT",
+        "XZ",
+        "XZ+",
+        "NRG",
+        "EV XT MR",
+        "EV XZ+ Tech LR"
+      ],
+      "Tigor / Tigor EV": [
+        "XE",
+        "XM",
+        "XT",
+        "XZ",
+        "XZ+",
+        "EV XZ+ Lux"
+      ],
+      "Punch / Punch EV": [
+        "Pure",
+        "Adventure",
+        "Accomplished",
+        "Creative",
+        "Kaziranga",
+        "EV Smart",
+        "EV Adventure",
+        "EV Empowered+"
+      ],
+      "Altroz": [
+        "XE",
+        "XM+",
+        "XT",
+        "XZ",
+        "XZ+ LUX",
+        "Racer R1",
+        "Racer R3"
+      ],
+      "Nexon / Nexon EV": [
+        "Smart",
+        "Pure",
+        "Creative",
+        "Fearless",
+        "Dark Edition",
+        "EV Creative+",
+        "EV Fearless+",
+        "EV Empowered+ 45 kWh"
+      ],
+      "Curvv / Curvv EV": [
+        "Smart",
+        "Pure+",
+        "Creative",
+        "Accomplished+ A",
+        "EV Accomplished",
+        "EV Empowered+ A"
+      ],
+      "Harrier": [
+        "Smart",
+        "Pure",
+        "Adventure",
+        "Fearless+",
+        "Dark Edition",
+        "Red Dark"
+      ],
+      "Safari": [
+        "Storme VX",
+        "Smart",
+        "Pure",
+        "Adventure+",
+        "Accomplished+",
+        "Dark Edition"
+      ],
+      "Hexa / Nano / Zest": [
+        "Nano Twist / GenX XTA",
+        "Zest XT",
+        "Hexa XM / XT / XTA 4x4"
+      ]
+    },
+    "Mahindra": {
+      "Bolero / Bolero Neo": [
+        "B4",
+        "B6",
+        "B6 Opt",
+        "Neo N4",
+        "Neo N8",
+        "Neo N10 (O)",
+        "Neo+ P10"
+      ],
+      "XUV300 / XUV 3XO": [
+        "MX1",
+        "MX2 Pro",
+        "MX3",
+        "AX5",
+        "AX5 Luxury",
+        "AX7",
+        "AX7 Luxury"
+      ],
+      "XUV400": [
+        "EC Pro",
+        "EL Pro 39.4 kWh"
+      ],
+      "Thar": [
+        "CRDe 4x4",
+        "AX Opt RWD",
+        "LX RWD",
+        "LX 4WD Hard Top",
+        "Earth Edition"
+      ],
+      "Thar Roxx": [
+        "MX1",
+        "MX3",
+        "MX5",
+        "AX3 L",
+        "AX5 L",
+        "AX7 L 4WD"
+      ],
+      "Scorpio Classic / Scorpio-N": [
+        "Classic S",
+        "Classic S11",
+        "Z2",
+        "Z4",
+        "Z6",
+        "Z8 Select",
+        "Z8",
+        "Z8 L 4XPLOR"
+      ],
+      "XUV500": [
+        "W5",
+        "W7",
+        "W9",
+        "W11 (O)",
+        "W11 AWD"
+      ],
+      "XUV700": [
+        "MX",
+        "AX3",
+        "AX5",
+        "AX7",
+        "AX7 Luxury Pack",
+        "AX7 L AWD",
+        "Blaze Edition"
+      ],
+      "BE 6 / XEV 9e": [
+        "Pack One",
+        "Pack Two",
+        "Pack Three 79 kWh"
+      ]
+    },
+    "Toyota": {
+      "Glanza": [
+        "E",
+        "S",
+        "G",
+        "V",
+        "V AMT"
+      ],
+      "Urban Cruiser / Taisor": [
+        "E",
+        "S",
+        "S+",
+        "G Turbo",
+        "V Turbo AT"
+      ],
+      "Urban Cruiser Hyryder": [
+        "E",
+        "S",
+        "G",
+        "V",
+        "V AWD",
+        "S e-Drive Hybrid",
+        "V e-Drive Hybrid"
+      ],
+      "Innova / Innova Crysta": [
+        "G",
+        "GX",
+        "VX",
+        "ZX",
+        "Leadership Edition"
+      ],
+      "Innova Hycross": [
+        "GX",
+        "GX (O)",
+        "VX Strong Hybrid",
+        "ZX",
+        "ZX (O)"
+      ],
+      "Fortuner / Legender": [
+        "4x2 MT",
+        "4x2 AT",
+        "4x4 MT",
+        "4x4 AT",
+        "Legender 4x2",
+        "Legender 4x4",
+        "GR-S 4x4"
+      ],
+      "Hilux": [
+        "STD 4x4",
+        "High 4x4 MT",
+        "High 4x4 AT"
+      ],
+      "Camry": [
+        "Hybrid",
+        "Elegance",
+        "Sprint Edition"
+      ],
+      "Vellfire": [
+        "Executive Lounge",
+        "VIP Executive Lounge",
+        "Hi"
+      ],
+      "Land Cruiser (LC200 / LC300)": [
+        "LC 200 VX",
+        "LC 300 ZX",
+        "GR-S"
+      ],
+      "Corolla Altis / Etios": [
+        "Etios G / V / VX",
+        "Altis G / GL / VL CVT"
+      ]
+    },
+    "Kia": {
+      "Sonet": [
+        "HTE",
+        "HTK",
+        "HTK+",
+        "HTX",
+        "HTX+",
+        "GTX+",
+        "X-Line"
+      ],
+      "Syros": [
+        "HTK",
+        "HTK+",
+        "HTX",
+        "HTX+",
+        "HTX+ (O)"
+      ],
+      "Seltos": [
+        "HTE",
+        "HTK",
+        "HTK+",
+        "HTX",
+        "HTX+",
+        "GTX+",
+        "X-Line"
+      ],
+      "Carens": [
+        "Premium",
+        "Prestige",
+        "Prestige+",
+        "Luxury",
+        "Luxury+",
+        "X-Line"
+      ],
+      "Carnival": [
+        "Prestige",
+        "Limousine",
+        "Limousine Plus"
+      ],
+      "EV6 / EV9": [
+        "EV6 GT Line RWD",
+        "EV6 GT Line AWD",
+        "EV9 GT-Line AWD"
+      ]
+    },
+    "Honda": {
+      "Amaze": [
+        "E",
+        "S",
+        "V",
+        "VX",
+        "ZX"
+      ],
+      "City / City e:HEV": [
+        "SV",
+        "V",
+        "VX",
+        "ZX",
+        "e:HEV V",
+        "e:HEV ZX"
+      ],
+      "Elevate": [
+        "SV",
+        "V",
+        "VX",
+        "ZX",
+        "Apex / Black Edition"
+      ],
+      "Jazz / WR-V / Brio": [
+        "S",
+        "V",
+        "VX",
+        "ZX"
+      ],
+      "Civic / CR-V / Accord": [
+        "V",
+        "VX",
+        "ZX",
+        "Hybrid"
+      ]
+    },
+    "MG": {
+      "Hector / Hector Plus": [
+        "Style",
+        "Shine Pro",
+        "Select Pro",
+        "Smart Pro",
+        "Sharp Pro",
+        "Savvy Pro",
+        "Blackstorm"
+      ],
+      "Astor": [
+        "Sprint",
+        "Shine",
+        "Select",
+        "Sharp Pro",
+        "Savvy Pro"
+      ],
+      "ZS EV": [
+        "Executive",
+        "Excite Pro",
+        "Exclusive Plus",
+        "Essence"
+      ],
+      "Comet EV": [
+        "Executive",
+        "Excite",
+        "Exclusive",
+        "100-Year Edition"
+      ],
+      "Windsor EV": [
+        "Excite",
+        "Exclusive",
+        "Essence"
+      ],
+      "Gloster": [
+        "Super",
+        "Sharp",
+        "Savvy 4x4",
+        "Blackstorm"
+      ]
+    },
+    "Skoda": {
+      "Kylaq": [
+        "Classic",
+        "Signature",
+        "Signature+",
+        "Prestige"
+      ],
+      "Kushaq": [
+        "Classic",
+        "Onyx",
+        "Signature",
+        "Monte Carlo",
+        "Prestige"
+      ],
+      "Slavia": [
+        "Classic",
+        "Signature",
+        "Monte Carlo",
+        "Prestige"
+      ],
+      "Rapid": [
+        "Rider",
+        "Ambition",
+        "Onyx",
+        "Style",
+        "Monte Carlo"
+      ],
+      "Octavia / Laura": [
+        "Ambition",
+        "Style",
+        "L&K",
+        "vRS 230 / 245"
+      ],
+      "Superb": [
+        "Sportline",
+        "Laurin & Klement (L&K)"
+      ],
+      "Kodiaq": [
+        "Style",
+        "Sportline",
+        "Laurin & Klement (L&K)"
+      ]
+    },
+    "Volkswagen": {
+      "Polo": [
+        "Trendline",
+        "Comfortline",
+        "Highline Plus",
+        "GT TSI",
+        "GTI"
+      ],
+      "Vento / Ameo": [
+        "Trendline",
+        "Comfortline",
+        "Highline Plus",
+        "GT Line"
+      ],
+      "Virtus": [
+        "Comfortline",
+        "Highline",
+        "Topline",
+        "GT Line",
+        "GT Plus DSG"
+      ],
+      "Taigun": [
+        "Comfortline",
+        "Highline",
+        "Topline",
+        "GT Line",
+        "GT Plus Chrome / Sport"
+      ],
+      "Tiguan / T-Roc / Passat": [
+        "Comfortline",
+        "Elegance",
+        "Exclusive",
+        "R-Line"
+      ]
+    },
+    "Jeep": {
+      "Compass": [
+        "Sport",
+        "Longitude",
+        "Night Eagle",
+        "Limited (O)",
+        "Model S 4x4",
+        "Trailhawk"
+      ],
+      "Meridian": [
+        "Longitude",
+        "Limited (O)",
+        "Overland 4x4"
+      ],
+      "Wrangler": [
+        "Unlimited",
+        "Rubicon"
+      ],
+      "Grand Cherokee": [
+        "Limited",
+        "Summit",
+        "SRT",
+        "Signature Edition"
+      ]
+    },
+    "Nissan": {
+      "Magnite": [
+        "Visia",
+        "Acenta",
+        "N-Connecta",
+        "Tekna",
+        "Tekna+"
+      ],
+      "X-Trail": [
+        "4th Gen STD"
+      ],
+      "Kicks / Terrano / Sunny / Micra": [
+        "XL",
+        "XV",
+        "XV Premium"
+      ]
+    },
+    "Renault": {
+      "Kwid": [
+        "RXE",
+        "RXL",
+        "RXL (O)",
+        "RXT",
+        "Climber"
+      ],
+      "Triber": [
+        "RXE",
+        "RXL",
+        "RXT",
+        "RXZ"
+      ],
+      "Kiger": [
+        "RXE",
+        "RXL",
+        "RXT (O)",
+        "RXZ",
+        "RXZ Turbo CVT"
+      ],
+      "Duster / Captur": [
+        "RxE",
+        "RxS",
+        "RxZ",
+        "RxZ AWD"
+      ]
+    },
+    "BYD": {
+      "Atto 3": [
+        "Dynamic",
+        "Premium",
+        "Superior"
+      ],
+      "Seal": [
+        "Dynamic",
+        "Premium",
+        "Performance AWD"
+      ],
+      "e6 / eMAX 7": [
+        "GL",
+        "Premium 6/7-Seater",
+        "Superior 6/7-Seater"
+      ],
+      "Sealion 7": [
+        "Premium RWD",
+        "Performance AWD"
+      ]
+    },
+    "Citroen": {
+      "C3 / eC3": [
+        "Live",
+        "Feel",
+        "Shine",
+        "Shine Turbo AT"
+      ],
+      "C3 Aircross": [
+        "You",
+        "Plus",
+        "Max"
+      ],
+      "Basalt": [
+        "You",
+        "Plus",
+        "Max Turbo AT"
+      ],
+      "C5 Aircross": [
+        "Feel",
+        "Shine"
+      ]
+    }
+  }
+}

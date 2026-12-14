@@ -41,6 +41,7 @@ import {
 } from 'lucide-react';
 import { formatINR, API_BASE_URL } from '../utils/format';
 import CarVideoStudioModal from './CarVideoStudioModal';
+import indiaCatalogSeed from '../data/india_car_catalog_2011_2026.json';
 
 export const INDIAN_STATES = [
   "Andaman and Nicobar Islands",
@@ -374,7 +375,7 @@ export default function SellExchangeModal({
     initialShowrooms && initialShowrooms.length > 0 ? initialShowrooms : DEFAULT_SHOWROOM_HUBS
   );
   const [brandsList, setBrandsList] = useState(POPULAR_BRANDS);
-  const [carCatalog, setCarCatalog] = useState({});
+  const [carCatalog, setCarCatalog] = useState(() => indiaCatalogSeed?.catalog || {});
 
   // Park n Sale fields
   const [selectedHubId, setSelectedHubId] = useState(
