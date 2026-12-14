@@ -12,7 +12,8 @@ import {
   Palette,
   Flame,
   X,
-  Video
+  Video,
+  FlipHorizontal2
 } from 'lucide-react';
 
 const FILTER_PRESETS = [
@@ -30,6 +31,7 @@ export default function CarVideoStudioModal({
   onFallbackFileCapture
 }) {
   const [recordWithAudio, setRecordWithAudio] = useState(true);
+  const [mirrorVideo, setMirrorVideo] = useState(true);
   const [facingMode, setFacingMode] = useState('environment');
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
@@ -50,10 +52,15 @@ export default function CarVideoStudioModal({
   const rafRef = useRef(null);
   const timerRef = useRef(null);
   const filtersRef = useRef({ brightness: 100, contrast: 100, saturate: 100, warmth: 0 });
+  const mirrorVideoRef = useRef(true);
 
   useEffect(() => {
     filtersRef.current = { brightness, contrast, saturate, warmth };
   }, [brightness, contrast, saturate, warmth]);
+
+  useEffect(() => {
+    mirrorVideoRef.current = mirrorVideo;
+  }, [mirrorVideo]);
 
   const stopCameraResources = () => {
     if (rafRef.current) {
@@ -148,10 +155,16 @@ export default function CarVideoStudioModal({
         const ctx = canvas.getContext('2d');
         if (ctx) {
           const filterStr = buildFilterString(filtersRef.current);
+          ctx.save();
           if ('filter' in ctx) {
             ctx.filter = filterStr;
           }
+          if (mirrorVideoRef.current) {
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+          }
           ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+          ctx.restore();
         }
       }
       rafRef.current = requestAnimationFrame(drawLoop);
@@ -288,10 +301,10 @@ export default function CarVideoStudioModal({
   const cssFilterPreview = buildFilterString({ brightness, contrast, saturate, warmth });
 
   return (
-    <div className="fixed inset-0 z-[70] bg-white flex flex-col overflow-hidden animate-fadeIn">
+    <div className="fixed inset-0 z-[70] w-screen max-w-full min-w-0 bg-white flex flex-col overflow-hidden animate-fadeIn">
       {/* Header */}
       <div
-        className="px-3 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0"
+        className="w-full max-w-full min-w-0 px-3 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0"
         style={{ paddingTop: 'max(0.625rem, env(safe-area-inset-top, 0px))' }}
       >
         <div className="flex items-center space-x-2 min-w-0">
@@ -335,6 +348,19 @@ export default function CarVideoStudioModal({
 
           <button
             type="button"
+            onClick={() => setMirrorVideo((v) => !v)}
+            className={`p-1.5 rounded-xl border cursor-pointer ${
+              mirrorVideo
+                ? 'bg-indigo-100 text-indigo-700 border-indigo-300'
+                : 'bg-white text-slate-600 border-slate-300'
+            }`}
+            title={mirrorVideo ? 'Mirror: ON (click for Normal)' : 'Mirror: OFF (click to Mirror)'}
+          >
+            <FlipHorizontal2 className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
             onClick={handleFlipCamera}
             disabled={isRecording}
             className="p-1.5 rounded-xl bg-white text-slate-700 border border-slate-300 cursor-pointer disabled:opacity-40"
@@ -357,15 +383,15 @@ export default function CarVideoStudioModal({
       </div>
 
       {/* Live Preview Canvas */}
-      <div className="relative flex-1 min-h-0 bg-slate-950 overflow-hidden flex items-center justify-center">
+      <div className="relative w-full max-w-full min-w-0 flex-1 min-h-0 bg-slate-950 overflow-hidden flex items-center justify-center">
         <video ref={sourceVideoRef} autoPlay muted playsInline className="hidden" />
         <canvas
           ref={canvasRef}
-          className="w-full h-full object-contain block"
+          className="w-full h-full max-w-full max-h-full object-contain block"
           style={
             typeof CanvasRenderingContext2D !== 'undefined' && !('filter' in CanvasRenderingContext2D.prototype)
-              ? { filter: cssFilterPreview }
-              : undefined
+              ? { filter: cssFilterPreview, maxWidth: '100%', maxHeight: '100%' }
+              : { maxWidth: '100%', maxHeight: '100%' }
           }
         />
 
@@ -391,6 +417,15 @@ export default function CarVideoStudioModal({
           }`}>
             {recordWithAudio ? <Mic className="w-3 h-3" /> : <MicOff className="w-3 h-3" />}
             <span>{recordWithAudio ? 'Audio ON' : 'No Audio'}</span>
+          </div>
+
+          <div className={`flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] font-bold border ${
+            mirrorVideo
+              ? 'bg-indigo-950/75 text-indigo-200 border-indigo-400/40'
+              : 'bg-slate-900/75 text-slate-300 border-slate-500/40'
+          }`}>
+            <FlipHorizontal2 className="w-3 h-3" />
+            <span>{mirrorVideo ? 'Mirrored' : 'Normal'}</span>
           </div>
         </div>
 

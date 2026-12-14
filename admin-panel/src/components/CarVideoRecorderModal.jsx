@@ -12,7 +12,8 @@ import {
   Palette,
   Flame,
   X,
-  Video
+  Video,
+  FlipHorizontal2
 } from 'lucide-react';
 
 const FILTER_PRESETS = [
@@ -30,6 +31,7 @@ export default function CarVideoRecorderModal({
   onFallbackFileCapture
 }) {
   const [recordWithAudio, setRecordWithAudio] = useState(true);
+  const [mirrorVideo, setMirrorVideo] = useState(true);
   const [facingMode, setFacingMode] = useState('environment');
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
@@ -50,11 +52,16 @@ export default function CarVideoRecorderModal({
   const rafRef = useRef(null);
   const timerRef = useRef(null);
   const filtersRef = useRef({ brightness: 100, contrast: 100, saturate: 100, warmth: 0 });
+  const mirrorVideoRef = useRef(true);
   const isRecordingRef = useRef(false);
 
   useEffect(() => {
     filtersRef.current = { brightness, contrast, saturate, warmth };
   }, [brightness, contrast, saturate, warmth]);
+
+  useEffect(() => {
+    mirrorVideoRef.current = mirrorVideo;
+  }, [mirrorVideo]);
 
   useEffect(() => {
     isRecordingRef.current = isRecording;
@@ -153,10 +160,16 @@ export default function CarVideoRecorderModal({
         const ctx = canvas.getContext('2d');
         if (ctx) {
           const filterStr = buildFilterString(filtersRef.current);
+          ctx.save();
           if ('filter' in ctx) {
             ctx.filter = filterStr;
           }
+          if (mirrorVideoRef.current) {
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+          }
           ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+          ctx.restore();
         }
       }
       rafRef.current = requestAnimationFrame(drawLoop);
@@ -341,6 +354,21 @@ export default function CarVideoRecorderModal({
             <span>Enhance Filters</span>
           </button>
 
+          {/* Mirror Video Toggle */}
+          <button
+            type="button"
+            onClick={() => setMirrorVideo((v) => !v)}
+            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center space-x-1 border transition-all cursor-pointer ${
+              mirrorVideo
+                ? 'bg-indigo-50 text-indigo-700 border-indigo-300 hover:bg-indigo-100'
+                : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+            }`}
+            title={mirrorVideo ? 'Video mirrored horizontally (click for Normal)' : 'Normal orientation (click to Mirror)'}
+          >
+            <FlipHorizontal2 className="w-3.5 h-3.5" />
+            <span>{mirrorVideo ? 'Mirror: ON' : 'Mirror: OFF'}</span>
+          </button>
+
           {/* Flip Camera */}
           <button
             type="button"
@@ -403,6 +431,15 @@ export default function CarVideoRecorderModal({
           }`}>
             {recordWithAudio ? <Mic className="w-3 h-3" /> : <MicOff className="w-3 h-3" />}
             <span>{recordWithAudio ? 'Audio ON' : 'No Audio'}</span>
+          </div>
+
+          <div className={`flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-xs border ${
+            mirrorVideo
+              ? 'bg-indigo-950/75 text-indigo-200 border-indigo-400/40'
+              : 'bg-slate-900/75 text-slate-300 border-slate-500/40'
+          }`}>
+            <FlipHorizontal2 className="w-3 h-3" />
+            <span>{mirrorVideo ? 'Mirrored' : 'Normal'}</span>
           </div>
         </div>
 
