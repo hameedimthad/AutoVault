@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Globe, 
   MapPin, 
@@ -16,7 +16,7 @@ import {
   AlertCircle,
   Sparkles
 } from 'lucide-react';
-import { formatINR, maskName } from '../utils/format';
+import { formatINR, maskName, API_BASE_URL } from '../utils/format';
 import { 
   INDIAN_STATES, 
   STATE_CITIES_MAP, 
@@ -43,6 +43,23 @@ export default function OnlineMarketScreen({
   const [selectedPrice, setSelectedPrice] = useState('all');
   const [selectedOwners, setSelectedOwners] = useState('all');
   const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const [masterBrands, setMasterBrands] = useState([]);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/api/brands`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && Array.isArray(data.data)) {
+          setMasterBrands(data.data.map(b => b.name).filter(Boolean));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const brandOptions = useMemo(() => {
+    const carMakes = cars.map(c => c.make).filter(Boolean);
+    return Array.from(new Set([...masterBrands, ...POPULAR_BRANDS, ...carMakes]));
+  }, [masterBrands, cars]);
 
   const isOnlineSalesEnabled = settings?.enableOnlineSales !== false;
 
@@ -258,7 +275,7 @@ export default function OnlineMarketScreen({
               className="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-500 focus:bg-white appearance-none pr-7 cursor-pointer truncate"
             >
               <option value="all">All Brands</option>
-              {POPULAR_BRANDS.map(b => (
+              {brandOptions.map(b => (
                 <option key={b} value={b}>{b}</option>
               ))}
             </select>

@@ -23,7 +23,7 @@ import {
 import { formatINR, API_BASE_URL } from '../utils/format';
 import CarVideoRecorderModal from './CarVideoRecorderModal';
 
-export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpdated, carToEdit, showrooms = [] }) {
+export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpdated, carToEdit, showrooms = [], socket = null }) {
   const [activeStep, setActiveStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [isVideoStudioOpen, setIsVideoStudioOpen] = useState(false);
@@ -134,6 +134,37 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
   useEffect(() => {
     fetchDropdownMaster();
   }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      fetchDropdownMaster();
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    const handleBrandsSync = () => fetchDropdownMaster();
+    const handleAttrsSync = () => fetchDropdownMaster();
+    window.addEventListener('autovault:brands-updated', handleBrandsSync);
+    window.addEventListener('autovault:fleet-attributes-updated', handleAttrsSync);
+
+    if (socket) {
+      socket.on('brands-updated', (updatedBrands) => {
+        if (Array.isArray(updatedBrands)) setBrandsList(updatedBrands);
+      });
+      socket.on('fleet-attributes-updated', (updatedAttrs) => {
+        if (updatedAttrs) setFleetAttributes(updatedAttrs);
+      });
+    }
+
+    return () => {
+      window.removeEventListener('autovault:brands-updated', handleBrandsSync);
+      window.removeEventListener('autovault:fleet-attributes-updated', handleAttrsSync);
+      if (socket) {
+        socket.off('brands-updated');
+        socket.off('fleet-attributes-updated');
+      }
+    };
+  }, [socket]);
 
   const fetchDropdownMaster = async () => {
     try {
@@ -297,6 +328,19 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
         });
       }
       setActiveStep(1);
+      setCustomMode({
+        make: false,
+        model: false,
+        bodyType: false,
+        year: false,
+        numberOfOwners: false,
+        manufacturedMonthYear: false,
+        registrationState: false,
+        registrationMonthYear: false,
+        transmission: false,
+        drivetrain: false,
+        fuelType: false
+      });
     }
   }, [isOpen, carToEdit, showrooms]);
 
@@ -469,6 +513,24 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
     e.preventDefault();
     setSubmitting(true);
     try {
+      const enteredMake = (formData.make || '').trim();
+      if (enteredMake && !brandsList.some(b => b.name.toLowerCase() === enteredMake.toLowerCase())) {
+        try {
+          const brandRes = await fetch(`${API_BASE_URL}/api/brands`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: enteredMake, logoUrl: '' })
+          });
+          const brandData = await brandRes.json();
+          if (brandData.success) {
+            fetchDropdownMaster();
+            window.dispatchEvent(new CustomEvent('autovault:brands-updated'));
+          }
+        } catch (err) {
+          console.warn('Could not auto-save custom brand to master list:', err);
+        }
+      }
+
       const url = carToEdit ? `${API_BASE_URL}/api/cars/${carToEdit.id}` : `${API_BASE_URL}/api/cars`;
       const method = carToEdit ? 'PUT' : 'POST';
 

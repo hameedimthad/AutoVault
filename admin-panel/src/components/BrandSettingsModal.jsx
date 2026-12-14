@@ -450,6 +450,7 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
         setNewBrandName('');
         setNewBrandLogo('');
         fetchBrands();
+        window.dispatchEvent(new CustomEvent('autovault:brands-updated'));
       }
     } catch (err) {
       console.error('Failed to add brand:', err);
@@ -471,6 +472,7 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
       if (data.success) {
         setEditingBrandId(null);
         fetchBrands();
+        window.dispatchEvent(new CustomEvent('autovault:brands-updated'));
       }
     } catch (err) {
       console.error('Failed to update brand:', err);
@@ -486,6 +488,7 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
       const data = await res.json();
       if (data.success) {
         fetchBrands();
+        window.dispatchEvent(new CustomEvent('autovault:brands-updated'));
       }
     } catch (err) {
       console.error('Failed to delete brand:', err);
@@ -503,6 +506,7 @@ export default function BrandSettingsModal({ isOpen, onClose, currentSettings, o
       const data = await res.json();
       if (data.success) {
         setFleetAttributes(data.data);
+        window.dispatchEvent(new CustomEvent('autovault:fleet-attributes-updated'));
       }
     } catch (err) {
       console.error('Failed to update fleet attributes:', err);

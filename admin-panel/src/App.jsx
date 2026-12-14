@@ -653,6 +653,7 @@ export default function App() {
         onCarUpdated={handleCarUpdated}
         carToEdit={carToEdit}
         showrooms={showrooms}
+        socket={socket}
       />
 
       {/* Brand & Logo Provisioning Modal */}
