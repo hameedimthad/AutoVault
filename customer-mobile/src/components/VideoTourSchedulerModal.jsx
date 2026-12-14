@@ -16,7 +16,7 @@ import {
   AlertCircle,
   MapPin
 } from 'lucide-react';
-import { formatINR, API_BASE_URL } from '../utils/format';
+import { formatINR, API_BASE_URL, getCarTitle } from '../utils/format';
 import { getISTUpcomingDates, normalizeDateKey, normalizeTimeKey } from '../utils/istDate';
 import MiniCalendarPicker from './MiniCalendarPicker';
 
@@ -283,7 +283,7 @@ const fetchVideoSlots = async () => {
 
     const appointmentData = {
       carId: car.id,
-      carTitle: `${car.year} ${car.make} ${car.model}`,
+      carTitle: getCarTitle(car),
       customerName: clientName,
       customerEmail: clientEmail,
       customerPhone: clientPhone,
@@ -354,7 +354,7 @@ const fetchVideoSlots = async () => {
                 Video Appointment Reserved!
               </h4>
               <p className="text-xs text-slate-600 font-medium max-w-sm mx-auto mt-1">
-                Your private 1-on-1 session for the <strong className="text-slate-900">{car.year} {car.make} {car.model}</strong> has been routed to our Lead Appraiser Desk.
+                Your private 1-on-1 session for the <strong className="text-slate-900">{getCarTitle(car)}</strong> has been routed to our Lead Appraiser Desk.
               </p>
             </div>
 
@@ -409,7 +409,7 @@ const fetchVideoSlots = async () => {
                   />
                   <div className="min-w-0">
                     <h4 className="text-xs font-bold text-slate-900 truncate">
-                      {car.year} {car.make} {car.model}
+                      {getCarTitle(car)}
                     </h4>
                     <p className="text-xs font-extrabold text-amber-700">
                       {formatINR(car.price)}

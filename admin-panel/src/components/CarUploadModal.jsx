@@ -17,10 +17,13 @@ import {
   MapPin,
   UserCheck,
   Play,
-  RotateCcw
+  RotateCcw,
+  ArrowLeft,
+  ArrowRight,
+  Star
 } from 'lucide-react';
 
-import { formatINR, API_BASE_URL } from '../utils/format';
+import { formatINR, API_BASE_URL, getCarTitle } from '../utils/format';
 import CarVideoRecorderModal from './CarVideoRecorderModal';
 import indiaCatalogSeed from '../data/india_car_catalog_2011_2026.json';
 
@@ -43,6 +46,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
   const [isVideoStudioOpen, setIsVideoStudioOpen] = useState(false);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const [recordedVideoBlob, setRecordedVideoBlob] = useState(null);
+  const [draggedImageIndex, setDraggedImageIndex] = useState(null);
 
   const videoFileInputRef = useRef(null);
   const videoCameraInputRef = useRef(null);
@@ -215,6 +219,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
 
   const EMPTY_FORM_DATA = {
     // Step 1: Identification & Registration Columns
+    title: '',
     make: '',
     model: '',
     year: '',
@@ -309,6 +314,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
     if (isOpen) {
       if (carToEdit) {
         setFormData({
+          title: carToEdit.title || '',
           make: carToEdit.make || '',
           model: carToEdit.model || '',
           year: carToEdit.year || '',
@@ -526,6 +532,16 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
     setFormData(prev => ({ ...prev, images: prev.images.filter((_, idx) => idx !== index) }));
   };
 
+  const moveImage = (fromIdx, toIdx) => {
+    setFormData(prev => {
+      if (toIdx < 0 || toIdx >= prev.images.length || fromIdx === toIdx) return prev;
+      const updated = [...prev.images];
+      const [moved] = updated.splice(fromIdx, 1);
+      updated.splice(toIdx, 0, moved);
+      return { ...prev, images: updated };
+    });
+  };
+
   const addFeature = () => {
     if (newFeatureText.trim()) {
       setFormData(prev => ({ ...prev, features: [...prev.features, newFeatureText.trim()] }));
@@ -655,7 +671,7 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
             </div>
             <div className="min-w-0">
               <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 font-cinzel leading-snug">
-                {carToEdit ? `Edit: ${formData.year} ${formData.make} ${formData.model}` : 'Upload Premium Vehicle'}
+                {carToEdit ? `Edit: ${getCarTitle(formData)}` : 'Upload Premium Vehicle'}
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed mt-0.5">
                 {carToEdit ? 'Update all vehicle specs, owners, registration, inspection & media' : 'Add comprehensive showcase details for customer app display'}
@@ -880,6 +896,27 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                     />
                   )}
                 </div>
+              </div>
+
+              {/* Optional Listing Title (overrides default Year Make Model when provided) */}
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                    Listing Title <span className="text-slate-400 font-medium normal-case">(Optional)</span>
+                  </label>
+                  <span className="text-[11px] font-medium text-slate-500">
+                    {formData.title?.trim()
+                      ? 'Custom title will be displayed instead of default Year Make Model'
+                      : `Default: ${[formData.year, formData.make, formData.model].filter(Boolean).join(' ') || 'Year Make Model'}`}
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={formData.title || ''}
+                  onChange={(e) => handleChange('title', e.target.value)}
+                  placeholder="Optional custom title (leave empty to use Year Make Model)"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-amber-500 font-semibold"
+                />
               </div>
 
               {/* Second Row: Body Style, Model Year, Price, Mileage */}
@@ -1837,19 +1874,97 @@ export default function CarUploadModal({ isOpen, onClose, onCarCreated, onCarUpd
                   </button>
                 </div>
 
-                {/* Photo Previews Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+                {/* Photo Previews Grid (Drag or click arrows to reorder) */}
+                {formData.images.length > 0 && (
+                  <p className="text-[11px] text-slate-500 font-semibold">
+                    Drag photos or use ← → arrows to change order • Photo #1 is displayed as the main Cover image.
+                  </p>
+                )}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
                   {formData.images.map((img, idx) => (
-                    <div key={idx} className="relative group rounded-xl overflow-hidden border border-slate-200 aspect-video bg-slate-100 shadow-2xs">
-                      <img src={img} alt="Vehicle view" className="w-full h-full object-cover" />
+                    <div
+                      key={`${idx}-${img.slice(-24)}`}
+                      draggable
+                      onDragStart={() => setDraggedImageIndex(idx)}
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (draggedImageIndex !== null) {
+                          moveImage(draggedImageIndex, idx);
+                        }
+                        setDraggedImageIndex(null);
+                      }}
+                      onDragEnd={() => setDraggedImageIndex(null)}
+                      className={`relative group rounded-xl overflow-hidden border aspect-video bg-slate-100 shadow-2xs cursor-move transition-all ${
+                        draggedImageIndex === idx
+                          ? 'opacity-50 ring-2 ring-amber-500 border-amber-500'
+                          : idx === 0
+                          ? 'border-amber-400 ring-1 ring-amber-400/50'
+                          : 'border-slate-200'
+                      }`}
+                    >
+                      <img src={img} alt={`Vehicle view ${idx + 1}`} className="w-full h-full object-cover" />
+
+                      {/* Position / Cover Badge */}
+                      <span
+                        className={`absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-extrabold shadow-xs ${
+                          idx === 0
+                            ? 'bg-amber-500 text-slate-950'
+                            : 'bg-black/75 text-white'
+                        }`}
+                      >
+                        {idx === 0 ? '#1 Cover' : `#${idx + 1}`}
+                      </span>
+
                       <button
                         type="button"
                         onClick={() => removeImage(idx)}
-                        className="absolute top-2 right-2 p-2 rounded-lg bg-black/75 text-red-400 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
+                        className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/75 hover:bg-red-600 text-red-300 hover:text-white transition-colors cursor-pointer"
                         title="Remove photo"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
+
+                      {/* Reorder Controls */}
+                      {formData.images.length > 1 && (
+                        <div className="absolute bottom-1.5 left-1.5 right-1.5 flex items-center justify-between gap-1 bg-black/75 backdrop-blur-xs rounded-lg px-1.5 py-1">
+                          <button
+                            type="button"
+                            onClick={() => moveImage(idx, idx - 1)}
+                            disabled={idx === 0}
+                            className="p-1 rounded text-white hover:bg-white/20 disabled:opacity-30 cursor-pointer"
+                            title="Move Left / Earlier"
+                          >
+                            <ArrowLeft className="w-3.5 h-3.5" />
+                          </button>
+
+                          {idx > 0 ? (
+                            <button
+                              type="button"
+                              onClick={() => moveImage(idx, 0)}
+                              className="px-2 py-0.5 rounded bg-amber-500/90 hover:bg-amber-400 text-slate-950 text-[10px] font-extrabold flex items-center space-x-1 cursor-pointer"
+                              title="Set as #1 Cover Photo"
+                            >
+                              <Star className="w-2.5 h-2.5 fill-current" />
+                              <span>Set Cover</span>
+                            </button>
+                          ) : (
+                            <span className="text-[10px] font-bold text-amber-300 px-1">
+                              Primary
+                            </span>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => moveImage(idx, idx + 1)}
+                            disabled={idx === formData.images.length - 1}
+                            className="p-1 rounded text-white hover:bg-white/20 disabled:opacity-30 cursor-pointer"
+                            title="Move Right / Later"
+                          >
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

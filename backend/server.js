@@ -1662,9 +1662,10 @@ app.post('/api/cars', (req, res) => {
   }
   io.emit('cars-updated', cars);
 
+  const resolvedCarTitle = (newCar.title && String(newCar.title).trim()) || `${newCar.year || ''} ${newCar.make} ${newCar.model}`.trim();
   const autoNotif = {
     id: `notif-${Date.now()}`,
-    title: `✨ New Arrival: ${newCar.year || ''} ${newCar.make} ${newCar.model}`,
+    title: `✨ New Arrival: ${resolvedCarTitle}`,
     body: `${newCar.variant || 'Exquisite model'} in ${newCar.exteriorColor || 'Premium Finish'}. Offered at ${formatINR(newCar.price)}.`,
     type: "NEW_ARRIVAL",
     targetCarId: newCar.id,

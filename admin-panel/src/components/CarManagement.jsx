@@ -18,7 +18,7 @@ import {
   XCircle,
   Sparkles
 } from 'lucide-react';
-import { formatINR } from '../utils/format';
+import { formatINR, getCarTitle } from '../utils/format';
 
 export default function CarManagement({ 
   cars, 
@@ -57,6 +57,7 @@ export default function CarManagement({
   const filteredCars = cars.filter(c => {
     const resolvedShowroom = resolveCarShowroomLabel(c);
     const matchesSearch = 
+      (c.title || '').toLowerCase().includes(search.toLowerCase()) ||
       c.make.toLowerCase().includes(search.toLowerCase()) ||
       c.model.toLowerCase().includes(search.toLowerCase()) ||
       c.variant?.toLowerCase().includes(search.toLowerCase()) ||
@@ -163,7 +164,7 @@ export default function CarManagement({
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-bold text-sm text-slate-900 leading-snug">
-                    {car.year} {car.make} {car.model}
+                    {getCarTitle(car)}
                   </h3>
                   <p className="font-extrabold text-sm text-amber-600 shrink-0">
                     {formatINR(car.price)}
@@ -252,7 +253,7 @@ export default function CarManagement({
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px] font-bold">
               <tr>
-                <th className="py-4 px-6">Vehicle</th>
+                <th className="py-4 px-6">Title / Vehicle</th>
                 <th className="py-4 px-6">Showroom Hub</th>
                 <th className="py-4 px-6">Owners & Registration</th>
                 <th className="py-4 px-6">Valuation (INR)</th>
@@ -282,7 +283,7 @@ export default function CarManagement({
                       </div>
                       <div>
                         <div className="font-bold text-sm text-slate-900">
-                          {car.year} {car.make} {car.model}
+                          {getCarTitle(car)}
                         </div>
                         <p className="text-slate-500 text-xs font-medium">{car.variant}</p>
                         <p className="text-[10px] text-slate-400 font-mono mt-0.5">VIN: {car.vin || 'N/A'}</p>
@@ -400,7 +401,7 @@ export default function CarManagement({
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <h3 className="text-lg font-bold text-slate-900 font-cinzel">
-                  {selectedCarDetail.year} {selectedCarDetail.make} {selectedCarDetail.model}
+                  {getCarTitle(selectedCarDetail)}
                 </h3>
                 <p className="text-xs text-amber-700 font-bold">{selectedCarDetail.variant}</p>
               </div>

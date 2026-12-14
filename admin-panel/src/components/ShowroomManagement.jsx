@@ -21,7 +21,7 @@ import {
   LocateFixed,
   ChevronDown
 } from 'lucide-react';
-import { formatINR, API_BASE_URL } from '../utils/format';
+import { formatINR, API_BASE_URL, getCarTitle } from '../utils/format';
 
 const INDIAN_STATES = [
   "Andaman and Nicobar Islands",
@@ -1197,7 +1197,7 @@ export default function ShowroomManagement({ showrooms = [], cars = [], onShowro
                       />
                       <div className="min-w-0">
                         <h4 className="text-xs font-bold text-slate-900 truncate">
-                          {car.year} {car.make} {car.model}
+                          {getCarTitle(car)}
                         </h4>
                         <p className="text-[11px] font-bold text-amber-700">{formatINR(car.price)}</p>
                         <p className="text-[10px] text-slate-500 truncate">

@@ -13,7 +13,7 @@ import {
   X,
   ArrowLeft
 } from 'lucide-react';
-import { formatINR, API_BASE_URL } from '../utils/format';
+import { formatINR, API_BASE_URL, getCarTitle } from '../utils/format';
 
 export const getCarBodyType = (car) => {
   if (car.bodyType) return car.bodyType;
@@ -662,12 +662,20 @@ export default function FleetCatalogScreen({
                         </div>
 
                         {/* Car Name - Full Title */}
-                        <h3 className="text-[11px] font-extrabold text-slate-900 font-cinzel leading-tight mt-1.5">
-                          {car.year} {car.make}
-                        </h3>
-                        <p className="text-xs font-black text-slate-800 leading-snug mt-0.5">
-                          {car.model}
-                        </p>
+                        {car.title?.trim() ? (
+                          <h3 className="text-xs font-extrabold text-slate-900 font-cinzel leading-snug mt-1.5">
+                            {car.title.trim()}
+                          </h3>
+                        ) : (
+                          <>
+                            <h3 className="text-[11px] font-extrabold text-slate-900 font-cinzel leading-tight mt-1.5">
+                              {car.year} {car.make}
+                            </h3>
+                            <p className="text-xs font-black text-slate-800 leading-snug mt-0.5">
+                              {car.model}
+                            </p>
+                          </>
+                        )}
                       </div>
 
                       <div className="pt-1 border-t border-slate-100">

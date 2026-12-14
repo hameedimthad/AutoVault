@@ -92,3 +92,10 @@ export function applyDocumentMeta({ title, description, faviconUrl }) {
     appleLink.setAttribute('href', resolvedIcon);
   }
 }
+
+export function getCarTitle(car) {
+  if (!car) return '';
+  const custom = typeof car.title === 'string' ? car.title.trim() : '';
+  if (custom) return custom;
+  return [car.year, car.make, car.model].filter(Boolean).join(' ');
+}

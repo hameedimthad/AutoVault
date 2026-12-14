@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, CheckCircle2 } from 'lucide-react';
+import { getCarTitle } from '../utils/format';
 
 export default function InquiryModal({ isOpen, car, onClose, onSubmitInquiry, currentUser }) {
   const [name, setName] = useState(currentUser?.name || '');
@@ -36,7 +37,7 @@ export default function InquiryModal({ isOpen, car, onClose, onSubmitInquiry, cu
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div>
             <h3 className="text-base font-bold text-slate-900 font-cinzel">Book VIP Consultation</h3>
-            <p className="text-xs text-amber-700 font-bold">{car.year} {car.make} {car.model}</p>
+            <p className="text-xs text-amber-700 font-bold">{getCarTitle(car)}</p>
           </div>
           <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-700 font-bold">
             <X className="w-5 h-5" />

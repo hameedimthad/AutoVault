@@ -25,7 +25,7 @@ import {
   Globe,
   Clock
 } from 'lucide-react';
-import { formatINR, maskName } from '../utils/format';
+import { formatINR, maskName, getCarTitle } from '../utils/format';
 import VideoTourSchedulerModal from './VideoTourSchedulerModal';
 
 export default function CarDetailScreen({ 
@@ -150,8 +150,8 @@ export default function CarDetailScreen({
             <ChevronLeft className="w-6 h-6" />
           </button>
 
-          <span className="text-xs sm:text-sm font-bold text-slate-900 uppercase tracking-wider font-cinzel">
-            {car.make} {car.model}
+          <span className="text-xs sm:text-sm font-bold text-slate-900 uppercase tracking-wider font-cinzel truncate max-w-[65%]">
+            {car.title?.trim() ? car.title.trim() : `${car.make} ${car.model}`}
           </span>
 
           <div className="flex items-center space-x-2">
@@ -305,16 +305,20 @@ export default function CarDetailScreen({
       {/* Main Car Header & Title */}
       <div className="px-2.5 sm:px-5 pt-4 sm:pt-5 space-y-3 bg-white pb-5">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-amber-700 uppercase tracking-widest">
-            {car.year} • {car.make}
-          </span>
+          {!car.title?.trim() ? (
+            <span className="text-xs font-bold text-amber-700 uppercase tracking-widest">
+              {car.year} • {car.make}
+            </span>
+          ) : (
+            <span />
+          )}
           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
             {car.status}
           </span>
         </div>
 
         <h1 className="text-2xl font-bold text-slate-900 font-cinzel leading-tight">
-          {car.model}
+          {car.title?.trim() ? car.title.trim() : car.model}
         </h1>
         <p className="text-xs text-slate-500 font-medium">{car.variant}</p>
 
@@ -687,7 +691,7 @@ export default function CarDetailScreen({
             </a>
 
             <a
-              href={`https://wa.me/${cleanWhatsAppDigits}?text=${encodeURIComponent(`Hello ${customerName}, I am contacting you directly regarding your online listing for the ${car.year} ${car.make} ${car.model} on AutoVault (${car.price ? formatINR(car.price) : ''}). Is it still available?`)}`}
+              href={`https://wa.me/${cleanWhatsAppDigits}?text=${encodeURIComponent(`Hello ${customerName}, I am contacting you directly regarding your online listing for the ${getCarTitle(car)} on AutoVault (${car.price ? formatINR(car.price) : ''}). Is it still available?`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex-1 h-11 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs font-black uppercase tracking-tight flex items-center justify-center space-x-2 shadow-md shadow-emerald-600/20 cursor-pointer transition-all active:scale-95"
@@ -732,7 +736,7 @@ export default function CarDetailScreen({
 
             {/* 4. WhatsApp Icon Button */}
             <a
-              href={`https://wa.me/${cleanWhatsAppDigits}?text=${encodeURIComponent(`Hello ${settings?.brandName || 'AutoVault'} Concierge, I would like to inquire about the ${car.year} ${car.make} ${car.model} (${car.price ? formatINR(car.price) : ''}).`)}`}
+              href={`https://wa.me/${cleanWhatsAppDigits}?text=${encodeURIComponent(`Hello ${settings?.brandName || 'AutoVault'} Concierge, I would like to inquire about the ${getCarTitle(car)} (${car.price ? formatINR(car.price) : ''}).`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-xs shadow-emerald-600/20 active:scale-95 transition-all"
@@ -763,7 +767,7 @@ export default function CarDetailScreen({
               </button>
               <div className="min-w-0">
                 <p className="text-xs font-bold font-cinzel text-white leading-tight truncate">
-                  {car.year} {car.make} {car.model}
+                  {getCarTitle(car)}
                 </p>
                 <p className="text-[10px] text-amber-400 font-medium">
                   {isPlayingVideo ? 'Walkaround Video Tour' : `Photo ${activeImageIndex + 1} of ${car.images.length}`}

@@ -27,7 +27,7 @@ import {
   Search,
   X
 } from 'lucide-react';
-import { formatINR, API_BASE_URL } from '../utils/format';
+import { formatINR, API_BASE_URL, getCarTitle } from '../utils/format';
 
 export default function NotificationCenter({
   notifications = [],
@@ -158,7 +158,7 @@ export default function NotificationCenter({
   const buildSmartMessages = (car, duration, count) => {
     if (!car) return [];
     const isOnline = isOnlineCar(car);
-    const carName = `${car.year || 2023} ${car.make || 'Exotic'} ${car.model || 'Model'}`;
+    const carName = getCarTitle(car) || `${car.year || 2023} ${car.make || 'Exotic'} ${car.model || 'Model'}`;
     const location = car.location || car.city || 'India';
     const priceFormatted = car.price ? formatINR(car.price) : 'Price on Request';
 
@@ -661,7 +661,7 @@ export default function NotificationCenter({
                                 <span className="text-[10px] text-slate-400 font-bold">{car.year}</span>
                               </div>
                               <p className="text-xs font-bold text-slate-900 font-cinzel truncate mt-0.5">
-                                {car.make} {car.model}
+                                {getCarTitle(car)}
                               </p>
                               <p className="text-[11px] font-extrabold text-amber-700">
                                 {formatINR(car.price)}

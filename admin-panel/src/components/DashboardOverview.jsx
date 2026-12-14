@@ -10,7 +10,7 @@ import {
   Building2,
   Calendar
 } from 'lucide-react';
-import { formatINR } from '../utils/format';
+import { formatINR, getCarTitle } from '../utils/format';
 
 export default function DashboardOverview({ 
   stats, 
@@ -168,7 +168,7 @@ export default function DashboardOverview({
                   />
                   <div>
                     <h4 className="text-sm font-bold text-slate-900">
-                      {car.year} {car.make} {car.model}
+                      {getCarTitle(car)}
                     </h4>
                     <p className="text-xs text-slate-500 font-medium">
                       {car.variant} • {car.exteriorColor}

@@ -11,7 +11,7 @@ import {
   Sparkles,
   Phone
 } from 'lucide-react';
-import { formatINR } from '../utils/format';
+import { formatINR, getCarTitle } from '../utils/format';
 
 export default function HomeScreen({ 
   cars, 
@@ -33,6 +33,7 @@ export default function HomeScreen({
   const filteredCars = (cars || []).filter(c => {
     const matchesBrand = selectedBrand === 'All' || c.make.toLowerCase() === selectedBrand.toLowerCase();
     const matchesSearch = 
+      (c.title || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.make.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.model.toLowerCase().includes(searchQuery.toLowerCase()) ||
       c.variant?.toLowerCase().includes(searchQuery.toLowerCase());
@@ -120,12 +121,20 @@ export default function HomeScreen({
             {/* Vehicle Specs & Title */}
             <div className="p-4 sm:p-5 lg:p-6 bg-white lg:col-span-5 flex flex-col justify-between gap-3">
               <div>
-                <p className="text-[11px] font-bold text-amber-700 uppercase tracking-widest">
-                  {featuredCar.year} • {featuredCar.make}{featuredCar.bodyType ? ` • ${featuredCar.bodyType}` : ''}
-                </p>
-                <h2 className="text-xl lg:text-2xl font-bold text-slate-900 font-cinzel leading-tight mt-0.5">
-                  {featuredCar.model}
-                </h2>
+                {featuredCar.title?.trim() ? (
+                  <h2 className="text-xl lg:text-2xl font-bold text-slate-900 font-cinzel leading-tight">
+                    {featuredCar.title.trim()}
+                  </h2>
+                ) : (
+                  <>
+                    <p className="text-[11px] font-bold text-amber-700 uppercase tracking-widest">
+                      {featuredCar.year} • {featuredCar.make}{featuredCar.bodyType ? ` • ${featuredCar.bodyType}` : ''}
+                    </p>
+                    <h2 className="text-xl lg:text-2xl font-bold text-slate-900 font-cinzel leading-tight mt-0.5">
+                      {featuredCar.model}
+                    </h2>
+                  </>
+                )}
                 {featuredCar.variant && (
                   <p className="text-xs lg:text-sm text-slate-500 font-medium mt-0.5">{featuredCar.variant}</p>
                 )}
@@ -351,7 +360,7 @@ export default function HomeScreen({
                 <div className="flex items-start justify-between">
                   <div>
                     <h3 className="text-base font-bold text-slate-900 font-cinzel leading-tight">
-                      {car.year} {car.make} {car.model}
+                      {getCarTitle(car)}
                     </h3>
                     <p className="text-xs text-slate-500 font-medium mt-0.5">{car.variant}</p>
                   </div>

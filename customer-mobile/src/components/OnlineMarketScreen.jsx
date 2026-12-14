@@ -16,7 +16,7 @@ import {
   AlertCircle,
   Sparkles
 } from 'lucide-react';
-import { formatINR, maskName, API_BASE_URL } from '../utils/format';
+import { formatINR, maskName, API_BASE_URL, getCarTitle } from '../utils/format';
 import indiaCatalogSeed from '../data/india_car_catalog_2011_2026.json';
 import { 
   INDIAN_STATES, 
@@ -583,12 +583,20 @@ export default function OnlineMarketScreen({
                 <div className="p-5 space-y-3 bg-white">
                   <div className="flex items-start justify-between">
                     <div>
-                      <p className="text-[11px] font-bold text-amber-700 uppercase tracking-widest">
-                        {car.year} • {car.make}
-                      </p>
-                      <h2 className="text-xl font-bold text-slate-900 font-cinzel leading-tight mt-0.5">
-                        {car.model}
-                      </h2>
+                      {car.title?.trim() ? (
+                        <h2 className="text-xl font-bold text-slate-900 font-cinzel leading-tight">
+                          {car.title.trim()}
+                        </h2>
+                      ) : (
+                        <>
+                          <p className="text-[11px] font-bold text-amber-700 uppercase tracking-widest">
+                            {car.year} • {car.make}
+                          </p>
+                          <h2 className="text-xl font-bold text-slate-900 font-cinzel leading-tight mt-0.5">
+                            {car.model}
+                          </h2>
+                        </>
+                      )}
                       <p className="text-xs text-slate-500 font-medium mt-0.5">
                         Seller: <strong className="text-slate-700">{maskedOwnerName}</strong>
                       </p>
@@ -635,7 +643,7 @@ export default function OnlineMarketScreen({
                             <Phone className="w-3.5 h-3.5" />
                           </a>
                           <a
-                            href={`https://wa.me/${ownerPhone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello, I saw your online listing for the ${car.year} ${car.make} ${car.model} on AutoVault (${car.price ? formatINR(car.price) : ''}) and would like to inquire.`)}`}
+                            href={`https://wa.me/${ownerPhone.replace(/\D/g, '')}?text=${encodeURIComponent(`Hello, I saw your online listing for the ${getCarTitle(car)} on AutoVault (${car.price ? formatINR(car.price) : ''}) and would like to inquire.`)}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="p-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shadow-2xs"
