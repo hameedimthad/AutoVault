@@ -1445,10 +1445,14 @@ app.get('/api/showrooms', (req, res) => {
 });
 
 app.post('/api/showrooms', (req, res) => {
-  const { name, city, state, address, phone, manager, email, workingHours, image } = req.body;
+  const { name, city, state, address, latitude, longitude, googleMapsUrl, phone, whatsapp, manager, email, workingHours, dayWiseHours, holidays, image } = req.body;
   if (!name || !city) {
     return res.status(400).json({ success: false, message: 'Showroom name and city are required' });
   }
+
+  const parsedLat = latitude !== undefined && latitude !== '' ? Number(latitude) : undefined;
+  const parsedLng = longitude !== undefined && longitude !== '' ? Number(longitude) : undefined;
+  const resolvedPhone = phone || "+91 22 6980 4000";
 
   const newShowroom = {
     id: `showroom-${Date.now().toString(36)}`,
@@ -1456,10 +1460,16 @@ app.post('/api/showrooms', (req, res) => {
     city,
     state: state || city,
     address: address || `${city} Flagship Vault`,
-    phone: phone || "+91 22 6980 4000",
+    ...(Number.isFinite(parsedLat) ? { latitude: parsedLat } : {}),
+    ...(Number.isFinite(parsedLng) ? { longitude: parsedLng } : {}),
+    ...(googleMapsUrl ? { googleMapsUrl } : (Number.isFinite(parsedLat) && Number.isFinite(parsedLng) ? { googleMapsUrl: `https://maps.google.com/?q=${parsedLat},${parsedLng}` } : {})),
+    phone: resolvedPhone,
+    whatsapp: (whatsapp || '').trim() || resolvedPhone,
     manager: manager || "Alexander Drake",
     email: email || `concierge@autovault.in`,
     workingHours: workingHours || "10:00 AM - 08:30 PM (Mon - Sun)",
+    ...(dayWiseHours ? { dayWiseHours } : {}),
+    ...(Array.isArray(holidays) ? { holidays } : {}),
     image: image || "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1200&q=80",
     totalCapacity: 12,
     createdAt: new Date().toISOString()

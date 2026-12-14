@@ -94,19 +94,24 @@ export default function CarDetailScreen({
     car?.saleMethod === 'online'
   );
 
-  // Direct Customer/Owner contact details for online listings; Admin concierge for showroom fleet
+  // Resolve assigned showroom for showroom fleet cars
+  const carShowroom = showrooms.find(
+    s => (car?.showroomId && s.id === car.showroomId) || (car?.location && s.name === car.location)
+  ) || (showrooms.length === 1 ? showrooms[0] : null);
+
+  // Direct Customer/Owner contact details for online listings; Showroom phone/WhatsApp (with global concierge fallback) for showroom fleet
   const customerPhone = car?.ownerInfo?.phone || car?.sellerPhone || car?.phone;
   const customerWhatsApp = car?.ownerInfo?.phone || car?.sellerPhone || car?.phone;
   const customerName = car?.ownerInfo?.name || car?.sellerName || 'Verified Owner';
 
-  // Dynamic Contact info: use customer's phone for online listings, or Admin concierge for showroom fleet
+  // Dynamic Contact info: use customer's phone for online listings, or selected Showroom / Admin concierge for showroom fleet
   const rawPhone = isOnlineListing && customerPhone 
     ? customerPhone 
-    : (settings?.conciergePhone || '+91 98201 44820');
+    : (carShowroom?.phone || settings?.conciergePhone || '+91 98201 44820');
     
   const rawWhatsApp = isOnlineListing && customerWhatsApp 
     ? customerWhatsApp 
-    : (settings?.conciergeWhatsApp || '+91 98201 44820');
+    : (carShowroom?.whatsapp || carShowroom?.phone || settings?.conciergeWhatsApp || settings?.conciergePhone || '+91 98201 44820');
 
   const cleanPhoneLink = rawPhone.replace(/[^\d+]/g, '');
   const cleanWhatsAppDigits = rawWhatsApp.replace(/\D/g, '');
@@ -736,7 +741,7 @@ export default function CarDetailScreen({
 
             {/* 4. WhatsApp Icon Button */}
             <a
-              href={`https://wa.me/${cleanWhatsAppDigits}?text=${encodeURIComponent(`Hello ${settings?.brandName || 'AutoVault'} Concierge, I would like to inquire about the ${getCarTitle(car)} (${car.price ? formatINR(car.price) : ''}).`)}`}
+              href={`https://wa.me/${cleanWhatsAppDigits}?text=${encodeURIComponent(`Hello ${carShowroom?.name || settings?.brandName || 'AutoVault'} Concierge, I would like to inquire about the ${getCarTitle(car)} (${car.price ? formatINR(car.price) : ''}).`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="w-10 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-xs shadow-emerald-600/20 active:scale-95 transition-all"

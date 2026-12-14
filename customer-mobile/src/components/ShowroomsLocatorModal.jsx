@@ -153,8 +153,31 @@ export default function ShowroomsLocatorModal({
                     </p>
 
                     <p className="flex items-center space-x-1.5 font-medium text-slate-700">
-                      <Phone className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                      <span>Concierge Desk: <strong className="text-slate-900">{showroom.phone}</strong></span>
+                      <Phone className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />
+                      <span>
+                        Call Desk:{' '}
+                        <a
+                          href={`tel:${(showroom.phone || '').replace(/[^\d+]/g, '')}`}
+                          className="font-bold text-slate-900 hover:text-amber-700 underline decoration-amber-300"
+                        >
+                          {showroom.phone}
+                        </a>
+                      </span>
+                    </p>
+
+                    <p className="flex items-center space-x-1.5 font-medium text-slate-700">
+                      <MessageCircle className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                      <span>
+                        WhatsApp:{' '}
+                        <a
+                          href={`https://wa.me/${(showroom.whatsapp || showroom.phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${showroom.name}, I would like to inquire about your showroom.`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-bold text-emerald-700 hover:text-emerald-800 underline decoration-emerald-300"
+                        >
+                          {showroom.whatsapp || showroom.phone}
+                        </a>
+                      </span>
                     </p>
                   </div>
 

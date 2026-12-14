@@ -4,6 +4,7 @@ import {
   Plus, 
   MapPin, 
   Phone, 
+  MessageCircle,
   User, 
   Clock, 
   Car, 
@@ -140,6 +141,7 @@ export default function ShowroomManagement({ showrooms = [], cars = [], onShowro
     longitude: 72.8687,
     googleMapsUrl: 'https://maps.google.com/?q=19.0657,72.8687',
     phone: '+91 22 6980 4000',
+    whatsapp: '+91 98201 44820',
     manager: 'Alexander Drake',
     email: 'bkc@autovault.in',
     workingHours: '10:00 AM - 08:30 PM (Mon - Sun)',
@@ -168,6 +170,7 @@ export default function ShowroomManagement({ showrooms = [], cars = [], onShowro
       longitude: 72.8687,
       googleMapsUrl: 'https://maps.google.com/?q=19.0657,72.8687',
       phone: '+91 22 6980 4000',
+      whatsapp: '+91 98201 44820',
       manager: 'Alexander Drake',
       email: 'concierge@autovault.in',
       workingHours: '10:00 AM - 08:30 PM (Mon - Sun)',
@@ -191,6 +194,7 @@ export default function ShowroomManagement({ showrooms = [], cars = [], onShowro
       longitude: showroom.longitude || 72.8687,
       googleMapsUrl: showroom.googleMapsUrl || `https://maps.google.com/?q=${showroom.latitude || 19.0657},${showroom.longitude || 72.8687}`,
       phone: showroom.phone || '+91 22 6980 4000',
+      whatsapp: showroom.whatsapp || showroom.phone || '+91 22 6980 4000',
       manager: showroom.manager || 'Alexander Drake',
       email: showroom.email || 'bkc@autovault.in',
       workingHours: showroom.workingHours || '10:00 AM - 08:30 PM (Mon - Sun)',
@@ -499,10 +503,14 @@ export default function ShowroomManagement({ showrooms = [], cars = [], onShowro
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase">Direct Phone</p>
+                      <p className="text-[10px] font-bold text-slate-400 uppercase">Direct Phone & WhatsApp</p>
                       <p className="font-bold text-slate-800 mt-0.5 flex items-center space-x-1">
-                        <Phone className="w-3 h-3 text-emerald-600 shrink-0" />
+                        <Phone className="w-3 h-3 text-amber-600 shrink-0" />
                         <span>{showroom.phone}</span>
+                      </p>
+                      <p className="font-bold text-emerald-700 mt-0.5 flex items-center space-x-1 text-[11px]">
+                        <MessageCircle className="w-3 h-3 text-emerald-600 shrink-0" />
+                        <span>{showroom.whatsapp || showroom.phone}</span>
                       </p>
                     </div>
                     <div className="col-span-2 pt-2 border-t border-slate-200 flex flex-col items-start gap-2">
@@ -856,6 +864,20 @@ export default function ShowroomManagement({ showrooms = [], cars = [], onShowro
                   </div>
                 </div>
 
+                {/* Optional direct Google Maps Share URL */}
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-600 uppercase mb-1">
+                    Google Maps Link (Directions URL)
+                  </label>
+                  <input
+                    type="url"
+                    value={formData.googleMapsUrl || ''}
+                    onChange={(e) => setFormData(prev => ({ ...prev, googleMapsUrl: e.target.value }))}
+                    placeholder="https://maps.google.com/?q=13.0604,80.2496"
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-amber-500"
+                  />
+                </div>
+
                 {/* Quick Presets for Indian Supercar Hubs */}
                 <div>
                   <p className="text-[10px] font-bold text-slate-500 uppercase mb-1.5">Quick Hub GPS Presets:</p>
@@ -892,7 +914,7 @@ export default function ShowroomManagement({ showrooms = [], cars = [], onShowro
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                     Concierge Manager *
@@ -916,6 +938,18 @@ export default function ShowroomManagement({ showrooms = [], cars = [], onShowro
                     value={formData.phone}
                     onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
                     placeholder="+91 22 6980 4000"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 font-medium focus:outline-none focus:bg-white focus:border-amber-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    WhatsApp Number
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.whatsapp}
+                    onChange={(e) => setFormData(prev => ({ ...prev, whatsapp: e.target.value }))}
+                    placeholder="+91 98201 44820 (defaults to Phone)"
                     className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 font-medium focus:outline-none focus:bg-white focus:border-amber-500"
                   />
                 </div>

@@ -29,6 +29,12 @@ export default function Header({
     ? `${singleShowroom.city ? `${singleShowroom.city} Vault` : singleShowroom.name}`
     : (activeShowroom ? `${activeShowroom.city} Vault` : 'All Showrooms');
 
+  const headerPhone = activeShowroom?.phone || settings?.conciergePhone || '+91 98201 44820';
+  const headerWhatsApp = activeShowroom?.whatsapp || activeShowroom?.phone || settings?.conciergeWhatsApp || settings?.conciergePhone || '+91 98201 44820';
+  const whatsappGreeting = activeShowroom
+    ? `Hi ${activeShowroom.name}, I am interested in inquiring about your luxury cars.`
+    : `Hi ${settings?.brandName || 'AutoVault'}, I am interested in inquiring about your luxury cars.`;
+
   const uniqueStates = useMemo(() => {
     const list = [];
     showrooms.forEach(s => {
@@ -81,7 +87,7 @@ export default function Header({
                   type="button"
                   onClick={() => {
                     if (showrooms.length > 1) setIsDropdownOpen(true);
-                    else onOpenLocator();
+                    else if (onOpenLocator) onOpenLocator(singleShowroom?.id || null);
                   }}
                   className={`flex items-center space-x-1 text-[10px] text-amber-800 font-bold bg-amber-50 hover:bg-amber-100/80 px-2.5 py-0.5 rounded-full border border-amber-200/80 transition-colors ${
                     showrooms.length > 1 ? 'cursor-pointer' : 'cursor-default'
@@ -135,32 +141,40 @@ export default function Header({
             </nav>
           )}
 
-          {/* Quick Actions (Call, WhatsApp, Search & Notifications) */}
-          <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+          {/* Quick Actions (Call, WhatsApp, Location, Notifications & Account) */}
+          <div className="flex items-center space-x-1 sm:space-x-1.5 md:space-x-2 shrink-0">
             <a
-              href={`tel:${(settings?.conciergePhone || '+91 98201 44820').replace(/[^\d+]/g, '')}`}
-              className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer flex items-center justify-center transition-colors shadow-sm"
-              title="Call Concierge"
+              href={`tel:${headerPhone.replace(/[^\d+]/g, '')}`}
+              className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 cursor-pointer flex items-center justify-center transition-colors shadow-sm"
+              title={activeShowroom ? `Call ${activeShowroom.city || activeShowroom.name} (${headerPhone})` : `Call Concierge (${headerPhone})`}
             >
-              <Phone className="w-5 h-5 text-amber-600 shrink-0" />
+              <Phone className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 shrink-0" />
             </a>
             <a
-              href={`https://wa.me/${(settings?.conciergeWhatsApp || '+91 98201 44820').replace(/\D/g, '')}?text=${encodeURIComponent(`Hi ${settings?.brandName || 'AutoVault'}, I am interested in inquiring about your luxury cars.`)}`}
+              href={`https://wa.me/${headerWhatsApp.replace(/\D/g, '')}?text=${encodeURIComponent(whatsappGreeting)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-600 cursor-pointer flex items-center justify-center transition-colors shadow-sm"
-              title="WhatsApp Concierge"
+              className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-600 cursor-pointer flex items-center justify-center transition-colors shadow-sm"
+              title={activeShowroom ? `WhatsApp ${activeShowroom.city || activeShowroom.name} (${headerWhatsApp})` : `WhatsApp Concierge (${headerWhatsApp})`}
             >
-              <MessageCircle className="w-5 h-5 text-emerald-600 shrink-0" />
+              <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600 shrink-0" />
             </a>
             <button
+              type="button"
+              onClick={() => onOpenLocator && onOpenLocator(activeShowroom?.id || null)}
+              className="w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-600 cursor-pointer flex items-center justify-center transition-colors shadow-sm"
+              title={activeShowroom ? `Location & Directions (${activeShowroom.city || activeShowroom.name})` : 'Showroom Locations'}
+            >
+              <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-sky-600 shrink-0" />
+            </button>
+            <button
               onClick={onOpenNotifications}
-              className="relative w-9 h-9 md:w-10 md:h-10 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center transition-colors shadow-sm"
+              className="relative w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 cursor-pointer flex items-center justify-center transition-colors shadow-sm"
               title="Notifications"
             >
-              <Bell className="w-5 h-5 shrink-0" />
+              <Bell className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
               {unreadCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse border border-white"></span>
+                <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-500 animate-pulse border border-white"></span>
               )}
             </button>
 
@@ -174,7 +188,7 @@ export default function Header({
                   onOpenProfile();
                 }
               }}
-              className={`relative w-9 h-9 md:w-10 md:h-10 rounded-full cursor-pointer flex items-center justify-center transition-all shadow-sm active:scale-95 border ${
+              className={`relative w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-full cursor-pointer flex items-center justify-center transition-all shadow-sm active:scale-95 border ${
                 currentUser
                   ? 'bg-red-50 hover:bg-red-100 border-red-200 text-red-600'
                   : 'bg-gradient-to-br from-amber-50 to-amber-100/80 border-amber-300 text-amber-800 hover:bg-amber-100'
@@ -184,7 +198,7 @@ export default function Header({
               {currentUser ? (
                 <LogOut className="w-4 h-4 sm:w-5 sm:h-5 text-red-600 shrink-0" />
               ) : (
-                <User className="w-5 h-5 text-amber-700 shrink-0" />
+                <User className="w-4 h-4 sm:w-5 sm:h-5 text-amber-700 shrink-0" />
               )}
             </button>
           </div>
@@ -339,6 +353,12 @@ export default function Header({
                           </p>
                           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[9px] text-amber-800 font-bold mt-1">
                             <span>📞 {sh.phone}</span>
+                            {sh.whatsapp && sh.whatsapp !== sh.phone && (
+                              <>
+                                <span className="text-slate-300 font-normal">•</span>
+                                <span className="text-emerald-700">💬 {sh.whatsapp}</span>
+                              </>
+                            )}
                             <span className="text-slate-300 font-normal">•</span>
                             <span className="whitespace-nowrap">{sh.carCount || 0} Vehicles Available</span>
                           </div>
