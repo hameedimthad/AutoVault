@@ -16,7 +16,10 @@ import { formatINR, getCarTitle } from '../utils/format';
 import {
   buildListingShareMessage,
   getListingShareUrl,
-  fetchCarouselFiles
+  getCarCarouselUrls,
+  fetchCarouselFiles,
+  generateCarouselCollageBlob,
+  copyImageBlobToClipboard
 } from '../utils/shareListing';
 
 export default function ShareListingModal({
@@ -67,11 +70,6 @@ export default function ShareListingModal({
     }
   };
 
-  const handleOpenWhatsApp = () => {
-    const waUrl = `https://wa.me/?text=${encodeURIComponent(messageText)}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
-  };
-
   const triggerDownloadFiles = (files) => {
     files.forEach((file, i) => {
       const objUrl = URL.createObjectURL(file);
@@ -85,48 +83,85 @@ export default function ShareListingModal({
     });
   };
 
-  const handleShareCarouselAndDetails = async () => {
+  // Primary WhatsApp Share: sends ALL carousel photos natively on Android APK / Mobile Web,
+  // or copies the stitched Carousel Collage PNG to clipboard + opens WhatsApp pre-filled on Desktop!
+  const handleSendWhatsAppWithCarousel = async () => {
     setStatusNotice('');
     const targetIndices = selectedIndices.length > 0 ? selectedIndices : images.map((_, i) => i);
     setIsPreparingPhotos(true);
     try {
+      // 1. Native Android APK bridge (sends ALL carousel photos + text straight to WhatsApp!)
+      if (typeof window !== 'undefined' && window.AutoVaultNativeShare?.shareToWhatsApp) {
+        const absUrls = getCarCarouselUrls(car, targetIndices);
+        window.AutoVaultNativeShare.shareToWhatsApp(JSON.stringify(absUrls), messageText, true);
+        setStatusNotice(`Opening WhatsApp with ${absUrls.length} carousel photo${absUrls.length > 1 ? 's' : ''} and full details...`);
+        return;
+      }
+
+      // 2. Mobile browsers supporting navigator.share({ files }) -> OS Share Sheet -> WhatsApp
       const files = await fetchCarouselFiles(car, targetIndices);
-
-      // Copy detailed text to clipboard as fallback in case the target app strips text on multi-file share
-      try {
-        await navigator.clipboard.writeText(messageText);
-      } catch {}
-
       if (files.length > 0 && typeof navigator !== 'undefined' && navigator.share) {
         const canShareFiles = typeof navigator.canShare === 'function' ? navigator.canShare({ files }) : false;
         if (canShareFiles) {
+          try {
+            await navigator.clipboard.writeText(messageText);
+          } catch {}
           await navigator.share({
             title: `${title} (${priceLabel})`,
             text: messageText,
             files
           });
-          setStatusNotice(`Shared ${files.length} carousel photo${files.length > 1 ? 's' : ''} with details!`);
+          setStatusNotice(`Shared ${files.length} carousel photo${files.length > 1 ? 's' : ''} with full details!`);
           return;
         }
       }
 
-      if (files.length > 0) {
-        triggerDownloadFiles(files);
-        setStatusNotice(
-          `Downloaded ${files.length} carousel photo${files.length > 1 ? 's' : ''} & copied message! Attach the photos in WhatsApp and paste.`
-        );
-      } else if (typeof navigator !== 'undefined' && navigator.share) {
-        await navigator.share({
-          title: `${title} (${priceLabel})`,
-          text: messageText,
-          url: shareUrl
-        });
+      // 3. Desktop Web / Unsupported Web Share -> generate Carousel Collage PNG, copy to clipboard, and open WhatsApp
+      const collageBlob = await generateCarouselCollageBlob(car, targetIndices, settings);
+      const imageCopied = collageBlob ? await copyImageBlobToClipboard(collageBlob) : false;
+
+      if (!imageCopied && collageBlob) {
+        const collageFile = new File([collageBlob], `${(title || 'autovault').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-carousel.png`, { type: 'image/png' });
+        triggerDownloadFiles([collageFile]);
+      }
+
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(messageText)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+      if (imageCopied) {
+        setStatusNotice('Carousel Collage Image copied to clipboard & WhatsApp opened! Press Cmd+V (or Ctrl+V) inside WhatsApp to attach the carousel image with your pre-filled text.');
+      } else if (collageBlob) {
+        setStatusNotice('Downloaded Carousel Collage image & opened WhatsApp! Drag or attach the downloaded image onto your pre-filled WhatsApp message.');
       } else {
-        handleOpenWhatsApp();
+        setStatusNotice('Opened WhatsApp with listing details & preview link.');
       }
     } catch (err) {
       if (err?.name !== 'AbortError') {
-        handleOpenWhatsApp();
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(messageText)}`;
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      }
+    } finally {
+      setIsPreparingPhotos(false);
+    }
+  };
+
+  const handleCopyCollageImage = async () => {
+    const targetIndices = selectedIndices.length > 0 ? selectedIndices : images.map((_, i) => i);
+    setIsPreparingPhotos(true);
+    setStatusNotice('');
+    try {
+      const collageBlob = await generateCarouselCollageBlob(car, targetIndices, settings);
+      if (!collageBlob) {
+        setStatusNotice('Could not generate carousel collage image.');
+        return;
+      }
+      const copiedOk = await copyImageBlobToClipboard(collageBlob);
+      if (copiedOk) {
+        setStatusNotice('Carousel collage image copied! Paste (Cmd+V / Ctrl+V) directly into WhatsApp.');
+      } else {
+        const file = new File([collageBlob], `${(title || 'autovault').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-carousel.png`, { type: 'image/png' });
+        triggerDownloadFiles([file]);
+        setStatusNotice('Downloaded Carousel Collage PNG image.');
       }
     } finally {
       setIsPreparingPhotos(false);
@@ -324,7 +359,7 @@ export default function ShareListingModal({
           </div>
 
           {statusNotice && (
-            <div className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-900">
+            <div className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-900 leading-snug">
               {statusNotice}
             </div>
           )}
@@ -335,41 +370,42 @@ export default function ShareListingModal({
           className="p-4 pt-3 border-t border-slate-100 bg-white space-y-2 shrink-0"
           style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 0px))' }}
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={handleOpenWhatsApp}
-              className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-extrabold flex items-center justify-center space-x-1.5 shadow-md shadow-emerald-600/20 cursor-pointer transition-all"
-            >
+          <button
+            type="button"
+            disabled={isPreparingPhotos}
+            onClick={handleSendWhatsAppWithCarousel}
+            className="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] disabled:opacity-60 text-white text-xs font-extrabold flex items-center justify-center space-x-2 shadow-md shadow-emerald-600/20 cursor-pointer transition-all"
+          >
+            {isPreparingPhotos ? (
+              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+            ) : (
               <MessageCircle className="w-4 h-4 shrink-0" />
-              <span>Send on WhatsApp</span>
-            </button>
+            )}
+            <span>
+              {isPreparingPhotos ? 'Preparing Carousel Photos...' : 'Send on WhatsApp (Carousel Photo + Details)'}
+            </span>
+          </button>
 
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               disabled={isPreparingPhotos}
-              onClick={handleShareCarouselAndDetails}
-              className="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] disabled:opacity-60 text-amber-400 text-xs font-extrabold flex items-center justify-center space-x-1.5 shadow-sm cursor-pointer transition-all"
+              onClick={handleCopyCollageImage}
+              className="w-full py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-amber-400 text-[11px] font-bold flex items-center justify-center space-x-1.5 cursor-pointer transition-colors"
             >
-              {isPreparingPhotos ? (
-                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-              ) : (
-                <Images className="w-4 h-4 shrink-0" />
-              )}
-              <span>
-                {isPreparingPhotos ? 'Preparing Photos...' : 'Share Carousel Photos + Text'}
-              </span>
+              <Images className="w-3.5 h-3.5 shrink-0" />
+              <span>Copy Carousel Image</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCopyDetails}
+              className="w-full py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold flex items-center justify-center space-x-1.5 cursor-pointer transition-colors"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> : <Copy className="w-3.5 h-3.5 text-slate-500 shrink-0" />}
+              <span>{copied ? 'Copied Text!' : 'Copy Details & Link'}</span>
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={handleCopyDetails}
-            className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center space-x-1.5 cursor-pointer transition-colors"
-          >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
-            <span>{copied ? 'Copied Details & Link!' : 'Copy Full Details & Link'}</span>
-          </button>
         </div>
       </div>
     </div>

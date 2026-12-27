@@ -20,10 +20,12 @@ import {
   Share2
 } from 'lucide-react';
 import { formatINR, getCarTitle } from '../utils/format';
+import ShareListingModal from './ShareListingModal';
 
 export default function CarManagement({ 
   cars, 
   showrooms = [], 
+  settings = {},
   onOpenUploadModal, 
   onEditCar, 
   onDeleteCar, 
@@ -35,6 +37,7 @@ export default function CarManagement({
   const [filterShowroom, setFilterShowroom] = useState('All');
   const [filterStatus, setFilterStatus] = useState('All');
   const [selectedCarDetail, setSelectedCarDetail] = useState(null);
+  const [shareTargetCar, setShareTargetCar] = useState(null);
 
   const resolveCarShowroomLabel = (car) => {
     const activeShowroom = showrooms.find(s => s.id === car.showroomId);
@@ -47,31 +50,7 @@ export default function CarManagement({
   };
 
   const handleShareWhatsApp = (car) => {
-    const title = getCarTitle(car) || 'Luxury Vehicle';
-    const origin = (typeof window !== 'undefined' && window.location?.origin) ? window.location.origin : 'https://autovault.in';
-    const shareUrl = `${origin}/?car=${encodeURIComponent(car.id)}`;
-    const lines = [
-      `🚘 *${title}*`,
-      car.variant ? `_${car.variant}_` : null,
-      '',
-      `💰 *Price:* ${car.price ? formatINR(car.price) : 'Price on Request'}`,
-      `📍 *Location:* ${resolveCarShowroomLabel(car)}`,
-      car.status ? `✅ *Availability:* ${car.status}` : null,
-      '',
-      '*Specifications:*',
-      car.year ? `• Year: ${car.year}` : null,
-      car.mileage != null ? `• Odometer: ${Number(car.mileage).toLocaleString()} ${car.mileageUnit || 'km'}` : null,
-      `• Ownership: ${car.numberOfOwners || (car.previousOwners ? `${car.previousOwners} Owner(s)` : '1st Owner')}`,
-      car.engine ? `• Engine: ${car.engine}` : null,
-      car.horsepower ? `• Power: ${car.horsepower} HP${car.torque ? ` • ${car.torque}` : ''}` : null,
-      [car.fuelType, car.transmission].filter(Boolean).length ? `• Powertrain: ${[car.fuelType, car.transmission].filter(Boolean).join(' • ')}` : null,
-      car.drivetrain ? `• Drivetrain: ${car.drivetrain}` : null,
-      car.registrationState ? `• Registration: ${car.registrationState}` : null,
-      '',
-      `🔗 *View Full Listing & Details:*`,
-      shareUrl
-    ].filter((l) => l !== null);
-    window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
+    setShareTargetCar(car);
   };
 
   const makes = ['All', ...new Set(cars.map(c => c.make))];
@@ -567,6 +546,15 @@ export default function CarManagement({
           </div>
         </div>
       )}
+
+      {/* Admin WhatsApp Carousel Share Modal */}
+      <ShareListingModal
+        isOpen={Boolean(shareTargetCar)}
+        car={shareTargetCar}
+        settings={settings}
+        showrooms={showrooms}
+        onClose={() => setShareTargetCar(null)}
+      />
     </div>
   );
 }

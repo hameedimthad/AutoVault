@@ -5010,10 +5010,15 @@ const sendSeoHtml = (req, res, htmlPath, { isAdmin = false } = {}) => {
     if (ogImageUrl) {
       ogTags.push(
         `<meta property="og:image" content="${escapeHtmlAttr(ogImageUrl)}" />`,
+        `<meta property="og:image:secure_url" content="${escapeHtmlAttr(ogImageUrl)}" />`,
+        `<meta property="og:image:type" content="image/jpeg" />`,
+        `<meta property="og:image:width" content="1200" />`,
+        `<meta property="og:image:height" content="800" />`,
+        `<meta property="og:image:alt" content="${escapeHtmlAttr(titleText)}" />`,
         `<meta name="twitter:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
       );
     }
-    html = html.replace(/<\/head>/i, `  ${ogTags.join('\n  ')}\n  </head>`);
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, (m) => `${m}\n  ${ogTags.join('\n  ')}`);
 
     if (faviconHref) {
       if (/<link[^>]*rel=["'](?:shortcut )?icon["'][^>]*>/i.test(html)) {

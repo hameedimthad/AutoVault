@@ -26,14 +26,35 @@ export function getListingShareUrl(car) {
   return `https://autovault.in/?car=${encodedId}`;
 }
 
-export function getCarCarouselUrls(car) {
-  if (!car || !Array.isArray(car.images) || car.images.length === 0) return [];
-  return car.images.map((img, idx) => {
-    if (car.id) {
-      return `${API_BASE_URL}/api/cars/${encodeURIComponent(car.id)}/image/${idx}`;
+export function getAbsoluteImageUrl(car, img, idx = 0) {
+  if (!img || typeof img !== 'string') return '';
+  if (img.startsWith('data:')) {
+    if (car?.id) {
+      const base = (API_BASE_URL && /^https?:\/\//i.test(API_BASE_URL))
+        ? API_BASE_URL.replace(/\/+$/, '')
+        : (typeof window !== 'undefined' && window.location?.origin ? window.location.origin : 'https://autovault.in');
+      return `${base}/api/cars/${encodeURIComponent(car.id)}/image/${idx}`;
     }
-    return resolveMediaUrl(img);
-  });
+    return img;
+  }
+  const resolved = resolveMediaUrl(img);
+  if (/^https?:\/\//i.test(resolved)) return resolved;
+  if (resolved.startsWith('/')) {
+    const base = (API_BASE_URL && /^https?:\/\//i.test(API_BASE_URL))
+      ? API_BASE_URL.replace(/\/+$/, '')
+      : (typeof window !== 'undefined' && window.location?.origin ? window.location.origin : 'https://autovault.in');
+    return `${base}${resolved}`;
+  }
+  return resolved;
+}
+
+export function getCarCarouselUrls(car, selectedIndices = []) {
+  const images = Array.isArray(car?.images) ? car.images : [];
+  if (images.length === 0) return [];
+  const indices = selectedIndices.length > 0
+    ? selectedIndices.filter(i => i >= 0 && i < images.length)
+    : images.map((_, i) => i);
+  return indices.map((idx) => getAbsoluteImageUrl(car, images[idx], idx)).filter(Boolean);
 }
 
 export function buildListingShareMessage(car, settings = {}, showrooms = []) {
@@ -123,6 +144,33 @@ export function buildListingShareMessage(car, settings = {}, showrooms = []) {
   return lines.join('\n');
 }
 
+async function fetchImageBlobWithFallback(car, idx, rawImg) {
+  const candidates = [];
+  if (car?.id) {
+    candidates.push(`${API_BASE_URL}/api/cars/${encodeURIComponent(car.id)}/image/${idx}`);
+  }
+  if (rawImg) {
+    candidates.push(resolveMediaUrl(rawImg));
+  }
+
+  for (const url of candidates) {
+    if (!url) continue;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType && !contentType.startsWith('image/') && !url.startsWith('data:')) {
+        continue;
+      }
+      const blob = await res.blob();
+      if (blob && blob.size > 0) return blob;
+    } catch {
+      // try next candidate
+    }
+  }
+  return null;
+}
+
 export async function fetchCarouselFiles(car, selectedIndices = []) {
   const images = Array.isArray(car?.images) ? car.images : [];
   if (images.length === 0) return [];
@@ -137,23 +185,150 @@ export async function fetchCarouselFiles(car, selectedIndices = []) {
 
   const files = [];
   for (const idx of indices) {
-    const fetchUrl = car.id
-      ? `${API_BASE_URL}/api/cars/${encodeURIComponent(car.id)}/image/${idx}`
-      : resolveMediaUrl(images[idx]);
-    try {
-      const res = await fetch(fetchUrl);
-      if (!res.ok) continue;
-      const blob = await res.blob();
-      if (!blob || blob.size === 0) continue;
-      const ext = (blob.type || 'image/jpeg').includes('png')
-        ? 'png'
-        : (blob.type || '').includes('webp')
-        ? 'webp'
-        : 'jpg';
-      files.push(new File([blob], `${safeSlug}-${idx + 1}.${ext}`, { type: blob.type || 'image/jpeg' }));
-    } catch {
-      // Skip unreachable image gracefully
-    }
+    const blob = await fetchImageBlobWithFallback(car, idx, images[idx]);
+    if (!blob) continue;
+    const ext = (blob.type || 'image/jpeg').includes('png')
+      ? 'png'
+      : (blob.type || '').includes('webp')
+      ? 'webp'
+      : 'jpg';
+    files.push(new File([blob], `${safeSlug}-${idx + 1}.${ext}`, { type: blob.type || 'image/jpeg' }));
   }
   return files;
+}
+
+function loadImageFromBlob(blob) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(img);
+    };
+    img.onerror = (err) => {
+      URL.revokeObjectURL(url);
+      reject(err);
+    };
+    img.src = url;
+  });
+}
+
+function drawCoverImage(ctx, img, x, y, w, h) {
+  const imgRatio = img.width / img.height;
+  const boxRatio = w / h;
+  let sx = 0, sy = 0, sw = img.width, sh = img.height;
+  if (imgRatio > boxRatio) {
+    sw = img.height * boxRatio;
+    sx = (img.width - sw) / 2;
+  } else {
+    sh = img.width / boxRatio;
+    sy = (img.height - sh) / 2;
+  }
+  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+
+/**
+ * Generates a high-res stitched Carousel Collage PNG containing the selected
+ * vehicle photos plus a clean Title, Price, and Key Specs footer banner.
+ */
+export async function generateCarouselCollageBlob(car, selectedIndices = [], settings = {}) {
+  const images = Array.isArray(car?.images) ? car.images : [];
+  if (images.length === 0) return null;
+
+  const indices = (selectedIndices.length > 0
+    ? selectedIndices.filter(i => i >= 0 && i < images.length)
+    : images.map((_, i) => i)
+  ).slice(0, 4);
+
+  const loadedImages = [];
+  for (const idx of indices) {
+    const blob = await fetchImageBlobWithFallback(car, idx, images[idx]);
+    if (!blob) continue;
+    try {
+      loadedImages.push(await loadImageFromBlob(blob));
+    } catch {}
+  }
+  if (loadedImages.length === 0) return null;
+
+  const width = 1200;
+  const footerHeight = 148;
+  const padding = 12;
+  const mainAreaH = loadedImages.length === 1 ? 740 : 540;
+  const thumbRowH = loadedImages.length > 1 ? 210 : 0;
+  const height = padding + mainAreaH + (thumbRowH ? padding + thumbRowH : 0) + footerHeight;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.fillStyle = '#0F172A';
+  ctx.fillRect(0, 0, width, height);
+
+  // Main hero photo
+  drawCoverImage(ctx, loadedImages[0], padding, padding, width - padding * 2, mainAreaH);
+
+  // Remaining carousel photos stitched along bottom strip
+  if (loadedImages.length > 1) {
+    const extras = loadedImages.slice(1);
+    const totalGaps = padding * (extras.length - 1);
+    const thumbW = (width - padding * 2 - totalGaps) / extras.length;
+    const thumbY = padding + mainAreaH + padding;
+    extras.forEach((img, idx) => {
+      const thumbX = padding + idx * (thumbW + padding);
+      drawCoverImage(ctx, img, thumbX, thumbY, thumbW, thumbRowH);
+    });
+  }
+
+  // Footer info strip
+  const footerY = height - footerHeight;
+  ctx.fillStyle = '#0F172A';
+  ctx.fillRect(0, footerY, width, footerHeight);
+  ctx.fillStyle = '#D97706';
+  ctx.fillRect(0, footerY, width, 4);
+
+  const brand = (settings?.brandName || 'AUTOVAULT').toUpperCase();
+  const title = getCarTitle(car) || 'Featured Luxury Vehicle';
+  const priceText = car.price ? formatINR(car.price) : 'Price on Request';
+  const specsLine = [
+    car.year,
+    car.mileage != null ? `${Number(car.mileage).toLocaleString()} ${car.mileageUnit || 'km'}` : null,
+    car.fuelType,
+    car.transmission,
+    car.horsepower ? `${car.horsepower} HP` : null
+  ].filter(Boolean).join('  •  ');
+
+  ctx.fillStyle = '#F59E0B';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText(`${brand}  •  ${images.length} CAROUSEL PHOTOS`, 32, footerY + 38);
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText(title.slice(0, 42), 32, footerY + 84);
+
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = '600 21px sans-serif';
+  ctx.fillText(specsLine.slice(0, 72), 32, footerY + 122);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#FBBF24';
+  ctx.font = 'bold 40px sans-serif';
+  ctx.fillText(priceText, width - 32, footerY + 92);
+
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), 'image/png', 0.94);
+  });
+}
+
+export async function copyImageBlobToClipboard(blob) {
+  if (!blob || typeof navigator === 'undefined' || !navigator.clipboard?.write || typeof window?.ClipboardItem === 'undefined') {
+    return false;
+  }
+  try {
+    await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+    return true;
+  } catch {
+    return false;
+  }
 }

@@ -542,6 +542,7 @@ export default function App() {
             <CarManagement
               cars={cars}
               showrooms={showrooms}
+              settings={settings}
               onOpenUploadModal={() => {
                 setCarToEdit(null);
                 setIsUploadModalOpen(true);
