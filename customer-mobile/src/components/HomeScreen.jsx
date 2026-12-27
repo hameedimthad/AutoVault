@@ -9,7 +9,8 @@ import {
   Building2,
   MapPin,
   Sparkles,
-  Phone
+  Phone,
+  Share2
 } from 'lucide-react';
 import { formatINR, getCarTitle } from '../utils/format';
 
@@ -17,6 +18,7 @@ export default function HomeScreen({
   cars, 
   onSelectCar, 
   onStartLiveTour, 
+  onShareCar,
   savedCarIds, 
   onToggleSave, 
   activeShowroom,
@@ -81,17 +83,33 @@ export default function HomeScreen({
                   <span>Spotlight Drop</span>
                 </span>
 
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleSave(featuredCar.id);
-                  }}
-                  className="p-2 rounded-full bg-white/80 backdrop-blur-md text-slate-800 border border-white/40 shadow-sm"
-                >
-                  <Bookmark
-                    className={`w-3.5 h-3.5 ${savedCarIds.includes(featuredCar.id) ? 'fill-amber-600 text-amber-600' : 'text-slate-700'}`}
-                  />
-                </button>
+                <div className="flex items-center space-x-1.5">
+                  {onShareCar && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onShareCar(featuredCar);
+                      }}
+                      className="p-2 rounded-full bg-white/80 hover:bg-white backdrop-blur-md text-slate-800 border border-white/40 shadow-sm cursor-pointer transition-colors"
+                      title="Share Listing"
+                      aria-label="Share Spotlight Listing"
+                    >
+                      <Share2 className="w-3.5 h-3.5 text-slate-700" />
+                    </button>
+                  )}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleSave(featuredCar.id);
+                    }}
+                    className="p-2 rounded-full bg-white/80 backdrop-blur-md text-slate-800 border border-white/40 shadow-sm cursor-pointer"
+                  >
+                    <Bookmark
+                      className={`w-3.5 h-3.5 ${savedCarIds.includes(featuredCar.id) ? 'fill-amber-600 text-amber-600' : 'text-slate-700'}`}
+                    />
+                  </button>
+                </div>
               </div>
 
               {/* Live Video Walkaround Badge (only if admin enabled) */}
@@ -331,17 +349,33 @@ export default function HomeScreen({
                   )}
                 </div>
 
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleSave(car.id);
-                  }}
-                  className="absolute top-3 right-3 p-2 rounded-full bg-white/90 backdrop-blur-md text-slate-800 border border-slate-200 shadow-xs"
-                >
-                  <Bookmark
-                    className={`w-3.5 h-3.5 ${isSaved ? 'fill-amber-600 text-amber-600' : 'text-slate-600'}`}
-                  />
-                </button>
+                <div className="absolute top-3 right-3 flex items-center space-x-1.5">
+                  {onShareCar && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onShareCar(car);
+                      }}
+                      className="p-2 rounded-full bg-white/90 hover:bg-white backdrop-blur-md text-slate-800 border border-slate-200 shadow-xs cursor-pointer transition-colors"
+                      title="Share Listing"
+                      aria-label={`Share ${getCarTitle(car)}`}
+                    >
+                      <Share2 className="w-3.5 h-3.5 text-slate-600" />
+                    </button>
+                  )}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleSave(car.id);
+                    }}
+                    className="p-2 rounded-full bg-white/90 backdrop-blur-md text-slate-800 border border-slate-200 shadow-xs cursor-pointer"
+                  >
+                    <Bookmark
+                      className={`w-3.5 h-3.5 ${isSaved ? 'fill-amber-600 text-amber-600' : 'text-slate-600'}`}
+                    />
+                  </button>
+                </div>
 
                 <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/60 backdrop-blur-xs text-[10px] font-mono text-white font-medium">
                   {car.mileage?.toLocaleString()} {car.mileageUnit || 'km'}

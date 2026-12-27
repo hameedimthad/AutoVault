@@ -23,6 +23,7 @@ import OnlineMarketScreen from './components/OnlineMarketScreen';
 import SellExchangeModal from './components/SellExchangeModal';
 import VipProfileModal from './components/VipProfileModal';
 import AppSplashScreen from './components/AppSplashScreen';
+import ShareListingModal from './components/ShareListingModal';
 import { Smartphone, Monitor, Video, Radio, MessageSquare, X } from 'lucide-react';
 import { API_BASE_URL, getSocketUrl, applyDocumentMeta } from './utils/format';
 import { initAudioUnlock, playMessageSound } from './utils/sound';
@@ -80,6 +81,18 @@ export default function App() {
   const [isPhoneFrame, setIsPhoneFrame] = useState(true);
   const [isLocatorOpen, setIsLocatorOpen] = useState(false);
   const [locatorTargetShowroomId, setLocatorTargetShowroomId] = useState(null);
+  const [shareTargetCar, setShareTargetCar] = useState(null);
+  const deepLinkAppliedRef = useRef(false);
+  const pendingDeepLinkCarIdRef = useRef((() => {
+    if (typeof window === 'undefined') return '';
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const pathMatch = (window.location.pathname || '').match(/^\/car\/([^/?#]+)/);
+      return params.get('car') || (pathMatch ? decodeURIComponent(pathMatch[1]) : '') || '';
+    } catch {
+      return '';
+    }
+  })());
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authDefaultChannel, setAuthDefaultChannel] = useState('whatsapp');
   const [isConciergeChatOpen, setIsConciergeChatOpen] = useState(false);
@@ -388,6 +401,48 @@ export default function App() {
     }
   }, [showrooms]);
 
+  // Deep-link handling (?car=<id> or /car/<id>) so shared WhatsApp links open the exact car directly
+  useEffect(() => {
+    if (deepLinkAppliedRef.current || !Array.isArray(cars) || cars.length === 0) return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const pathMatch = (window.location.pathname || '').match(/^\/car\/([^/?#]+)/);
+      const targetId = pendingDeepLinkCarIdRef.current || params.get('car') || (pathMatch ? decodeURIComponent(pathMatch[1]) : '');
+      pendingDeepLinkCarIdRef.current = '';
+      deepLinkAppliedRef.current = true;
+      if (targetId) {
+        const found = cars.find(c => c.id === targetId);
+        if (found) {
+          setSelectedCar(found);
+          if (found.source === 'Online Sale' || found.listingType === 'online' || found.saleMethod === 'online') {
+            setActiveTab('online-market');
+          }
+        }
+      }
+    } catch {
+      pendingDeepLinkCarIdRef.current = '';
+      deepLinkAppliedRef.current = true;
+    }
+  }, [cars]);
+
+  // Keep URL synced with currently opened car listing so copying/sharing browser URL always points to that car
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.history?.replaceState) return;
+    // Do not clear ?car= before cars finish loading and resolving the initial deep link
+    if (pendingDeepLinkCarIdRef.current && !deepLinkAppliedRef.current) return;
+    try {
+      const url = new URL(window.location.href);
+      if (selectedCar?.id) {
+        url.searchParams.set('car', selectedCar.id);
+        window.history.replaceState(null, '', url.pathname === '/' ? `/?car=${encodeURIComponent(selectedCar.id)}` : url.toString());
+      } else if (url.searchParams.has('car') || /^\/car\/[^/]+/.test(url.pathname)) {
+        url.searchParams.delete('car');
+        const cleanPath = /^\/car\/[^/]+/.test(url.pathname) ? '/' : `${url.pathname}${url.search}`;
+        window.history.replaceState(null, '', cleanPath || '/');
+      }
+    } catch {}
+  }, [selectedCar?.id]);
+
   // When online sales or service suite is disabled, gracefully redirect away to discover
   useEffect(() => {
     if (settings?.enableOnlineSales === false && activeTab === 'online-market') {
@@ -581,6 +636,7 @@ export default function App() {
           socket={socket}
           onBack={() => setSelectedCar(null)}
           onStartLiveTour={handleStartLiveTour}
+          onShareCar={(carObj) => setShareTargetCar(carObj)}
           onOpenAuth={() => { if (isCustomerLoginEnabled) setIsAuthOpen(true); }}
           isSaved={savedCarIds.includes(selectedCar.id)}
           onToggleSave={toggleSaveCar}
@@ -608,6 +664,7 @@ export default function App() {
             cars={visibleCars}
             onSelectCar={(car) => setSelectedCar(car)}
             onStartLiveTour={handleStartLiveTour}
+            onShareCar={(carObj) => setShareTargetCar(carObj)}
             savedCarIds={savedCarIds}
             onToggleSave={toggleSaveCar}
             activeShowroom={activeShowroom}
@@ -622,6 +679,7 @@ export default function App() {
             cars={visibleCars}
             onSelectCar={(car) => setSelectedCar(car)}
             onStartLiveTour={handleStartLiveTour}
+            onShareCar={(carObj) => setShareTargetCar(carObj)}
             savedCarIds={savedCarIds}
             onToggleSave={toggleSaveCar}
             socket={socket}
@@ -633,6 +691,7 @@ export default function App() {
           <OnlineMarketScreen
             cars={onlineCars}
             onSelectCar={(car) => setSelectedCar(car)}
+            onShareCar={(carObj) => setShareTargetCar(carObj)}
             onOpenSellModal={() => {
               setSellExchangeOriginTab('online-market');
               setSellExchangeType('sell');
@@ -655,6 +714,7 @@ export default function App() {
               onOpenLocator={() => setIsLocatorOpen(true)}
               onSelectCar={(car) => setSelectedCar(car)}
               onStartLiveTour={handleStartLiveTour}
+              onShareCar={(carObj) => setShareTargetCar(carObj)}
               onBrowseFleet={() => setActiveTab('fleet')}
               savedCarIds={savedCarIds}
               onToggleSave={toggleSaveCar}
@@ -686,6 +746,7 @@ export default function App() {
           <SavedScreen
             savedCars={savedCars}
             onSelectCar={(car) => setSelectedCar(car)}
+            onShareCar={(carObj) => setShareTargetCar(carObj)}
             onToggleSave={toggleSaveCar}
             settings={settings}
           />
@@ -1041,6 +1102,15 @@ export default function App() {
             setCurrentUser(updatedUser);
           }}
           settings={settings}
+        />
+
+        {/* Share Listing Modal (WhatsApp Details, Carousel Images & Deep Link) */}
+        <ShareListingModal
+          isOpen={Boolean(shareTargetCar)}
+          car={shareTargetCar}
+          settings={settings}
+          showrooms={showrooms}
+          onClose={() => setShareTargetCar(null)}
         />
       </div>
     </div>

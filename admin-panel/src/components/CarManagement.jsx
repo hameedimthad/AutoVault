@@ -16,7 +16,8 @@ import {
   Building2,
   CheckCircle2,
   XCircle,
-  Sparkles
+  Sparkles,
+  Share2
 } from 'lucide-react';
 import { formatINR, getCarTitle } from '../utils/format';
 
@@ -43,6 +44,34 @@ export default function CarManagement({
     }
     if (showrooms.length > 0) return 'Unassigned Showroom';
     return car.showroomName || car.location || 'Unassigned Showroom';
+  };
+
+  const handleShareWhatsApp = (car) => {
+    const title = getCarTitle(car) || 'Luxury Vehicle';
+    const origin = (typeof window !== 'undefined' && window.location?.origin) ? window.location.origin : 'https://autovault.in';
+    const shareUrl = `${origin}/?car=${encodeURIComponent(car.id)}`;
+    const lines = [
+      `🚘 *${title}*`,
+      car.variant ? `_${car.variant}_` : null,
+      '',
+      `💰 *Price:* ${car.price ? formatINR(car.price) : 'Price on Request'}`,
+      `📍 *Location:* ${resolveCarShowroomLabel(car)}`,
+      car.status ? `✅ *Availability:* ${car.status}` : null,
+      '',
+      '*Specifications:*',
+      car.year ? `• Year: ${car.year}` : null,
+      car.mileage != null ? `• Odometer: ${Number(car.mileage).toLocaleString()} ${car.mileageUnit || 'km'}` : null,
+      `• Ownership: ${car.numberOfOwners || (car.previousOwners ? `${car.previousOwners} Owner(s)` : '1st Owner')}`,
+      car.engine ? `• Engine: ${car.engine}` : null,
+      car.horsepower ? `• Power: ${car.horsepower} HP${car.torque ? ` • ${car.torque}` : ''}` : null,
+      [car.fuelType, car.transmission].filter(Boolean).length ? `• Powertrain: ${[car.fuelType, car.transmission].filter(Boolean).join(' • ')}` : null,
+      car.drivetrain ? `• Drivetrain: ${car.drivetrain}` : null,
+      car.registrationState ? `• Registration: ${car.registrationState}` : null,
+      '',
+      `🔗 *View Full Listing & Details:*`,
+      shareUrl
+    ].filter((l) => l !== null);
+    window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
   };
 
   const makes = ['All', ...new Set(cars.map(c => c.make))];
@@ -221,6 +250,13 @@ export default function CarManagement({
 
               <div className="flex items-center space-x-1.5 shrink-0">
                 <button
+                  onClick={() => handleShareWhatsApp(car)}
+                  className="p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 cursor-pointer"
+                  title="Share Listing on WhatsApp"
+                >
+                  <Share2 className="w-4 h-4" />
+                </button>
+                <button
                   onClick={() => onEditCar(car)}
                   className="p-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer"
                   title="Edit"
@@ -360,8 +396,16 @@ export default function CarManagement({
                     </select>
                   </td>
 
-                  {/* Action Buttons: Edit, View, Delete */}
+                  {/* Action Buttons: Share, Edit, View, Delete */}
                   <td className="py-4 px-6 text-right space-x-2">
+                    <button
+                      onClick={() => handleShareWhatsApp(car)}
+                      className="p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors shadow-2xs cursor-pointer"
+                      title="Share Listing on WhatsApp"
+                    >
+                      <Share2 className="w-4 h-4" />
+                    </button>
+
                     {/* EDIT BUTTON (Opens modal with EVERYTHING for editing!) */}
                     <button
                       onClick={() => onEditCar(car)}

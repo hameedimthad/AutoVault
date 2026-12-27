@@ -14,7 +14,8 @@ import {
   ArrowLeft,
   ArrowUpDown,
   ChevronDown,
-  Check
+  Check,
+  Share2
 } from 'lucide-react';
 import { formatINR, API_BASE_URL, getCarTitle } from '../utils/format';
 
@@ -115,6 +116,7 @@ export default function FleetCatalogScreen({
   cars = [], 
   onSelectCar, 
   onStartLiveTour, 
+  onShareCar,
   savedCarIds = [], 
   onToggleSave,
   socket,
@@ -1149,10 +1151,24 @@ export default function FleetCatalogScreen({
                         )}
                       </div>
 
-                      <div className="pt-1 border-t border-slate-100">
+                      <div className="pt-1 border-t border-slate-100 flex items-center justify-between gap-1.5">
                         <p className="text-sm font-black text-amber-700 whitespace-nowrap">
                           {formatINR(car.price)}
                         </p>
+                        {onShareCar && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onShareCar(car);
+                            }}
+                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-amber-50 text-slate-600 hover:text-amber-700 border border-slate-200 hover:border-amber-300 cursor-pointer transition-colors shrink-0"
+                            title="Share Listing"
+                            aria-label={`Share ${getCarTitle(car)}`}
+                          >
+                            <Share2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>

@@ -1709,11 +1709,62 @@ app.post('/api/cars/:id/tag-showroom', (req, res) => {
 });
 
 app.get('/api/cars/:id', (req, res) => {
-  const car = cars.find(c => c.id === req.params.id);
+  const allCars = db.getCars();
+  const car = allCars.find(c => c.id === req.params.id) || cars.find(c => c.id === req.params.id);
   if (!car) {
     return res.status(404).json({ success: false, message: 'Car not found' });
   }
   res.json({ success: true, data: car });
+});
+
+app.get(['/api/cars/:id/og-image', '/api/cars/:id/image/:index'], async (req, res) => {
+  const allCars = db.getCars();
+  const car = allCars.find(c => c.id === req.params.id) || cars.find(c => c.id === req.params.id);
+  if (!car || !Array.isArray(car.images) || car.images.length === 0) {
+    return res.status(404).json({ success: false, message: 'Image not found' });
+  }
+  const idx = Math.max(0, Math.min(car.images.length - 1, parseInt(req.params.index || '0', 10) || 0));
+  const rawImg = car.images[idx];
+  if (!rawImg || typeof rawImg !== 'string') {
+    return res.status(404).json({ success: false, message: 'Image not found' });
+  }
+
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+
+  if (rawImg.startsWith('data:image/')) {
+    const match = rawImg.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+    if (match) {
+      const mime = match[1];
+      const buf = Buffer.from(match[2], 'base64');
+      res.setHeader('Content-Type', mime);
+      return res.send(buf);
+    }
+  }
+
+  const uploadMatch = rawImg.match(/\/uploads\/([^?#]+)/);
+  if (uploadMatch) {
+    const safeName = path.basename(uploadMatch[1]);
+    const localPath = path.join(uploadsDir, safeName);
+    if (fs.existsSync(localPath)) {
+      return res.sendFile(localPath);
+    }
+  }
+
+  if (/^https?:\/\//i.test(rawImg)) {
+    try {
+      const upstream = await fetch(rawImg);
+      if (upstream.ok) {
+        const contentType = upstream.headers.get('content-type') || 'image/jpeg';
+        const arrayBuf = await upstream.arrayBuffer();
+        res.setHeader('Content-Type', contentType);
+        return res.send(Buffer.from(arrayBuf));
+      }
+    } catch {}
+    return res.redirect(rawImg);
+  }
+
+  return res.status(404).json({ success: false, message: 'Image unavailable' });
 });
 
 app.post('/api/cars', (req, res) => {
@@ -4884,14 +4935,58 @@ const sendSeoHtml = (req, res, htmlPath, { isAdmin = false } = {}) => {
   try {
     let html = fs.readFileSync(htmlPath, 'utf8');
     const brand = platformSettings.brandName || 'AutoVault';
-    const titleText = isAdmin
+    const host = req.get('host') || 'localhost:5001';
+    const protocol = req.protocol || 'http';
+    const currentOrigin = `${protocol}://${host}`;
+
+    let titleText = isAdmin
       ? (platformSettings.adminSiteTitle || `${brand} Concierge & Admin Studio`)
       : (platformSettings.siteTitle || `${brand} • Curated Luxury Fleet`);
-    const descText = platformSettings.siteDescription || 'Discover curated luxury and exotic automobiles, verified showroom consignments, 1-on-1 live video walkarounds, and VIP concierge care.';
+    let descText = platformSettings.siteDescription || 'Discover curated luxury and exotic automobiles, verified showroom consignments, 1-on-1 live video walkarounds, and VIP concierge care.';
+    let ogImageUrl = '';
+    let ogPageUrl = currentOrigin;
+
+    if (!isAdmin) {
+      const pathCarMatch = (req.path || '').match(/^\/car\/([^/?#]+)/);
+      const requestedCarId = (req.query?.car && String(req.query.car)) || (pathCarMatch ? decodeURIComponent(pathCarMatch[1]) : '');
+      if (requestedCarId) {
+        const allCars = db.getCars();
+        const sharedCar = allCars.find(c => c.id === requestedCarId) || cars.find(c => c.id === requestedCarId);
+        if (sharedCar) {
+          const carTitle = (typeof sharedCar.title === 'string' && sharedCar.title.trim())
+            ? sharedCar.title.trim()
+            : [sharedCar.year, sharedCar.make, sharedCar.model].filter(Boolean).join(' ');
+          const priceStr = sharedCar.price ? formatINR(sharedCar.price) : 'Price on Request';
+          titleText = `${carTitle}${sharedCar.variant ? ` • ${sharedCar.variant}` : ''} (${priceStr}) | ${brand}`;
+          const specBits = [
+            sharedCar.mileage != null ? `${Number(sharedCar.mileage).toLocaleString()} ${sharedCar.mileageUnit || 'km'}` : null,
+            sharedCar.fuelType || null,
+            sharedCar.transmission || null,
+            sharedCar.numberOfOwners || null,
+            sharedCar.location || sharedCar.showroomName || null
+          ].filter(Boolean);
+          descText = specBits.join(' • ');
+          ogPageUrl = `${currentOrigin}/?car=${encodeURIComponent(sharedCar.id)}`;
+
+          const firstImg = Array.isArray(sharedCar.images) ? sharedCar.images[0] : '';
+          if (firstImg) {
+            if (firstImg.startsWith('data:')) {
+              ogImageUrl = `${currentOrigin}/api/cars/${encodeURIComponent(sharedCar.id)}/image/0`;
+            } else if (firstImg.startsWith('/')) {
+              ogImageUrl = `${currentOrigin}${firstImg}`;
+            } else if (firstImg.includes(':5001')) {
+              ogImageUrl = firstImg.replace(/https?:\/\/[^/]+:5001/g, currentOrigin);
+            } else {
+              ogImageUrl = firstImg;
+            }
+          }
+        }
+      }
+    }
+
     let faviconHref = platformSettings.faviconUrl || '';
     if (faviconHref && faviconHref.includes(':5001')) {
-      const origin = `${req.protocol || 'http'}://${req.get('host') || 'localhost:5001'}`;
-      faviconHref = faviconHref.replace(/https?:\/\/[^/]+:5001/g, origin);
+      faviconHref = faviconHref.replace(/https?:\/\/[^/]+:5001/g, currentOrigin);
     }
 
     html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtmlAttr(titleText)}</title>`);
@@ -4901,6 +4996,24 @@ const sendSeoHtml = (req, res, htmlPath, { isAdmin = false } = {}) => {
     } else {
       html = html.replace(/<\/head>/i, `  <meta name="description" content="${escapeHtmlAttr(descText)}" />\n  </head>`);
     }
+
+    const ogTags = [
+      `<meta property="og:site_name" content="${escapeHtmlAttr(brand)}" />`,
+      `<meta property="og:type" content="website" />`,
+      `<meta property="og:title" content="${escapeHtmlAttr(titleText)}" />`,
+      `<meta property="og:description" content="${escapeHtmlAttr(descText)}" />`,
+      `<meta property="og:url" content="${escapeHtmlAttr(ogPageUrl)}" />`,
+      `<meta name="twitter:card" content="${ogImageUrl ? 'summary_large_image' : 'summary'}" />`,
+      `<meta name="twitter:title" content="${escapeHtmlAttr(titleText)}" />`,
+      `<meta name="twitter:description" content="${escapeHtmlAttr(descText)}" />`
+    ];
+    if (ogImageUrl) {
+      ogTags.push(
+        `<meta property="og:image" content="${escapeHtmlAttr(ogImageUrl)}" />`,
+        `<meta name="twitter:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
+      );
+    }
+    html = html.replace(/<\/head>/i, `  ${ogTags.join('\n  ')}\n  </head>`);
 
     if (faviconHref) {
       if (/<link[^>]*rel=["'](?:shortcut )?icon["'][^>]*>/i.test(html)) {

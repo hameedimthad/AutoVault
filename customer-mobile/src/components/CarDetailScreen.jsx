@@ -23,7 +23,8 @@ import {
   Maximize2,
   ChevronRight,
   Globe,
-  Clock
+  Clock,
+  Share2
 } from 'lucide-react';
 import { formatINR, maskName, getCarTitle } from '../utils/format';
 import VideoTourSchedulerModal from './VideoTourSchedulerModal';
@@ -36,6 +37,7 @@ export default function CarDetailScreen({
   socket,
   onBack, 
   onStartLiveTour, 
+  onShareCar,
   onOpenAuth,
   isSaved, 
   onToggleSave, 
@@ -230,7 +232,18 @@ export default function CarDetailScreen({
             {car.title?.trim() ? car.title.trim() : `${car.make} ${car.model}`}
           </span>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-1.5">
+            {onShareCar && (
+              <button
+                type="button"
+                onClick={() => onShareCar(car)}
+                className="p-1.5 rounded-full text-slate-700 hover:text-amber-600 hover:bg-amber-50 cursor-pointer transition-colors"
+                title="Share Listing"
+                aria-label="Share Listing"
+              >
+                <Share2 className="w-5 h-5" />
+              </button>
+            )}
             <button
               onClick={() => onToggleSave(car.id)}
               className="p-1 -mr-1 text-slate-700 hover:text-amber-600 cursor-pointer transition-colors"

@@ -14,7 +14,8 @@ import {
   SlidersHorizontal,
   RotateCcw,
   AlertCircle,
-  Sparkles
+  Sparkles,
+  Share2
 } from 'lucide-react';
 import { formatINR, maskName, API_BASE_URL, getCarTitle } from '../utils/format';
 import indiaCatalogSeed from '../data/india_car_catalog_2011_2026.json';
@@ -28,6 +29,7 @@ import {
 export default function OnlineMarketScreen({
   cars = [],
   onSelectCar,
+  onShareCar,
   onOpenSellModal,
   savedCarIds = [],
   onToggleSave,
@@ -564,18 +566,34 @@ export default function OnlineMarketScreen({
                       <span>Direct Owner</span>
                     </span>
 
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (onToggleSave) onToggleSave(car.id);
-                      }}
-                      className="p-2 rounded-full bg-white/90 backdrop-blur-md text-slate-800 border border-white/40 shadow-sm cursor-pointer"
-                    >
-                      <Bookmark
-                        className={`w-3.5 h-3.5 ${isSaved ? 'fill-amber-600 text-amber-600' : 'text-slate-700'}`}
-                      />
-                    </button>
+                    <div className="flex items-center space-x-1.5">
+                      {onShareCar && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onShareCar(car);
+                          }}
+                          className="p-2 rounded-full bg-white/90 hover:bg-white backdrop-blur-md text-slate-800 border border-white/40 shadow-sm cursor-pointer transition-colors"
+                          title="Share Listing"
+                          aria-label={`Share ${getCarTitle(car)}`}
+                        >
+                          <Share2 className="w-3.5 h-3.5 text-slate-700" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (onToggleSave) onToggleSave(car.id);
+                        }}
+                        className="p-2 rounded-full bg-white/90 backdrop-blur-md text-slate-800 border border-white/40 shadow-sm cursor-pointer"
+                      >
+                        <Bookmark
+                          className={`w-3.5 h-3.5 ${isSaved ? 'fill-amber-600 text-amber-600' : 'text-slate-700'}`}
+                        />
+                      </button>
+                    </div>
                   </div>
                 </div>
 

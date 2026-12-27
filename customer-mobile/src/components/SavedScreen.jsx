@@ -1,8 +1,8 @@
 import React from 'react';
-import { Bookmark, ShieldCheck, Video, CarFront } from 'lucide-react';
-import { formatINR } from '../utils/format';
+import { Bookmark, ShieldCheck, Video, Share2 } from 'lucide-react';
+import { formatINR, getCarTitle } from '../utils/format';
 
-export default function SavedScreen({ savedCars = [], onSelectCar, onToggleSave, settings }) {
+export default function SavedScreen({ savedCars = [], onSelectCar, onShareCar, onToggleSave, settings }) {
   const showScore = settings?.enableInspectionReport !== false;
   return (
     <div className="max-w-7xl mx-auto w-full pb-24 md:pb-12 px-2.5 sm:px-5 pt-2.5 sm:pt-3 space-y-4 bg-white">
@@ -50,18 +50,34 @@ export default function SavedScreen({ savedCars = [], onSelectCar, onToggleSave,
                   )}
                 </div>
 
-                {/* Bookmark Toggle Button */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleSave(car.id);
-                  }}
-                  className="absolute top-2 right-2 p-1.5 rounded-full bg-white/95 backdrop-blur-md text-amber-600 border border-slate-200 shadow-2xs cursor-pointer hover:scale-105 transition-transform"
-                  title="Remove from Saved"
-                >
-                  <Bookmark className="w-3.5 h-3.5 fill-amber-600" />
-                </button>
+                {/* Share & Bookmark Buttons */}
+                <div className="absolute top-2 right-2 flex items-center space-x-1">
+                  {onShareCar && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onShareCar(car);
+                      }}
+                      className="p-1.5 rounded-full bg-white/95 backdrop-blur-md text-slate-700 hover:text-amber-700 border border-slate-200 shadow-2xs cursor-pointer hover:scale-105 transition-transform"
+                      title="Share Listing"
+                      aria-label={`Share ${getCarTitle(car)}`}
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleSave(car.id);
+                    }}
+                    className="p-1.5 rounded-full bg-white/95 backdrop-blur-md text-amber-600 border border-slate-200 shadow-2xs cursor-pointer hover:scale-105 transition-transform"
+                    title="Remove from Saved"
+                  >
+                    <Bookmark className="w-3.5 h-3.5 fill-amber-600" />
+                  </button>
+                </div>
 
                 {/* Spec / Mileage Overlay */}
                 <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-xs text-[9.5px] font-mono text-white font-medium">
