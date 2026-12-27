@@ -343,12 +343,38 @@ export function blobToDataUrl(blob) {
   });
 }
 
+export async function fetchSinglePhotoBlob(car, idx = 0) {
+  const images = Array.isArray(car?.images) ? car.images : [];
+  if (images.length === 0) return null;
+  const safeIdx = Math.max(0, Math.min(idx, images.length - 1));
+  return fetchImageBlobWithFallback(car, safeIdx, images[safeIdx]);
+}
+
+async function convertBlobToPngBlob(blob) {
+  if (!blob) return null;
+  if (blob.type === 'image/png') return blob;
+  try {
+    const img = await loadImageFromBlob(blob);
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth || img.width || 1200;
+    canvas.height = img.naturalHeight || img.height || 800;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return await new Promise((resolve) => canvas.toBlob((out) => resolve(out), 'image/png'));
+  } catch {
+    return null;
+  }
+}
+
 export async function copyImageBlobToClipboard(blob) {
   if (!blob || typeof navigator === 'undefined' || !navigator.clipboard?.write || typeof window?.ClipboardItem === 'undefined') {
     return false;
   }
   try {
-    await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+    const pngBlob = await convertBlobToPngBlob(blob);
+    if (!pngBlob) return false;
+    await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': pngBlob })]);
     return true;
   } catch {
     return false;

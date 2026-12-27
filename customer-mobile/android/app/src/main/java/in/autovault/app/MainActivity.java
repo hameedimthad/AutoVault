@@ -60,10 +60,14 @@ public class MainActivity extends BridgeActivity {
                     for (int i = 0; i < maxPhotos; i++) {
                         String rawUrl = arr.optString(i, "");
                         if (rawUrl == null || rawUrl.trim().isEmpty()) continue;
-                        File outFile = new File(cacheDir, "autovault-car-" + (i + 1) + ".jpg");
+                        String ext = ".jpg";
+                        File outFile = null;
                         boolean saved = false;
 
                         if (rawUrl.startsWith("data:image/") && rawUrl.contains(",")) {
+                            if (rawUrl.startsWith("data:image/png")) ext = ".png";
+                            else if (rawUrl.startsWith("data:image/webp")) ext = ".webp";
+                            outFile = new File(cacheDir, "autovault-car-" + (i + 1) + ext);
                             String base64Part = rawUrl.substring(rawUrl.indexOf(',') + 1);
                             byte[] decoded = Base64.decode(base64Part, Base64.DEFAULT);
                             try (FileOutputStream fos = new FileOutputStream(outFile)) {
@@ -80,6 +84,12 @@ public class MainActivity extends BridgeActivity {
                                 conn.setInstanceFollowRedirects(true);
                                 conn.setRequestProperty("User-Agent", "AutoVaultAndroid/1.0");
                                 if (conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
+                                    String contentType = conn.getContentType();
+                                    if (contentType != null) {
+                                        if (contentType.contains("png")) ext = ".png";
+                                        else if (contentType.contains("webp")) ext = ".webp";
+                                    }
+                                    outFile = new File(cacheDir, "autovault-car-" + (i + 1) + ext);
                                     try (InputStream is = conn.getInputStream();
                                          FileOutputStream fos = new FileOutputStream(outFile)) {
                                         byte[] buf = new byte[8192];
@@ -98,7 +108,7 @@ public class MainActivity extends BridgeActivity {
                             }
                         }
 
-                        if (saved && outFile.exists()) {
+                        if (saved && outFile != null && outFile.exists()) {
                             Uri contentUri = FileProvider.getUriForFile(
                                 MainActivity.this,
                                 getPackageName() + ".fileprovider",

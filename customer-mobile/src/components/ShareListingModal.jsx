@@ -18,9 +18,8 @@ import {
   getListingShareUrl,
   getCarCarouselUrls,
   fetchCarouselFiles,
-  generateCarouselCollageBlob,
-  copyImageBlobToClipboard,
-  blobToDataUrl
+  fetchSinglePhotoBlob,
+  copyImageBlobToClipboard
 } from '../utils/shareListing';
 
 export default function ShareListingModal({
@@ -73,82 +72,85 @@ export default function ShareListingModal({
 
   const triggerDownloadFiles = (files) => {
     files.forEach((file, i) => {
-      const objUrl = URL.createObjectURL(file);
-      const a = document.createElement('a');
-      a.href = objUrl;
-      a.download = file.name || `car-photo-${i + 1}.jpg`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
+      const doDownload = () => {
+        const objUrl = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = objUrl;
+        a.download = file.name || `car-photo-${i + 1}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(objUrl), 3500);
+      };
+      if (i === 0) {
+        doDownload();
+      } else {
+        setTimeout(doDownload, i * 180);
+      }
     });
   };
 
-  // Primary WhatsApp Share: packages selected carousel photos into ONE grouped Carousel Collage card
-  // so WhatsApp sends the image + detailed message + link together as ONE single bubble!
+  // Primary WhatsApp Share: sends ALL selected carousel photos as separate images
+  // (WhatsApp groups them into a swipeable carousel/album) along with the detailed text & link.
   const handleSendWhatsAppWithCarousel = async () => {
     setStatusNotice('');
     const targetIndices = selectedIndices.length > 0 ? selectedIndices : images.map((_, i) => i);
     setIsPreparingPhotos(true);
     try {
-      const slug = (title || 'autovault').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-
-      // 1. Native Android APK: send ONE grouped Carousel Collage JPEG + full text directly to WhatsApp
+      // 1. Native Android APK: pass all selected separate photo URLs + text straight to WhatsApp
       if (typeof window !== 'undefined' && window.AutoVaultNativeShare?.shareToWhatsApp) {
-        const collageJpeg = await generateCarouselCollageBlob(car, targetIndices, settings, {
-          mimeType: 'image/jpeg',
-          quality: 0.9
-        });
-        if (collageJpeg) {
-          const collageDataUrl = await blobToDataUrl(collageJpeg);
-          if (collageDataUrl) {
-            window.AutoVaultNativeShare.shareToWhatsApp(JSON.stringify([collageDataUrl]), messageText, true);
-            setStatusNotice('Opening WhatsApp with grouped Carousel Card + full message...');
-            return;
-          }
-        }
-        const fallbackUrls = getCarCarouselUrls(car, targetIndices).slice(0, 1);
-        window.AutoVaultNativeShare.shareToWhatsApp(JSON.stringify(fallbackUrls), messageText, true);
-        setStatusNotice('Opening WhatsApp with listing image and details...');
+        const absUrls = getCarCarouselUrls(car, targetIndices);
+        window.AutoVaultNativeShare.shareToWhatsApp(JSON.stringify(absUrls), messageText, true);
+        setStatusNotice(
+          `Opening WhatsApp with ${absUrls.length} separate carousel photo${absUrls.length > 1 ? 's' : ''} and full details...`
+        );
         return;
       }
 
-      // 2. Mobile Web supporting navigator.share({ files }): share ONE grouped Carousel Collage + message
-      const collagePng = await generateCarouselCollageBlob(car, targetIndices, settings, {
-        mimeType: 'image/png'
-      });
-      if (collagePng && typeof navigator !== 'undefined' && navigator.share) {
-        const groupedFile = new File([collagePng], `${slug}-carousel.png`, { type: 'image/png' });
-        const canShareSingle = typeof navigator.canShare === 'function' ? navigator.canShare({ files: [groupedFile] }) : false;
-        if (canShareSingle) {
+      // 2. Mobile browsers supporting navigator.share({ files }): share separate photo files + caption text
+      const files = await fetchCarouselFiles(car, targetIndices);
+      if (files.length > 0 && typeof navigator !== 'undefined' && navigator.share) {
+        const canShareFiles = typeof navigator.canShare === 'function' ? navigator.canShare({ files }) : false;
+        if (canShareFiles) {
           try {
             await navigator.clipboard.writeText(messageText);
           } catch {}
           await navigator.share({
             title: `${title} (${priceLabel})`,
             text: messageText,
-            files: [groupedFile]
+            files
           });
-          setStatusNotice('Shared grouped Carousel Image + full details together!');
+          setStatusNotice(`Shared ${files.length} carousel photo${files.length > 1 ? 's' : ''} + full details!`);
           return;
         }
       }
 
-      // 3. Desktop Web / WhatsApp Web -> copy the ONE grouped Carousel Collage PNG to clipboard & open WhatsApp pre-filled
-      const imageCopied = collagePng ? await copyImageBlobToClipboard(collagePng) : false;
-
-      if (!imageCopied && collagePng) {
-        const collageFile = new File([collagePng], `${slug}-carousel.png`, { type: 'image/png' });
-        triggerDownloadFiles([collageFile]);
+      // 3. Desktop Web / WhatsApp Web -> send separate photos + open WhatsApp pre-filled with text
+      let singleCopied = false;
+      if (files.length === 1) {
+        singleCopied = await copyImageBlobToClipboard(files[0]);
+        if (!singleCopied) {
+          triggerDownloadFiles(files);
+        }
+      } else if (files.length > 1) {
+        triggerDownloadFiles(files);
       }
 
       const waUrl = `https://wa.me/?text=${encodeURIComponent(messageText)}`;
       window.open(waUrl, '_blank', 'noopener,noreferrer');
 
-      if (imageCopied) {
-        setStatusNotice('Grouped Carousel Card image copied & WhatsApp opened with full details! Press Cmd+V (or Ctrl+V) inside WhatsApp to send image + details in ONE message.');
-      } else if (collagePng) {
-        setStatusNotice('Downloaded grouped Carousel Card image & opened WhatsApp! Attach the image onto your pre-filled WhatsApp message to send as one group.');
+      if (files.length > 1) {
+        setStatusNotice(
+          `Downloaded ${files.length} separate carousel photos & opened WhatsApp with full details! Drag or attach those photos into WhatsApp to send them along with your message.`
+        );
+      } else if (files.length === 1 && singleCopied) {
+        setStatusNotice(
+          'Copied photo to clipboard & opened WhatsApp with full details! Press Cmd+V (or Ctrl+V) inside WhatsApp to attach the photo with your text.'
+        );
+      } else if (files.length === 1) {
+        setStatusNotice(
+          'Downloaded photo & opened WhatsApp with full details! Attach the downloaded photo onto your pre-filled WhatsApp message.'
+        );
       } else {
         setStatusNotice('Opened WhatsApp with listing details & preview link.');
       }
@@ -162,23 +164,25 @@ export default function ShareListingModal({
     }
   };
 
-  const handleCopyCollageImage = async () => {
-    const targetIndices = selectedIndices.length > 0 ? selectedIndices : images.map((_, i) => i);
+  const handleCopyCurrentPhoto = async () => {
     setIsPreparingPhotos(true);
     setStatusNotice('');
     try {
-      const collageBlob = await generateCarouselCollageBlob(car, targetIndices, settings);
-      if (!collageBlob) {
-        setStatusNotice('Could not generate carousel collage image.');
+      const targetIdx = images[previewIdx] ? previewIdx : (selectedIndices[0] ?? 0);
+      const photoBlob = await fetchSinglePhotoBlob(car, targetIdx);
+      if (!photoBlob) {
+        setStatusNotice('Could not load this photo.');
         return;
       }
-      const copiedOk = await copyImageBlobToClipboard(collageBlob);
+      const copiedOk = await copyImageBlobToClipboard(photoBlob);
       if (copiedOk) {
-        setStatusNotice('Carousel collage image copied! Paste (Cmd+V / Ctrl+V) directly into WhatsApp.');
+        setStatusNotice(`Photo ${targetIdx + 1} copied! Paste (Cmd+V / Ctrl+V) directly into WhatsApp.`);
       } else {
-        const file = new File([collageBlob], `${(title || 'autovault').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-carousel.png`, { type: 'image/png' });
+        const slug = (title || 'autovault').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const ext = (photoBlob.type || '').includes('png') ? 'png' : 'jpg';
+        const file = new File([photoBlob], `${slug}-${targetIdx + 1}.${ext}`, { type: photoBlob.type || 'image/jpeg' });
         triggerDownloadFiles([file]);
-        setStatusNotice('Downloaded Carousel Collage PNG image.');
+        setStatusNotice(`Downloaded photo ${targetIdx + 1}.`);
       }
     } finally {
       setIsPreparingPhotos(false);
@@ -399,7 +403,7 @@ export default function ShareListingModal({
               <MessageCircle className="w-4 h-4 shrink-0" />
             )}
             <span>
-              {isPreparingPhotos ? 'Preparing Carousel Photos...' : 'Send on WhatsApp (Carousel Photo + Details)'}
+              {isPreparingPhotos ? 'Preparing Carousel Photos...' : 'Send on WhatsApp (Photos + Details)'}
             </span>
           </button>
 
@@ -407,11 +411,11 @@ export default function ShareListingModal({
             <button
               type="button"
               disabled={isPreparingPhotos}
-              onClick={handleCopyCollageImage}
+              onClick={handleCopyCurrentPhoto}
               className="w-full py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-amber-400 text-[11px] font-bold flex items-center justify-center space-x-1.5 cursor-pointer transition-colors"
             >
               <Images className="w-3.5 h-3.5 shrink-0" />
-              <span>Copy Carousel Image</span>
+              <span>Copy Current Photo</span>
             </button>
 
             <button
