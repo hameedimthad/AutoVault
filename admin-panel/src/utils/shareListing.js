@@ -178,14 +178,15 @@ function drawCoverImage(ctx, img, x, y, w, h) {
   ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
 }
 
-export async function generateCarouselCollageBlob(car, selectedIndices = [], settings = {}) {
+export async function generateCarouselCollageBlob(car, selectedIndices = [], settings = {}, { mimeType = 'image/png', quality = 0.92 } = {}) {
   const images = Array.isArray(car?.images) ? car.images : [];
   if (images.length === 0) return null;
 
-  const indices = (selectedIndices.length > 0
+  const totalSelected = selectedIndices.length > 0
     ? selectedIndices.filter(i => i >= 0 && i < images.length)
-    : images.map((_, i) => i)
-  ).slice(0, 4);
+    : images.map((_, i) => i);
+  const indices = totalSelected.slice(0, 6);
+  const remainingCount = Math.max(0, totalSelected.length - indices.length);
 
   const loadedImages = [];
   for (const idx of indices) {
@@ -201,7 +202,7 @@ export async function generateCarouselCollageBlob(car, selectedIndices = [], set
   const footerHeight = 148;
   const padding = 12;
   const mainAreaH = loadedImages.length === 1 ? 740 : 540;
-  const thumbRowH = loadedImages.length > 1 ? 210 : 0;
+  const thumbRowH = loadedImages.length > 1 ? 200 : 0;
   const height = padding + mainAreaH + (thumbRowH ? padding + thumbRowH : 0) + footerHeight;
 
   const canvas = document.createElement('canvas');
@@ -223,6 +224,17 @@ export async function generateCarouselCollageBlob(car, selectedIndices = [], set
     extras.forEach((img, idx) => {
       const thumbX = padding + idx * (thumbW + padding);
       drawCoverImage(ctx, img, thumbX, thumbY, thumbW, thumbRowH);
+      if (remainingCount > 0 && idx === extras.length - 1) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.fillRect(thumbX, thumbY, thumbW, thumbRowH);
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 34px sans-serif';
+        ctx.fillText(`+${remainingCount} Photos`, thumbX + thumbW / 2, thumbY + thumbRowH / 2);
+        ctx.restore();
+      }
     });
   }
 
@@ -245,7 +257,7 @@ export async function generateCarouselCollageBlob(car, selectedIndices = [], set
 
   ctx.fillStyle = '#F59E0B';
   ctx.font = 'bold 20px sans-serif';
-  ctx.fillText(`${brand}  •  ${images.length} CAROUSEL PHOTOS`, 32, footerY + 38);
+  ctx.fillText(`${brand}  •  ${totalSelected.length} CAROUSEL PHOTOS`, 32, footerY + 38);
 
   ctx.fillStyle = '#FFFFFF';
   ctx.font = 'bold 34px sans-serif';
@@ -261,7 +273,7 @@ export async function generateCarouselCollageBlob(car, selectedIndices = [], set
   ctx.fillText(priceText, width - 32, footerY + 92);
 
   return new Promise((resolve) => {
-    canvas.toBlob((blob) => resolve(blob), 'image/png', 0.94);
+    canvas.toBlob((blob) => resolve(blob), mimeType, quality);
   });
 }
 

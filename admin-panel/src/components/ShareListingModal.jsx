@@ -87,28 +87,32 @@ export default function ShareListingModal({
     const targetIndices = selectedIndices.length > 0 ? selectedIndices : images.map((_, i) => i);
     setIsPreparingPhotos(true);
     try {
-      const files = await fetchCarouselFiles(car, targetIndices);
-      if (files.length > 0 && typeof navigator !== 'undefined' && navigator.share) {
-        const canShareFiles = typeof navigator.canShare === 'function' ? navigator.canShare({ files }) : false;
-        if (canShareFiles) {
+      const slug = (title || 'autovault').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const collagePng = await generateCarouselCollageBlob(car, targetIndices, settings, {
+        mimeType: 'image/png'
+      });
+
+      if (collagePng && typeof navigator !== 'undefined' && navigator.share) {
+        const groupedFile = new File([collagePng], `${slug}-carousel.png`, { type: 'image/png' });
+        const canShareSingle = typeof navigator.canShare === 'function' ? navigator.canShare({ files: [groupedFile] }) : false;
+        if (canShareSingle) {
           try {
             await navigator.clipboard.writeText(messageText);
           } catch {}
           await navigator.share({
             title: `${title} (${priceLabel})`,
             text: messageText,
-            files
+            files: [groupedFile]
           });
-          setStatusNotice(`Shared ${files.length} carousel photo${files.length > 1 ? 's' : ''} with full details!`);
+          setStatusNotice('Shared grouped Carousel Image + full details together!');
           return;
         }
       }
 
-      const collageBlob = await generateCarouselCollageBlob(car, targetIndices, settings);
-      const imageCopied = collageBlob ? await copyImageBlobToClipboard(collageBlob) : false;
+      const imageCopied = collagePng ? await copyImageBlobToClipboard(collagePng) : false;
 
-      if (!imageCopied && collageBlob) {
-        const collageFile = new File([collageBlob], `${(title || 'autovault').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-carousel.png`, { type: 'image/png' });
+      if (!imageCopied && collagePng) {
+        const collageFile = new File([collagePng], `${slug}-carousel.png`, { type: 'image/png' });
         triggerDownloadFiles([collageFile]);
       }
 
@@ -116,9 +120,9 @@ export default function ShareListingModal({
       window.open(waUrl, '_blank', 'noopener,noreferrer');
 
       if (imageCopied) {
-        setStatusNotice('Carousel Collage Image copied to clipboard & WhatsApp opened! Press Cmd+V (or Ctrl+V) inside WhatsApp to attach the carousel image with your pre-filled text.');
-      } else if (collageBlob) {
-        setStatusNotice('Downloaded Carousel Collage image & opened WhatsApp! Drag or attach the downloaded image onto your pre-filled WhatsApp message.');
+        setStatusNotice('Grouped Carousel Card image copied & WhatsApp opened with full details! Press Cmd+V (or Ctrl+V) inside WhatsApp to send image + details in ONE message.');
+      } else if (collagePng) {
+        setStatusNotice('Downloaded grouped Carousel Card image & opened WhatsApp! Attach the image onto your pre-filled WhatsApp message to send as one group.');
       } else {
         setStatusNotice('Opened WhatsApp with listing details & preview link.');
       }
